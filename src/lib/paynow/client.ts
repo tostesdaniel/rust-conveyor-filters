@@ -79,7 +79,7 @@ type SubscriptionResponse = {
  * correct server-side approach.
  */
 export async function findOrCreatePaynowCustomer(
-  clerkUserId: string,
+  userId: string,
 ): Promise<string> {
   const { storeId } = getPaynowConfig();
 
@@ -87,8 +87,8 @@ export async function findOrCreatePaynowCustomer(
     method: "POST",
     path: `/v1/stores/${storeId}/customers`,
     body: {
-      name: clerkUserId,
-      metadata: { clerkUserId },
+      name: userId,
+      metadata: { userId },
     },
   });
 

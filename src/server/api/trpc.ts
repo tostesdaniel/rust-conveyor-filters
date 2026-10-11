@@ -1,5 +1,11 @@
-import { STEAM_REQUIRED } from "@/auth/gate";
+import {
+  STEAM_REQUIRED,
+  viewerFromAuthSession,
+  type ViewerSession,
+} from "@/auth/gate";
+import { readHostConfig, type HostConfig } from "@/auth/host";
 import { db } from "@/db";
+import type { Database } from "@/db/types";
 import { getCurrentSession } from "@/server/users";
 import { checkUserOwnsFilter } from "@/services/filters";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -18,8 +24,20 @@ import { z, ZodError } from "zod";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const session = await getCurrentSession();
+export const createTRPCContext = async (opts: {
+  headers: Headers;
+}): Promise<{
+  db: Database;
+  session: ViewerSession | null;
+  userId: string | null;
+  headers: Headers;
+  host: HostConfig;
+}> => {
+  const host = readHostConfig(process.env);
+  const session =
+    host.kind === "admin"
+      ? await getAdminHostSession(opts.headers)
+      : await getCurrentSession();
 
   return {
     db,
@@ -27,8 +45,15 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
     // Public procedures treat a user who still needs Steam as signed out.
     userId: session && !session.needsSteam ? session.userId : null,
     headers: opts.headers,
+    host,
   };
 };
+
+// The admin host has no Clerk, so its sessions come from better-auth.
+async function getAdminHostSession(headers: Headers) {
+  const { auth } = await import("@/auth/server");
+  return viewerFromAuthSession(await auth.api.getSession({ headers }));
+}
 
 /**
  * 2. INITIALIZATION
@@ -102,6 +127,17 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
       userId: ctx.session.userId,
     },
   });
+});
+
+/** Admin host only, for a user on `ADMIN_USER_IDS`. */
+export const adminProcedure = t.procedure.use(({ ctx, next }) => {
+  if (ctx.host.kind !== "admin") {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+  if (!ctx.userId || !ctx.host.adminUserIds.includes(ctx.userId)) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next({ ctx: { adminUserId: ctx.userId } });
 });
 
 /**

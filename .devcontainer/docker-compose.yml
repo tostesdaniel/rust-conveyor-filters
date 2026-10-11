@@ -19,6 +19,7 @@ services:
       - claude-config:/home/node/.claude
     environment:
       DATABASE_URL: postgresql://postgres:rcfisawesome@db:5432/postgres
+      TEST_DATABASE_URL: postgresql://postgres:rcfisawesome@db:5432/rcf_test
     depends_on:
       db:
         condition: service_healthy

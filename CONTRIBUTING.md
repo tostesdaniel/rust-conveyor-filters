@@ -207,6 +207,10 @@ Note: Some files might be in temporary locations and could be moved to more appr
    npm run lint
    ```
 
+   Database tests use `TEST_DATABASE_URL` (see `.env.example`). They create
+   and migrate that database, roll back every test, and are skipped when
+   Postgres isn't running.
+
 5. **Create a pull request**
    - Provide a clear description of your changes
    - Reference any related issues

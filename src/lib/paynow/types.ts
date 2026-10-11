@@ -10,7 +10,7 @@ export function normalizeEventType(raw: string): string {
 
 /**
  * Order body — shape of `body` for `on_order_completed` events.
- * Contains checkout metadata (where we put clerkUserId) and line items
+ * Contains checkout metadata (where we put userId) and line items
  * (where the subscription_id lives).
  */
 export const paynowOrderBodySchema = z.looseObject({

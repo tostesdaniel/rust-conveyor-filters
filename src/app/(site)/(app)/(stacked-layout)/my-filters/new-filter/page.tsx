@@ -1,6 +1,6 @@
 import { Metadata } from "next";
+import { requireUserId } from "@/server/users";
 import { api, HydrateClient } from "@/trpc/server";
-import { auth } from "@clerk/nextjs/server";
 
 import { FilterFormTour } from "@/components/features/my-filters/filter-form-tour";
 import { Typography } from "@/components/shared/typography";
@@ -17,7 +17,7 @@ export default async function NewFilterPage({
 }: {
   searchParams: Promise<{ remixOf?: string; draft?: string }>;
 }) {
-  await auth.protect();
+  await requireUserId();
 
   const { remixOf, draft } = await searchParams;
   const remixOfId = remixOf ? Number(remixOf) : undefined;

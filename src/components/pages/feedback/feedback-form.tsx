@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { api } from "@/trpc/react";
 import { trackEvent } from "@/utils/rybbit";
-import { useUser } from "@clerk/nextjs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence } from "motion/react";
 import { useForm, type Control, type FieldValues } from "react-hook-form";
@@ -30,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useCurrentUser } from "@/components/auth/session";
 import { DraftRestoreBanner } from "@/components/shared/draft-restore-banner";
 import { LoadingButton } from "@/components/shared/loading-button";
 
@@ -74,8 +74,7 @@ const formSchema = z.object({
 });
 
 export function FeedbackForm() {
-  const { isLoaded, isSignedIn, user } = useUser();
-  const isLoggedIn = isLoaded && isSignedIn;
+  const { isSignedIn: isLoggedIn, user } = useCurrentUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

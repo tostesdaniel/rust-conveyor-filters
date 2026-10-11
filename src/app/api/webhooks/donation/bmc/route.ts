@@ -1,13 +1,13 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { findUserIdByEmail } from "@/server/users";
 import { setDonatorStatus } from "@/services/badges";
 import {
   getTransactionId,
   verifyBMCWebhook,
   type BuyMeACoffeeWebhookPayload,
 } from "@/services/donations/bmc";
-import { clerkClient } from "@clerk/nextjs/server";
 
 import { donations } from "@/db/schema";
 
@@ -31,15 +31,10 @@ export async function POST(request: Request) {
       });
     }
 
-    let userId = undefined;
     const { data } = body;
-    if (data.supporter_email) {
-      const client = await clerkClient();
-      const users = await client.users.getUserList({
-        emailAddress: [data.supporter_email],
-      });
-      if (users.data[0]) userId = users.data[0].id;
-    }
+    const userId = data.supporter_email
+      ? ((await findUserIdByEmail(data.supporter_email)) ?? undefined)
+      : undefined;
 
     await db.insert(donations).values({
       userId,

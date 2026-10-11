@@ -3,16 +3,37 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { pineConfig } from "@/config/pine";
-import { useIsAdFree } from "@/hooks/use-is-ad-free";
+import { useCurrentUser } from "@/components/auth/session";
 
 import { rollPineBucket } from "./pine-bucket";
 import { SidebarPromoCard } from "./sidebar-promo-card";
 
-// `useIsAdFree` wraps Clerk's `useUser`, which needs a provider; mock the hook
-// so each test drives the audience split directly. `SidebarDonateCard` reads
-// the same hook, so the donate branch stays consistent with the slot decision.
-vi.mock("@/hooks/use-is-ad-free", () => ({ useIsAdFree: vi.fn() }));
-const mockUseIsAdFree = vi.mocked(useIsAdFree);
+vi.mock("@/components/auth/session", () => ({ useCurrentUser: vi.fn() }));
+const mockUseCurrentUser = vi.mocked(useCurrentUser);
+
+function setAdFree(adFree: boolean) {
+  mockUseCurrentUser.mockReturnValue({
+    isLoaded: true,
+    isSignedIn: true,
+    user: {
+      id: "user_1",
+      username: "oven-lord",
+      displayName: "oven-lord",
+      avatarUrl: "",
+      email: null,
+      hasDiscord: false,
+      entitlements: {
+        isSubscriber: adFree,
+        isDonator: false,
+        isLegacyDonator: false,
+        isServerBooster: false,
+        isAdFree: false,
+        verifiedType: null,
+      },
+      seenTours: [],
+    },
+  });
+}
 
 // The per-visit roll caches at module scope; mock it so each test pins the
 // non-ad-free visitor to a known bucket without depending on Math.random.
@@ -41,7 +62,7 @@ afterEach(() => {
 
 describe("SidebarPromoCard", () => {
   it("shows the donate card to non-supporters rolled out of the Pine bucket", () => {
-    mockUseIsAdFree.mockReturnValue(false);
+    setAdFree(false);
     mockRollPineBucket.mockReturnValue(false);
     render(<SidebarPromoCard />);
 
@@ -53,7 +74,7 @@ describe("SidebarPromoCard", () => {
   });
 
   it("shows the Pine card to non-supporters rolled into the bucket, tagged 'rolled'", () => {
-    mockUseIsAdFree.mockReturnValue(false);
+    setAdFree(false);
     mockRollPineBucket.mockReturnValue(true);
     render(<SidebarPromoCard />);
 
@@ -70,7 +91,7 @@ describe("SidebarPromoCard", () => {
   });
 
   it("shows the Pine card to ad-free supporters, tagged 'adfree'", () => {
-    mockUseIsAdFree.mockReturnValue(true);
+    setAdFree(true);
     // Supporters see Pine regardless of the roll.
     mockRollPineBucket.mockReturnValue(false);
     render(<SidebarPromoCard />);
@@ -95,7 +116,7 @@ describe("SidebarPromoCard", () => {
 
   it("renders nothing for ad-free supporters when disabled", () => {
     flags.enabled = false;
-    mockUseIsAdFree.mockReturnValue(true);
+    setAdFree(true);
     const { container } = render(<SidebarPromoCard />);
 
     expect(container).toBeEmptyDOMElement();
@@ -103,7 +124,7 @@ describe("SidebarPromoCard", () => {
 
   it("keeps non-supporters on the donate card when Pine is disabled", () => {
     flags.enabled = false;
-    mockUseIsAdFree.mockReturnValue(false);
+    setAdFree(false);
     // Even a winning roll must not show Pine while the partner is disabled.
     mockRollPineBucket.mockReturnValue(true);
     render(<SidebarPromoCard />);

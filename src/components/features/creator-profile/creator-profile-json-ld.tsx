@@ -1,24 +1,14 @@
-import type { User } from "@clerk/nextjs/server";
+import type { CreatorProfile } from "@/server/users";
 
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/shared/json-ld";
 
 type CreatorProfileJsonLdProps = {
-  user: User;
-  displayName: string | null;
+  user: CreatorProfile;
 };
 
-export function CreatorProfileJsonLd({
-  user,
-  displayName,
-}: CreatorProfileJsonLdProps) {
-  const username = user.username;
-  if (!username) {
-    return null;
-  }
-
-  const canonical = `${siteConfig.url}/users/${username}`;
-  const name = displayName ?? username;
+export function CreatorProfileJsonLd({ user }: CreatorProfileJsonLdProps) {
+  const canonical = `${siteConfig.url}/users/${user.username}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -26,10 +16,10 @@ export function CreatorProfileJsonLd({
     url: canonical,
     mainEntity: {
       "@type": "Person",
-      name,
+      name: user.displayName ?? user.username,
       url: canonical,
       image: user.imageUrl,
-      identifier: `@${username}`,
+      identifier: `@${user.username}`,
     },
   };
 

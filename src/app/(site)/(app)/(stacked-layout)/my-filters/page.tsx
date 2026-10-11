@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { requireUserId } from "@/server/users";
 import { api, HydrateClient } from "@/trpc/server";
-import { auth } from "@clerk/nextjs/server";
 
 import { ContinueEditing } from "@/components/features/my-filters/components/continue-editing";
 import { MyFiltersHeading } from "@/components/features/my-filters/components/my-filters-heading";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MyFiltersPage() {
-  await auth.protect();
+  await requireUserId();
 
   await Promise.all([
     api.bookmark.getAll.prefetch(),

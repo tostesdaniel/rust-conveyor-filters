@@ -1,7 +1,9 @@
 import * as fs from "fs";
 import path from "path";
-import { clerkClient } from "@clerk/nextjs/server";
+import { recreateSeedUsers, type SeedUser } from "@/server/users/seed";
 import { sql } from "drizzle-orm";
+
+import { BadgeType } from "@/types/badges";
 
 import { db } from "./client";
 import { syncItemSnapshot } from "./item-sync";
@@ -50,7 +52,7 @@ const seed = async () => {
     await clearDatabase();
     console.log("  ✓ Database cleared");
 
-    const userIds = await createClerkUsers();
+    const userIds = await createSeedUsers();
     if (!userIds || userIds.length !== 2) {
       throw new SeedError("Failed to create required users");
     }
@@ -106,55 +108,38 @@ const clearDatabase = async () => {
   }
 };
 
-const createClerkUsers = async () => {
+const SEED_USERS: SeedUser[] = [
+  {
+    email: "rcf@rcf.com",
+    username: "rustconveyorfilters",
+    displayName: "Rust Conveyor Filters",
+    password: "worldsstrongestpassword",
+    verifiedType: BadgeType.OFFICIAL,
+  },
+  {
+    email: "dev@rcf.com",
+    username: "developer",
+    displayName: "Developer",
+    password: "developer@rcf",
+    verifiedType: BadgeType.CONTRIBUTOR,
+  },
+];
+
+const createSeedUsers = async () => {
   try {
-    console.log("\n📦 Setting up Clerk users...");
-    const clerk = await clerkClient();
-    const users = await clerk.users.getUserList();
-
-    if (users.data.length > 0) {
-      console.log("  ↪ Found existing users, clearing...");
-      await Promise.all(
-        users.data.map((user) => clerk.users.deleteUser(user.id)),
-      );
-      console.log("  ✓ Existing users cleared");
-    }
-
-    console.log("  ↪ Creating new users...");
-    const [rcfUser, devUser] = await Promise.all([
-      clerk.users.createUser({
-        emailAddress: ["rcf@rcf.com"],
-        username: "rustconveyorfilters",
-        firstName: "Rust Conveyor Filters",
-        password: "worldsstrongestpassword",
-        skipPasswordChecks: true,
-        publicMetadata: {
-          verifiedType: "official",
-        },
-      }),
-      clerk.users.createUser({
-        emailAddress: ["dev@rcf.com"],
-        username: "developer",
-        firstName: "Developer",
-        password: "developer@rcf",
-        skipPasswordChecks: true,
-        publicMetadata: {
-          verifiedType: "contributor",
-        },
-      }),
-    ]);
-
+    console.log("\n📦 Recreating users...");
+    const ids = await recreateSeedUsers(SEED_USERS);
     console.log("  ✓ Created users:");
     console.table(
-      [rcfUser, devUser].map((user) => ({
-        name: user.fullName,
-        id: user.id,
-        type: user.publicMetadata.verifiedType,
+      SEED_USERS.map((user, i) => ({
+        name: user.displayName,
+        id: ids[i],
+        type: user.verifiedType,
       })),
     );
-    return [rcfUser.id, devUser.id];
+    return ids;
   } catch (error) {
-    throw new SeedError("Failed to create Clerk users", error);
+    throw new SeedError("Failed to create users", error);
   }
 };
 

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { findUserIdByEmail } from "@/server/users";
 import { setDonatorStatus } from "@/services/badges";
 import {
   verifyKofiWebhook,
   type KoFiWebhookPayload,
 } from "@/services/donations/kofi";
-import { clerkClient } from "@clerk/nextjs/server";
 
 import { donations } from "@/db/schema";
 
@@ -32,14 +32,9 @@ export async function POST(request: Request) {
       );
     }
 
-    let userId = undefined;
-    if (body.email) {
-      const client = await clerkClient();
-      const users = await client.users.getUserList({
-        emailAddress: [body.email],
-      });
-      if (users.data[0]) userId = users.data[0].id;
-    }
+    const userId = body.email
+      ? ((await findUserIdByEmail(body.email)) ?? undefined)
+      : undefined;
 
     await db.insert(donations).values({
       userId,

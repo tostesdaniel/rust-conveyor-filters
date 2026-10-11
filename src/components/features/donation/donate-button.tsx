@@ -2,12 +2,12 @@
 
 import { useState, type ComponentProps } from "react";
 import { trackEvent } from "@/utils/rybbit";
-import { useUser } from "@clerk/nextjs";
 import { type VariantProps } from "class-variance-authority";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { useCurrentUser } from "@/components/auth/session";
 import { DonateAlert } from "@/components/features/donation/donate-alert";
 
 interface DonateButtonProps
@@ -35,7 +35,7 @@ export function DonateButton({
   size,
   ...props
 }: DonateButtonProps) {
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const [showAlert, setShowAlert] = useState(false);
 
   const handleClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -75,9 +75,7 @@ export function DonateButton({
   };
 
   const getUserEmailString = () => {
-    const userEmail = user?.primaryEmailAddress?.emailAddress;
-    if (!userEmail) return "the same email you used to sign up";
-    return userEmail;
+    return user?.email ?? "the same email you used to sign up";
   };
 
   return (

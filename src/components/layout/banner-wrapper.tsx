@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { trackEvent } from "@/utils/rybbit";
-import { useClerk, useUser } from "@clerk/nextjs";
 
 import { useAdblockCooldown } from "@/hooks/use-adblock-cooldown";
 import { useBoostPromptCadence } from "@/hooks/use-boost-prompt-cadence";
 import { useEngagementScore } from "@/hooks/use-engagement-score";
 import { useIsAdFree } from "@/hooks/use-is-ad-free";
+import {
+  useCurrentUser,
+  useOpenAccountSettings,
+} from "@/components/auth/session";
 import {
   showBoostPrompt,
   type BoostPromptVariant,
@@ -50,8 +53,8 @@ function useDelayElapsed(ms: number): boolean {
 
 export function BannerWrapper() {
   const isAdFree = useIsAdFree();
-  const { isLoaded, isSignedIn, user } = useUser();
-  const { openUserProfile } = useClerk();
+  const { isLoaded, isSignedIn, user } = useCurrentUser();
+  const openAccountSettings = useOpenAccountSettings();
   const {
     bannerDue,
     modalDue,
@@ -66,11 +69,8 @@ export function BannerWrapper() {
   const adblockDetected = useAdblockDetected();
   const { inCooldown, markShown } = useAdblockCooldown();
 
-  const boostCadence = useBoostPromptCadence(isSignedIn === true && !isAdFree);
-  // The client Clerk object drops the backend's `oauth_` prefix.
-  const boostVariant: BoostPromptVariant = user?.externalAccounts.some(
-    (account) => account.provider === "discord",
-  )
+  const boostCadence = useBoostPromptCadence(isSignedIn && !isAdFree);
+  const boostVariant: BoostPromptVariant = user?.hasDiscord
     ? "linked"
     : "unlinked";
 
@@ -161,7 +161,7 @@ export function BannerWrapper() {
         trackEvent("boost_prompt_clicked", { variant });
         if (variant === "unlinked") {
           recordConnectClick();
-          openUserProfile();
+          openAccountSettings();
         } else {
           recordClick();
         }
@@ -176,7 +176,7 @@ export function BannerWrapper() {
   }, [
     activeSurface,
     boostVariant,
-    openUserProfile,
+    openAccountSettings,
     recordClick,
     recordConnectClick,
     recordDismiss,

@@ -15,8 +15,8 @@ const UNLINKED_BODY =
 // resetModules re-runs the mock factories, so they return hoisted fns the
 // tests can keep a handle on.
 const mocks = vi.hoisted(() => ({
-  useUser: vi.fn(),
-  openUserProfile: vi.fn(),
+  useCurrentUser: vi.fn(),
+  openAccountSettings: vi.fn(),
   usePathname: vi.fn(),
   useIsAdFree: vi.fn(),
   useAdblockDetected: vi.fn(),
@@ -24,9 +24,9 @@ const mocks = vi.hoisted(() => ({
   trackEvent: vi.fn(),
 }));
 
-vi.mock("@clerk/nextjs", () => ({
-  useUser: mocks.useUser,
-  useClerk: () => ({ openUserProfile: mocks.openUserProfile }),
+vi.mock("@/components/auth/session", () => ({
+  useCurrentUser: mocks.useCurrentUser,
+  useOpenAccountSettings: () => mocks.openAccountSettings,
 }));
 vi.mock("next/navigation", () => ({ usePathname: mocks.usePathname }));
 vi.mock("@/hooks/use-is-ad-free", () => ({ useIsAdFree: mocks.useIsAdFree }));
@@ -42,19 +42,17 @@ type Audience = "anonymous" | "linked" | "unlinked";
 
 function setAudience(audience: Audience) {
   if (audience === "anonymous") {
-    mocks.useUser.mockReturnValue({
+    mocks.useCurrentUser.mockReturnValue({
       isLoaded: true,
       isSignedIn: false,
       user: null,
     });
     return;
   }
-  mocks.useUser.mockReturnValue({
+  mocks.useCurrentUser.mockReturnValue({
     isLoaded: true,
     isSignedIn: true,
-    user: {
-      externalAccounts: audience === "linked" ? [{ provider: "discord" }] : [],
-    },
+    user: { hasDiscord: audience === "linked" },
   });
 }
 
@@ -314,7 +312,7 @@ describe("BannerWrapper boost prompt", () => {
         screen.queryByRole("link", { name: "Boost on Discord" }),
       ).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Connect Discord" }));
-      expect(mocks.openUserProfile).toHaveBeenCalledOnce();
+      expect(mocks.openAccountSettings).toHaveBeenCalledOnce();
     });
 
     it("announces itself as a polite status with a labelled close button", async () => {

@@ -8,7 +8,6 @@ import {
   useFormDraftStore,
   type FormDraft,
 } from "@/stores/form-drafts";
-import { useAuth } from "@clerk/nextjs";
 import { formatDistanceToNow } from "date-fns";
 import { FilePenLineIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +19,7 @@ import {
   type FilterDraftTarget,
 } from "@/lib/utils/filter-draft";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useCurrentUser } from "@/components/auth/session";
 import { ItemIcon } from "@/components/shared/item-icon";
 
 interface DraftEntry {
@@ -45,7 +45,7 @@ function discardDraft(key: string, draft: FormDraft) {
 }
 
 export function ContinueEditing() {
-  const { userId } = useAuth();
+  const userId = useCurrentUser().user?.id;
   const drafts = useFormDraftStore((state) => state.drafts);
   const { data: filters } = useGetUserFilters();
   // Drafts live in localStorage, so render nothing until after hydration.

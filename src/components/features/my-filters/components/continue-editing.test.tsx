@@ -13,7 +13,13 @@ const mocks = vi.hoisted(() => ({
   toast: vi.fn(),
 }));
 
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ userId: USER }) }));
+vi.mock("@/components/auth/session", () => ({
+  useCurrentUser: () => ({
+    isLoaded: true,
+    isSignedIn: true,
+    user: { id: USER },
+  }),
+}));
 vi.mock("@/hooks/use-get-user-filters", () => ({
   useGetUserFilters: () => ({ data: mocks.filters }),
 }));

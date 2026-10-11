@@ -2,24 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { OUTPUT_CONTAINERS } from "@/lib/output-containers/container-table";
 
-import {
-  hasSeenTour,
-  maxChanges,
-  ovenSampleShortnames,
-  withSeenTour,
-} from "./tours";
-
-describe("hasSeenTour", () => {
-  it("is false without metadata", () => {
-    expect(hasSeenTour(undefined, "a")).toBe(false);
-    expect(hasSeenTour({}, "a")).toBe(false);
-  });
-
-  it("is true only for listed tours", () => {
-    expect(hasSeenTour({ seenTours: ["a"] }, "a")).toBe(true);
-    expect(hasSeenTour({ seenTours: ["a"] }, "b")).toBe(false);
-  });
-});
+import { maxChanges, ovenSampleShortnames, withSeenTour } from "./tours";
 
 describe("withSeenTour", () => {
   it("keeps other unsafe metadata keys", () => {

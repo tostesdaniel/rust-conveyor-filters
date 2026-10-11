@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
 
+import { useCurrentUser } from "@/components/auth/session";
+
 export function SignInToast() {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn } = useCurrentUser();
   const router = useRouter();
   const hasShownToast = useRef(false);
 

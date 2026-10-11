@@ -5,13 +5,6 @@ import {
   type FormRow,
 } from "@/lib/output-containers/plan-form-rows";
 
-export function hasSeenTour(
-  metadata: UserUnsafeMetadata | undefined,
-  tour: string,
-): boolean {
-  return metadata?.seenTours?.includes(tour) ?? false;
-}
-
 // Clerk's frontend user.update() replaces unsafeMetadata instead of merging it.
 export function withSeenTour(
   metadata: UserUnsafeMetadata | undefined,

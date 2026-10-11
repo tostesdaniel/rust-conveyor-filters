@@ -1,8 +1,7 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
+import { useCurrentUser } from "@/components/auth/session";
 
 export function useIsDonator(): boolean {
-  const { user } = useUser();
-  return !!(user?.publicMetadata as UserPublicMetadata | undefined)?.isDonator;
+  return useCurrentUser().user?.entitlements.isDonator ?? false;
 }

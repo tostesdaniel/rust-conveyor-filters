@@ -34,6 +34,7 @@
     "items:update": "bun run ./src/scripts/items/update.ts",
     "items:icons": "bun run ./src/scripts/items/update-icons.ts",
     "items:upload": "bun run ./src/scripts/items/upload-icons.ts",
+    "auth:import-clerk": "bun run ./src/scripts/clerk-import/run.ts",
     "tags:seed": "bun run ./src/scripts/ai-tags/seed-taxonomy.ts",
     "tags:bootstrap": "bun run ./src/scripts/ai-tags/bootstrap-from-popular.ts",
     "tags:review": "bun run ./src/scripts/ai-tags/review-proposals.ts",

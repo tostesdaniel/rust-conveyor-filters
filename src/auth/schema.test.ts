@@ -1,5 +1,5 @@
 import { createAuth } from "@/auth/create-auth";
-import { TEST_BASE_URL } from "@/auth/testing";
+import { createFakeEmailSender, TEST_BASE_URL } from "@/auth/testing";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { describe, expect, it } from "vitest";
 
@@ -21,6 +21,7 @@ describe("Drizzle schema", () => {
       baseURL: TEST_BASE_URL,
       secret: "test-secret-that-is-at-least-32-characters-long",
       steamApiKey: "unused",
+      emailSender: createFakeEmailSender(),
     });
 
     const response = await auth.handler(

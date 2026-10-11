@@ -4,6 +4,7 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { makeSignature } from "better-auth/crypto";
 
 import { createAuth, type CreateAuthOptions } from "./create-auth";
+import type { EmailMessage, EmailSender } from "./email/sender";
 import {
   OPENID_NS,
   STEAM_CLAIMED_ID_PREFIX,
@@ -173,6 +174,20 @@ export function createFakeSteam() {
 
 export type FakeSteam = ReturnType<typeof createFakeSteam>;
 
+/** Stands in for Resend and keeps every message it is asked to send. */
+export function createFakeEmailSender() {
+  const messages: EmailMessage[] = [];
+  const sender: EmailSender & { messages: EmailMessage[] } = {
+    messages,
+    async send(message) {
+      messages.push(message);
+    },
+  };
+  return sender;
+}
+
+export type FakeEmailSender = ReturnType<typeof createFakeEmailSender>;
+
 /** A cookie-keeping client that talks to the auth handler like a browser. */
 export function createBrowser(
   auth: { handler: (request: Request) => Promise<Response> },
@@ -234,6 +249,7 @@ export type Browser = ReturnType<typeof createBrowser>;
 export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   const db: MemoryDb = { user: [], session: [], account: [], verification: [] };
   const steam = createFakeSteam();
+  const email = createFakeEmailSender();
   const auth = createAuth({
     database: strictMemoryAdapter(db),
     fetch: steam.fetch,
@@ -241,6 +257,7 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     secret: TEST_SECRET,
     steamApiKey: TEST_STEAM_API_KEY,
     steamTimeoutMs: 50,
+    emailSender: email,
     ...overrides,
   });
 
@@ -286,8 +303,11 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     auth,
     db,
     steam,
+    email,
     startSteamSignIn,
     signInWithSteam,
     signInWithoutSteam,
   };
 }
+
+export type TestAuth = ReturnType<typeof createTestAuth>;

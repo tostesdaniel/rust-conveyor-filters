@@ -2,6 +2,8 @@ import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { admin, username } from "better-auth/plugins";
 
+import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
+import type { EmailSender } from "./email/sender";
 import { steam } from "./steam/plugin";
 import {
   isValidUsername,
@@ -38,6 +40,7 @@ export interface CreateAuthOptions {
   secret: string;
   steamApiKey: string;
   steamTimeoutMs?: number;
+  emailSender: EmailSender;
   rateLimit?: boolean;
 }
 
@@ -65,7 +68,7 @@ export function createAuth(options: CreateAuthOptions) {
         verifiedType: { type: "string", required: false, input: false },
       },
     },
-    disabledPaths: ADMIN_PATHS,
+    disabledPaths: [...ADMIN_PATHS, ...UNUSED_EMAIL_CODE_PATHS],
     rateLimit: { enabled: options.rateLimit },
     advanced: {
       // better-auth turns the origin check off under NODE_ENV=test unless told otherwise.
@@ -86,6 +89,7 @@ export function createAuth(options: CreateAuthOptions) {
         displayUsername: false,
       }),
       admin(),
+      emailCodes({ sender: options.emailSender }),
       nextCookies(),
     ],
   });

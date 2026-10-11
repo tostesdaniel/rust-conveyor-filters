@@ -38,14 +38,25 @@ export const RESERVED_USERNAMES = new Set([
   "welcome",
 ]);
 
+export type UsernameProblem =
+  | "too_short"
+  | "too_long"
+  | "characters"
+  | "all_digits"
+  | "reserved";
+
+/** The first Username rule this name breaks, or null when it follows them all. */
+export function usernameProblem(username: string): UsernameProblem | null {
+  if (username.length < USERNAME_MIN_LENGTH) return "too_short";
+  if (username.length > USERNAME_MAX_LENGTH) return "too_long";
+  if (!/^[a-z0-9_-]+$/.test(username)) return "characters";
+  if (/^\d+$/.test(username)) return "all_digits";
+  if (RESERVED_USERNAMES.has(username)) return "reserved";
+  return null;
+}
+
 export function isValidUsername(username: string) {
-  return (
-    /^[a-z0-9_-]+$/.test(username) &&
-    username.length >= USERNAME_MIN_LENGTH &&
-    username.length <= USERNAME_MAX_LENGTH &&
-    !/^\d+$/.test(username) &&
-    !RESERVED_USERNAMES.has(username)
-  );
+  return usernameProblem(username) === null;
 }
 
 /** The Username offered to a new Steam user, before any collision suffix. */

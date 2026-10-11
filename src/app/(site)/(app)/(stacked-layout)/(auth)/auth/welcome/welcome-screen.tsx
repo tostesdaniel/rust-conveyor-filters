@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/auth/client";
+import { LEGACY_SIGN_IN_PATH } from "@/auth/gate";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2Icon } from "lucide-react";
 
@@ -20,8 +21,6 @@ import {
   UsernameField,
   useUsernameStatus,
 } from "@/components/auth/username-field";
-
-const LEGACY_SIGN_IN_PATH = "/auth/sign-in";
 
 interface AuthError {
   code?: string;

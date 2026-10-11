@@ -76,6 +76,7 @@ describe("useCurrentUser", () => {
         avatarUrl: "https://img.example/avatar.png",
         email: "jane@example.com",
         hasDiscord: false,
+        hasSteam: false,
         entitlements: {
           isSubscriber: false,
           isDonator: false,

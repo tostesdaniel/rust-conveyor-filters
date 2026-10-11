@@ -22,6 +22,7 @@ function setAdFree(adFree: boolean) {
       avatarUrl: "",
       email: null,
       hasDiscord: false,
+      hasSteam: false,
       entitlements: {
         isSubscriber: adFree,
         isDonator: false,

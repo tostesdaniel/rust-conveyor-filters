@@ -25,6 +25,7 @@ export interface CurrentUser {
   avatarUrl: string;
   email: string | null;
   hasDiscord: boolean;
+  hasSteam: boolean;
   entitlements: Entitlements;
   seenTours: readonly string[];
 }
@@ -50,6 +51,7 @@ function toCurrentUser(user: ClerkUser): CurrentUser {
     avatarUrl: user.imageUrl,
     email: user.primaryEmailAddress?.emailAddress ?? null,
     hasDiscord: !!discord,
+    hasSteam: false,
     entitlements: {
       isSubscriber: !!meta.isSubscriber,
       isDonator: !!meta.isDonator,

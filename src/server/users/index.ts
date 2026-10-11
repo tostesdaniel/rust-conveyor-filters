@@ -1,5 +1,7 @@
 import "server-only";
 
+import { redirect } from "next/navigation";
+import { STEAM_GATE_PATH, type ViewerSession } from "@/auth/gate";
 import type { BoosterUserSource } from "@/services/server-boosters";
 import { auth, clerkClient, type User } from "@clerk/nextjs/server";
 
@@ -68,13 +70,16 @@ async function listUsersByIds(ids: string[]): Promise<User[][]> {
   );
 }
 
-export async function getCurrentUserId(): Promise<string | null> {
+/** Clerk accounts predate the Steam gate, so they never need Steam. */
+export async function getCurrentSession(): Promise<ViewerSession | null> {
   const { userId } = await auth();
-  return userId;
+  return userId ? { userId, needsSteam: false } : null;
 }
 
-/** Sends a signed-out visitor to sign-in instead of returning. */
+/** Sends a signed-out visitor to sign-in, and a user without Steam to the gate, instead of returning. */
 export async function requireUserId(): Promise<string> {
+  const session = await getCurrentSession();
+  if (session?.needsSteam) redirect(STEAM_GATE_PATH);
   const { userId } = await auth.protect();
   return userId;
 }

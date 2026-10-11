@@ -23,4 +23,16 @@ export const auth = createAuth({
   emailSender: emailSenderFromEnv(),
   adminHost:
     host.kind === "admin" ? { adminUserIds: host.adminUserIds } : undefined,
+  discord: oauthApp(
+    process.env.DISCORD_CLIENT_ID,
+    process.env.DISCORD_CLIENT_SECRET,
+  ),
+  google: oauthApp(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+  ),
 });
+
+function oauthApp(clientId?: string, clientSecret?: string) {
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}

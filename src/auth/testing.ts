@@ -193,6 +193,124 @@ export function createFakeEmailSender() {
 
 export type FakeEmailSender = ReturnType<typeof createFakeEmailSender>;
 
+export const TEST_DISCORD_APP = {
+  clientId: "test-discord-client",
+  clientSecret: "test-discord-secret",
+};
+export const TEST_GOOGLE_APP = {
+  clientId: "test-google-client.apps.googleusercontent.com",
+  clientSecret: "test-google-secret",
+};
+
+const DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token";
+const DISCORD_ME_URL = "https://discord.com/api/users/@me";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+
+/** The parts of Discord's `/users/@me` reply the site reads. */
+export interface FakeDiscordProfile {
+  id: string;
+  username: string;
+  global_name?: string | null;
+  email?: string | null;
+  verified?: boolean;
+  avatar?: string | null;
+}
+
+/** The parts of Google's ID token claims the site reads. */
+export interface FakeGoogleProfile {
+  sub: string;
+  email: string;
+  email_verified: boolean;
+  name?: string;
+  picture?: string;
+}
+
+type FakeGrant =
+  | { provider: "discord"; profile: FakeDiscordProfile }
+  | { provider: "google"; profile: FakeGoogleProfile };
+
+function unsignedJwt(claims: Record<string, unknown>) {
+  const part = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${part({ alg: "RS256", kid: "test", typ: "JWT" })}.${part(claims)}.c2ln`;
+}
+
+/** Plays Discord's and Google's consent screens and token endpoints in tests. */
+export function createFakeOAuth() {
+  const grants = new Map<string, FakeGrant>();
+  const accessTokens = new Map<string, FakeDiscordProfile>();
+
+  const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    const endpoint = `${url.origin}${decodeURIComponent(url.pathname)}`;
+
+    if (endpoint === DISCORD_TOKEN_URL || endpoint === GOOGLE_TOKEN_URL) {
+      const body = new URLSearchParams(await request.text());
+      const grant = grants.get(body.get("code") ?? "");
+      const provider = endpoint === DISCORD_TOKEN_URL ? "discord" : "google";
+      if (!grant || grant.provider !== provider) {
+        return Response.json({ error: "invalid_grant" }, { status: 400 });
+      }
+      grants.delete(body.get("code")!);
+      const accessToken = randomUUID();
+      if (grant.provider === "discord") {
+        accessTokens.set(accessToken, grant.profile);
+        return Response.json({
+          access_token: accessToken,
+          token_type: "Bearer",
+          expires_in: 604800,
+          scope: "identify email",
+        });
+      }
+      const now = Math.floor(Date.now() / 1000);
+      return Response.json({
+        access_token: accessToken,
+        token_type: "Bearer",
+        expires_in: 3599,
+        scope: "openid email profile",
+        id_token: unsignedJwt({
+          iss: "https://accounts.google.com",
+          aud: TEST_GOOGLE_APP.clientId,
+          iat: now,
+          exp: now + 3600,
+          ...grant.profile,
+        }),
+      });
+    }
+    if (endpoint === DISCORD_ME_URL) {
+      const token = request.headers
+        .get("authorization")
+        ?.replace(/^Bearer /, "");
+      const profile = accessTokens.get(token ?? "");
+      if (!profile) return Response.json({ message: "401" }, { status: 401 });
+      return Response.json({
+        discriminator: "0",
+        avatar: null,
+        global_name: null,
+        ...profile,
+      });
+    }
+    return new Response("Not Found", { status: 404 });
+  }) as typeof globalThis.fetch;
+
+  return {
+    fetch: fakeFetch,
+    /** Plays the user approving the app; returns the URL the provider redirects to. */
+    approve(authorizationUrl: string, grant: FakeGrant) {
+      const authorize = new URL(authorizationUrl);
+      const code = randomUUID();
+      grants.set(code, grant);
+      const callback = new URL(authorize.searchParams.get("redirect_uri")!);
+      callback.searchParams.set("code", code);
+      callback.searchParams.set("state", authorize.searchParams.get("state")!);
+      return callback.toString();
+    },
+  };
+}
+
+export type FakeOAuth = ReturnType<typeof createFakeOAuth>;
+
 /** A cookie-keeping client that talks to the auth handler like a browser. */
 export function createBrowser(
   auth: { handler: (request: Request) => Promise<Response> },
@@ -230,6 +348,13 @@ export function createBrowser(
 
   return {
     cookies,
+    /** Request headers carrying this browser's cookies, for `auth.api` calls. */
+    headers: () =>
+      new Headers({
+        cookie: [...cookies]
+          .map(([name, value]) => `${name}=${value}`)
+          .join("; "),
+      }),
     get: (pathOrUrl: string) =>
       send(pathOrUrl, { method: "GET", redirect: "manual" }),
     post: (path: string, body: unknown = {}) =>
@@ -263,8 +388,34 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     steamApiKey: TEST_STEAM_API_KEY,
     steamTimeoutMs: 50,
     emailSender: email,
+    discord: TEST_DISCORD_APP,
+    google: TEST_GOOGLE_APP,
     ...overrides,
   });
+  const oauth = createFakeOAuth();
+
+  /** Runs a Discord or Google sign-in through the fake provider; returns the callback's response. */
+  async function signInWithOAuth(
+    browser: Browser,
+    grant: FakeGrant,
+    body: { callbackURL?: string; errorCallbackURL?: string } = {},
+  ) {
+    const start = await browser.post("/sign-in/social", {
+      provider: grant.provider,
+      callbackURL: "/auth/link-steam",
+      errorCallbackURL: "/auth/legacy-sign-in",
+      ...body,
+    });
+    const { url } = (await start.json()) as { url: string };
+    // Discord and Google are reached through the global fetch.
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = oauth.fetch;
+    try {
+      return await browser.get(oauth.approve(url, grant));
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
 
   async function startSteamSignIn(
     browser: Browser,
@@ -328,6 +479,8 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     db,
     steam,
     email,
+    oauth,
+    signInWithOAuth,
     startSteamSignIn,
     returnFromSteam,
     signInWithSteam,

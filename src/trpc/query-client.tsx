@@ -1,7 +1,10 @@
+import { STEAM_GATE_PATH, STEAM_REQUIRED } from "@/auth/gate";
 import { type AppRouter } from "@/server/api/root";
 import {
   defaultShouldDehydrateQuery,
   environmentManager,
+  MutationCache,
+  QueryCache,
   QueryClient,
 } from "@tanstack/react-query";
 import { isTRPCClientError } from "@trpc/client";
@@ -20,8 +23,27 @@ function shouldRetry(failureCount: number, error: unknown) {
   return failureCount < MAX_RETRIES;
 }
 
-export const createQueryClient = () =>
-  new QueryClient({
+function isSteamRequired(error: unknown) {
+  return (
+    isTRPCClientError<AppRouter>(error) &&
+    error.message === STEAM_REQUIRED &&
+    error.data?.code === "FORBIDDEN"
+  );
+}
+
+function goToSteamGate() {
+  if (!environmentManager.isServer()) window.location.assign(STEAM_GATE_PATH);
+}
+
+export const createQueryClient = ({
+  onSteamRequired = goToSteamGate,
+}: { onSteamRequired?: () => void } = {}) => {
+  const onError = (error: unknown) => {
+    if (isSteamRequired(error)) onSteamRequired();
+  };
+  return new QueryClient({
+    queryCache: new QueryCache({ onError }),
+    mutationCache: new MutationCache({ onError }),
     defaultOptions: {
       queries: {
         // With SSR, we usually want to set some default staleTime
@@ -40,3 +62,4 @@ export const createQueryClient = () =>
       },
     },
   });
+};

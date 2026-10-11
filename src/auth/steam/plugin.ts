@@ -25,10 +25,11 @@ import {
   readHeldIdentity,
   releaseHeldIdentity,
 } from "./held-identity";
+import { linkSteamToUser, STEAM_PROVIDER_ID } from "./link";
 import { buildSteamLoginUrl, verifySteamAssertion } from "./openid";
 import { fetchSteamProfile, type SteamProfile } from "./player-summaries";
 
-export const STEAM_PROVIDER_ID = "steam";
+export { STEAM_PROVIDER_ID };
 export const STEAM_SIGN_IN_PATH = "/sign-in/steam";
 export const STEAM_LINK_PATH = "/steam/link";
 export const STEAM_CALLBACK_PATH = "/steam/callback";
@@ -176,24 +177,20 @@ export const steam = (options: SteamPluginOptions) => {
             if (!current || current.user.id !== state.link.userId) {
               return fail("link_session_mismatch");
             }
-            if (owner && owner.user.id !== state.link.userId) {
-              return fail("account_already_linked_to_different_user");
-            }
-            const linkedSteamId = (current.user as { steamId?: string | null })
-              .steamId;
-            if (linkedSteamId && linkedSteamId !== steamId) {
-              return fail("steam_already_linked");
-            }
-            if (!owner) {
-              await c.context.internalAdapter.linkAccount({
-                userId: state.link.userId,
-                providerId: STEAM_PROVIDER_ID,
-                accountId: steamId,
-              });
-            }
-            await c.context.internalAdapter.updateUser(state.link.userId, {
+            const linked = await linkSteamToUser(c, current.user.id, {
               steamId,
               ...profileFields,
+            });
+            if (!linked.ok) {
+              throw c.redirect(
+                withError(errorURL, linked.error, {
+                  username: linked.ownerUsername,
+                }),
+              );
+            }
+            await setSessionCookie(c, {
+              session: current.session,
+              user: linked.user,
             });
             throw c.redirect(state.callbackURL);
           }
@@ -302,9 +299,16 @@ function callbackUrl(baseURL: string, state: string) {
   return `${baseURL}${STEAM_CALLBACK_PATH}?state=${encodeURIComponent(state)}`;
 }
 
-function withError(url: string, error: string) {
+function withError(
+  url: string,
+  error: string,
+  extra: Record<string, string | undefined> = {},
+) {
   const target = new URL(url, "http://placeholder.invalid");
   target.searchParams.set("error", error);
+  for (const [key, value] of Object.entries(extra)) {
+    if (value) target.searchParams.set(key, value);
+  }
   return url.startsWith("/")
     ? `${target.pathname}${target.search}`
     : target.toString();

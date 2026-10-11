@@ -5,6 +5,8 @@ import { userAc } from "better-auth/plugins/admin/access";
 
 import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
+import { legacySignIn } from "./legacy/plugin";
+import { legacySocialProviders } from "./legacy/providers";
 import { steam } from "./steam/plugin";
 import {
   isValidUsername,
@@ -57,6 +59,14 @@ export interface CreateAuthOptions {
   rateLimit?: boolean;
   /** Set on the admin host only. */
   adminHost?: { adminUserIds: string[] };
+  /** Legacy sign-in apps. A provider left out is not offered. */
+  discord?: OAuthApp;
+  google?: OAuthApp;
+}
+
+export interface OAuthApp {
+  clientId: string;
+  clientSecret: string;
 }
 
 export function createAuth(options: CreateAuthOptions) {
@@ -80,6 +90,7 @@ export function createAuth(options: CreateAuthOptions) {
     account: {
       storeStateStrategy: "database",
     },
+    socialProviders: legacySocialProviders(options),
     user: {
       additionalFields: {
         isSubscriber: entitlement(),
@@ -120,6 +131,7 @@ export function createAuth(options: CreateAuthOptions) {
         adminRoles: [],
       }),
       emailCodes({ sender: options.emailSender }),
+      legacySignIn(),
       nextCookies(),
     ],
   });

@@ -4,12 +4,18 @@ import { memoryAdapter } from "better-auth/adapters/memory";
 import { makeSignature } from "better-auth/crypto";
 
 import { createAuth, type CreateAuthOptions } from "./create-auth";
+import type { EmailMessage, EmailSender } from "./email/sender";
 import {
   OPENID_NS,
   STEAM_CLAIMED_ID_PREFIX,
   STEAM_OPENID_ENDPOINT,
   STEAM_PLAYER_SUMMARIES_URL,
 } from "./steam/openid";
+import {
+  STEAM_CREATE_ACCOUNT_PATH,
+  STEAM_HELD_IDENTITY_PATH,
+  STEAM_WELCOME_PATH,
+} from "./steam/plugin";
 
 export const TEST_BASE_URL = "http://localhost:3000";
 export const TEST_STEAM_API_KEY = "test-steam-web-api-key";
@@ -173,6 +179,20 @@ export function createFakeSteam() {
 
 export type FakeSteam = ReturnType<typeof createFakeSteam>;
 
+/** Stands in for Resend and keeps every message it is asked to send. */
+export function createFakeEmailSender() {
+  const messages: EmailMessage[] = [];
+  const sender: EmailSender & { messages: EmailMessage[] } = {
+    messages,
+    async send(message) {
+      messages.push(message);
+    },
+  };
+  return sender;
+}
+
+export type FakeEmailSender = ReturnType<typeof createFakeEmailSender>;
+
 /** A cookie-keeping client that talks to the auth handler like a browser. */
 export function createBrowser(
   auth: { handler: (request: Request) => Promise<Response> },
@@ -234,6 +254,7 @@ export type Browser = ReturnType<typeof createBrowser>;
 export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   const db: MemoryDb = { user: [], session: [], account: [], verification: [] };
   const steam = createFakeSteam();
+  const email = createFakeEmailSender();
   const auth = createAuth({
     database: strictMemoryAdapter(db),
     fetch: steam.fetch,
@@ -241,6 +262,7 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     secret: TEST_SECRET,
     steamApiKey: TEST_STEAM_API_KEY,
     steamTimeoutMs: 50,
+    emailSender: email,
     ...overrides,
   });
 
@@ -253,14 +275,33 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     return url;
   }
 
-  /** Signs a browser in through the whole Steam round trip. */
-  async function signInWithSteam(
+  /** Goes to Steam and back, stopping where the callback redirects. */
+  async function returnFromSteam(
     browser: Browser,
     steamId: string,
     callbackURL = "/",
   ) {
     const loginUrl = await startSteamSignIn(browser, { callbackURL });
     return browser.get(steam.approve(loginUrl, steamId));
+  }
+
+  /** Signs a browser in through Steam, picking the suggested Username on the welcome screen if it shows. */
+  async function signInWithSteam(
+    browser: Browser,
+    steamId: string,
+    callbackURL = "/",
+    options: { username?: string } = {},
+  ) {
+    const response = await returnFromSteam(browser, steamId, callbackURL);
+    if (response.headers.get("location") !== STEAM_WELCOME_PATH) {
+      return response;
+    }
+    const held = (await (
+      await browser.get(STEAM_HELD_IDENTITY_PATH)
+    ).json()) as { username: string };
+    return browser.post(STEAM_CREATE_ACCOUNT_PATH, {
+      username: options.username ?? held.username,
+    });
   }
 
   /** Creates a user with no Steam account and gives the browser a session for it. */
@@ -286,7 +327,9 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     auth,
     db,
     steam,
+    email,
     startSteamSignIn,
+    returnFromSteam,
     signInWithSteam,
     signInWithoutSteam,
   };
@@ -300,3 +343,5 @@ export function createAdminTestAuth(
   const t = createTestAuth({ ...overrides, adminHost: { adminUserIds } });
   return { ...t, promote: (userId: string) => adminUserIds.push(userId) };
 }
+
+export type TestAuth = ReturnType<typeof createTestAuth>;

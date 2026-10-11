@@ -15,7 +15,16 @@ import { setSessionCookie } from "better-auth/cookies";
 import { generateState, parseState } from "better-auth/oauth2";
 import * as z from "zod";
 
-import { suggestUsername, withRandomSuffix } from "../username";
+import {
+  isValidUsername,
+  suggestUsername,
+  withRandomSuffix,
+} from "../username";
+import {
+  holdIdentity,
+  readHeldIdentity,
+  releaseHeldIdentity,
+} from "./held-identity";
 import { buildSteamLoginUrl, verifySteamAssertion } from "./openid";
 import { fetchSteamProfile, type SteamProfile } from "./player-summaries";
 
@@ -23,6 +32,16 @@ export const STEAM_PROVIDER_ID = "steam";
 export const STEAM_SIGN_IN_PATH = "/sign-in/steam";
 export const STEAM_LINK_PATH = "/steam/link";
 export const STEAM_CALLBACK_PATH = "/steam/callback";
+export const STEAM_HELD_IDENTITY_PATH = "/steam/held-identity";
+export const STEAM_CREATE_ACCOUNT_PATH = "/steam/create-account";
+export const STEAM_WELCOME_PATH = "/auth/welcome";
+
+export const STEAM_ERROR_CODES = {
+  STEAM_IDENTITY_EXPIRED:
+    "Your Steam sign-in has expired. Sign in through Steam again.",
+  STEAM_ACCOUNT_EXISTS:
+    "This Steam account already has an account. Sign in through Steam again.",
+} as const;
 
 const USERNAME_ATTEMPTS = 5;
 const NONCE_RESERVATION_MS = 15 * 60 * 1000;
@@ -65,7 +84,8 @@ export const steam = (options: SteamPluginOptions) => {
         pathMatcher: (path) =>
           path === STEAM_SIGN_IN_PATH ||
           path === STEAM_LINK_PATH ||
-          path === STEAM_CALLBACK_PATH,
+          path === STEAM_CALLBACK_PATH ||
+          path === STEAM_CREATE_ACCOUNT_PATH,
         window: 60,
         max: 10,
       },
@@ -178,24 +198,27 @@ export const steam = (options: SteamPluginOptions) => {
             throw c.redirect(state.callbackURL);
           }
 
-          let user: User;
-          if (owner) {
-            user =
-              (profile &&
-                (await c.context.internalAdapter.updateUser(
-                  owner.user.id,
-                  profileFields,
-                ))) ||
-              owner.user;
-          } else {
-            user = await createSteamUser(c, steamId, profile);
+          if (!owner) {
+            await holdIdentity(c, {
+              steamId,
+              name: profile?.persona ?? steamId,
+              image: profile?.avatarUrl ?? null,
+              username: await suggestFreeUsername(c, profile),
+              callbackURL: state.callbackURL,
+            });
+            throw c.redirect(STEAM_WELCOME_PATH);
           }
 
+          const user: User =
+            (profile &&
+              (await c.context.internalAdapter.updateUser(
+                owner.user.id,
+                profileFields,
+              ))) ||
+            owner.user;
+
           try {
-            const session = await c.context.internalAdapter.createSession(
-              user.id,
-            );
-            await setSessionCookie(c, { session, user });
+            await startSession(c, user);
           } catch (error) {
             if (isAPIError(error)) {
               return fail(
@@ -205,6 +228,70 @@ export const steam = (options: SteamPluginOptions) => {
             throw error;
           }
           throw c.redirect(state.callbackURL);
+        },
+      ),
+
+      getSteamHeldIdentity: createAuthEndpoint(
+        STEAM_HELD_IDENTITY_PATH,
+        { method: "GET" },
+        async (c) => {
+          const held = await readHeldIdentity(c);
+          return c.json(
+            held
+              ? { name: held.name, image: held.image, username: held.username }
+              : null,
+          );
+        },
+      ),
+
+      createSteamAccount: createAuthEndpoint(
+        STEAM_CREATE_ACCOUNT_PATH,
+        { method: "POST", body: z.object({ username: z.string() }) },
+        async (c) => {
+          const held = await readHeldIdentity(c);
+          if (!held) {
+            throw new APIError("UNAUTHORIZED", {
+              code: "STEAM_IDENTITY_EXPIRED",
+              message: STEAM_ERROR_CODES.STEAM_IDENTITY_EXPIRED,
+            });
+          }
+          if (await steamAccountExists(c, held.steamId)) {
+            await releaseHeldIdentity(c);
+            throw steamAccountExistsError();
+          }
+
+          const newUser = {
+            name: held.name,
+            email: placeholderEmail(held.steamId),
+            emailVerified: false,
+            image: held.image,
+            username: c.body.username,
+            steamId: held.steamId,
+          };
+          let user: User;
+          try {
+            ({ user } = await c.context.internalAdapter.createOAuthUser(
+              newUser,
+              { providerId: STEAM_PROVIDER_ID, accountId: held.steamId },
+            ));
+          } catch (error) {
+            if (isAPIError(error)) throw error;
+            if (await steamAccountExists(c, held.steamId)) {
+              await releaseHeldIdentity(c);
+              throw steamAccountExistsError();
+            }
+            if (await usernameTaken(c, c.body.username.toLowerCase())) {
+              throw new APIError("BAD_REQUEST", {
+                code: "USERNAME_IS_ALREADY_TAKEN",
+                message: "Username is already taken. Please try another.",
+              });
+            }
+            throw error;
+          }
+
+          await releaseHeldIdentity(c);
+          await startSession(c, user);
+          return c.json({ url: held.callbackURL, redirect: true });
         },
       ),
     },
@@ -223,54 +310,48 @@ function withError(url: string, error: string) {
     : target.toString();
 }
 
-async function createSteamUser(
+async function startSession(c: GenericEndpointContext, user: User) {
+  const session = await c.context.internalAdapter.createSession(user.id);
+  await setSessionCookie(c, { session, user });
+}
+
+async function steamAccountExists(c: GenericEndpointContext, steamId: string) {
+  const owner = await c.context.internalAdapter.findAccountOwnerByKey({
+    providerId: STEAM_PROVIDER_ID,
+    accountId: steamId,
+  });
+  return owner !== null;
+}
+
+function steamAccountExistsError() {
+  return new APIError("CONFLICT", {
+    code: "STEAM_ACCOUNT_EXISTS",
+    message: STEAM_ERROR_CODES.STEAM_ACCOUNT_EXISTS,
+  });
+}
+
+async function usernameTaken(c: GenericEndpointContext, username: string) {
+  const user = await c.context.adapter.findOne({
+    model: "user",
+    where: [{ field: "username", value: username }],
+  });
+  return user !== null;
+}
+
+async function suggestFreeUsername(
   c: GenericEndpointContext,
-  steamId: string,
   profile: SteamProfile | null,
-): Promise<User> {
+) {
   const suggestion = suggestUsername({
     customUrl: profile?.customUrl ?? null,
     persona: profile?.persona ?? null,
   });
-
+  let candidate = suggestion;
   for (let attempt = 0; attempt < USERNAME_ATTEMPTS; attempt++) {
-    const username = attempt === 0 ? suggestion : withRandomSuffix(suggestion);
-    try {
-      const newUser = {
-        name: profile?.persona ?? steamId,
-        email: placeholderEmail(steamId),
-        emailVerified: false,
-        image: profile?.avatarUrl ?? null,
-        username,
-        steamId,
-      };
-      const { user } = await c.context.internalAdapter.createOAuthUser(
-        newUser,
-        { providerId: STEAM_PROVIDER_ID, accountId: steamId },
-      );
-      return user;
-    } catch (error) {
-      if (await isUsernameCollision(c, error, username)) continue;
-      throw error;
+    if (attempt > 0) candidate = withRandomSuffix(suggestion);
+    if (isValidUsername(candidate) && !(await usernameTaken(c, candidate))) {
+      return candidate;
     }
   }
-  throw new APIError("INTERNAL_SERVER_ERROR", {
-    message: "Could not find a free Username",
-  });
-}
-
-async function isUsernameCollision(
-  c: GenericEndpointContext,
-  error: unknown,
-  username: string,
-) {
-  if (isAPIError(error)) {
-    const code = error.body?.code;
-    return code === "USERNAME_IS_ALREADY_TAKEN" || code === "INVALID_USERNAME";
-  }
-  const taken = await c.context.adapter.findOne({
-    model: "user",
-    where: [{ field: "username", value: username }],
-  });
-  return taken !== null;
+  return candidate;
 }

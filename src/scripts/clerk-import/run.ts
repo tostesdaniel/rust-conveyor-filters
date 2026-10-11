@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { createAuth } from "@/auth/create-auth";
+import { createConsoleSender } from "@/auth/email/sender";
 import { db } from "@/db/client";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
@@ -45,6 +46,7 @@ async function main() {
       process.env.BETTER_AUTH_SECRET ??
       "unused-by-the-import-which-signs-nothing",
     steamApiKey: "",
+    emailSender: createConsoleSender(),
   });
   const { adapter } = await auth.$context;
 

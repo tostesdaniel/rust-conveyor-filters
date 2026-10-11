@@ -1,5 +1,6 @@
 import {
   adminClient,
+  emailOTPClient,
   inferAdditionalFields,
   usernameClient,
 } from "better-auth/client/plugins";
@@ -13,6 +14,7 @@ export const authClient = createAuthClient({
     steamClient(),
     usernameClient({ displayUsername: false }),
     adminClient(),
+    emailOTPClient(),
     inferAdditionalFields<Auth>(),
   ],
 });

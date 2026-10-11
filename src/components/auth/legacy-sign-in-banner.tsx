@@ -26,7 +26,7 @@ export function LegacySignInBanner() {
 
   if (!ENDS_AT || !showLegacySignInBanner(ENDS_AT, viewer)) return null;
 
-  const endDate = ENDS_AT.toLocaleDateString(undefined, {
+  const endDate = ENDS_AT.toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",

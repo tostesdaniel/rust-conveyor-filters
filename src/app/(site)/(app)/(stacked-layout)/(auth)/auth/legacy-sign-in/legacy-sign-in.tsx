@@ -58,20 +58,22 @@ export function LegacySignIn({
           </Alert>
         )}
         {(providers.discord || providers.google) && (
-          <div className='flex flex-col gap-2'>
-            {providers.discord && (
-              <SocialButton provider='discord'>
-                Continue with Discord
-              </SocialButton>
-            )}
-            {providers.google && (
-              <SocialButton provider='google'>
-                Continue with Google
-              </SocialButton>
-            )}
-          </div>
+          <>
+            <div className='flex flex-col gap-2'>
+              {providers.discord && (
+                <SocialButton provider='discord'>
+                  Continue with Discord
+                </SocialButton>
+              )}
+              {providers.google && (
+                <SocialButton provider='google'>
+                  Continue with Google
+                </SocialButton>
+              )}
+            </div>
+            <FieldSeparator>or get a code by email</FieldSeparator>
+          </>
         )}
-        <FieldSeparator>or get a code by email</FieldSeparator>
         <EmailCodeForm />
       </CardContent>
     </Card>

@@ -7,7 +7,6 @@ export type LegacyBannerViewer =
   | "needs-steam"
   | "has-steam";
 
-/** Parses the configured end of Legacy sign-in, an ISO date. */
 export function legacySignInEndDate(value: string | undefined) {
   if (!value) return null;
   const date = new Date(value);

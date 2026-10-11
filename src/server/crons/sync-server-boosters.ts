@@ -1,7 +1,7 @@
 import "server-only";
 
+import { getBoosterUserSource } from "@/server/users";
 import { syncServerBoosters } from "@/services/server-boosters";
-import { clerkClient } from "@clerk/nextjs/server";
 import { Cron } from "croner";
 
 // The source of truth for Server booster ad-free. The gateway bot only makes
@@ -25,7 +25,10 @@ export function startSyncServerBoostersCron(): Cron | null {
     { name: JOB_NAME, protect: true, timezone: "UTC" },
     async () => {
       try {
-        const changes = await syncServerBoosters(await clerkClient(), token);
+        const changes = await syncServerBoosters(
+          await getBoosterUserSource(),
+          token,
+        );
         if (changes.length > 0) {
           console.log(`[cron:${JOB_NAME}] updated ${changes.length} user(s)`);
         }

@@ -1,3 +1,4 @@
+import { clerkBoosterUserSource } from "@/server/users/clerk";
 import { syncServerBooster } from "@/services/server-boosters";
 import { createClerkClient } from "@clerk/backend";
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
@@ -11,7 +12,9 @@ function requireEnv(name: string): string {
 }
 
 const discordToken = requireEnv("DISCORD_TOKEN");
-const clerk = createClerkClient({ secretKey: requireEnv("CLERK_SECRET_KEY") });
+const users = clerkBoosterUserSource(
+  createClerkClient({ secretKey: requireEnv("CLERK_SECRET_KEY") }),
+);
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
@@ -21,7 +24,7 @@ const client = new Client({
 
 async function onBoostChange(discordUserId: string, isBoosting: boolean) {
   try {
-    await syncServerBooster(clerk, discordUserId, isBoosting);
+    await syncServerBooster(users, discordUserId, isBoosting);
   } catch (error) {
     // The site's hourly sync retries this, so a failure here only costs time.
     console.error(`bot: booster sync failed for ${discordUserId}`, error);

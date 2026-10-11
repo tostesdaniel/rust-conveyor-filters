@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { clerkClient } from "@clerk/nextjs/server";
+import { setPaynowCustomerId } from "@/server/users";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, or } from "drizzle-orm";
 import { z } from "zod";
@@ -30,10 +30,7 @@ async function resolvePaynowCustomerId(clerkUserId: string): Promise<string> {
     .onConflictDoNothing({ target: paynowCustomers.clerkUserId });
 
   try {
-    const client = await clerkClient();
-    await client.users.updateUserMetadata(clerkUserId, {
-      publicMetadata: { paynowCustomerId },
-    });
+    await setPaynowCustomerId(clerkUserId, paynowCustomerId);
   } catch (error) {
     console.error(
       `Failed to sync paynowCustomerId to Clerk for ${clerkUserId}`,

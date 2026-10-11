@@ -1,12 +1,12 @@
 import "server-only";
 
 import { db } from "@/db";
+import { getLinkedDiscordId } from "@/server/users";
 import { setSubscriberStatus } from "@/services/badges";
 import {
   addSubscriberRole,
   removeSubscriberRole,
 } from "@/services/discord-bot";
-import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 
 import { getIntervalForProductId } from "@/config/paynow";
@@ -26,19 +26,6 @@ type SubscriptionRow = typeof subscriptions.$inferSelect;
 // Helpers
 // ---------------------------------------------------------------------------
 
-async function getDiscordUserId(clerkUserId: string): Promise<string | null> {
-  try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(clerkUserId);
-    const discordAccount = user.externalAccounts?.find(
-      (account) => account.provider === "oauth_discord",
-    );
-    return discordAccount?.providerUserId ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function parseDate(value: string | null | undefined): Date | null {
   if (!value) return null;
   const date = new Date(value);
@@ -47,7 +34,7 @@ function parseDate(value: string | null | undefined): Date | null {
 
 async function grantSupporter(clerkUserId: string) {
   await setSubscriberStatus(clerkUserId, true);
-  const discordUserId = await getDiscordUserId(clerkUserId);
+  const discordUserId = await getLinkedDiscordId(clerkUserId);
   if (discordUserId) {
     await addSubscriberRole(discordUserId);
   }
@@ -55,7 +42,7 @@ async function grantSupporter(clerkUserId: string) {
 
 async function revokeSupporter(clerkUserId: string) {
   await setSubscriberStatus(clerkUserId, false);
-  const discordUserId = await getDiscordUserId(clerkUserId);
+  const discordUserId = await getLinkedDiscordId(clerkUserId);
   if (discordUserId) {
     await removeSubscriberRole(discordUserId);
   }

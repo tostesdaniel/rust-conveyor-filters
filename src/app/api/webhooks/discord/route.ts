@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { updateUserCountChannel } from "@/services/discord-bot";
-import type { WebhookEvent } from "@clerk/nextjs/server";
 import { Webhook } from "svix";
 
 export async function POST(req: Request) {
@@ -18,7 +17,7 @@ export async function POST(req: Request) {
   }
 
   const wh = new Webhook(webhookSecret);
-  let evt: WebhookEvent;
+  let evt: { type: string };
 
   try {
     // verify() returns undefined and throws on a bad signature, so the body
@@ -28,7 +27,7 @@ export async function POST(req: Request) {
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
     });
-    evt = JSON.parse(rawBody) as WebhookEvent;
+    evt = JSON.parse(rawBody) as { type: string };
   } catch (err) {
     console.error("Error: Could not verify Clerk webhook:", err);
     return new Response("Error: Verification error", {

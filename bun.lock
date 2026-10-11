@@ -39,6 +39,7 @@
         "drizzle-orm": "^0.45.3",
         "embla-carousel-autoplay": "^8.6.0",
         "embla-carousel-react": "^8.6.0",
+        "jose": "6.2.12",
         "lucide-react": "^1.43.0",
         "match-sorter": "^8.3.0",
         "millify": "^6.1.0",

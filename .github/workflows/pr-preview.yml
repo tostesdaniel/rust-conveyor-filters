@@ -57,7 +57,6 @@ jobs:
           build-args: |
             NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_DEV_CLERK_PUBLISHABLE_KEY }}
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
-            NEXT_PUBLIC_PAYNOW_ENABLED=${{ vars.NEXT_PUBLIC_PAYNOW_ENABLED }}
             STEAM_ID=${{ vars.STEAM_ID }}
             NEXT_PUBLIC_COMMIT_SHA=${{ github.event.pull_request.head.sha }}
           secrets: |

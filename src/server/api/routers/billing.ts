@@ -32,10 +32,7 @@ async function resolvePaynowCustomerId(userId: string): Promise<string> {
   try {
     await setPaynowCustomerId(userId, paynowCustomerId);
   } catch (error) {
-    console.error(
-      `Failed to sync paynowCustomerId for ${userId}`,
-      error,
-    );
+    console.error(`Failed to sync paynowCustomerId for ${userId}`, error);
   }
 
   return paynowCustomerId;

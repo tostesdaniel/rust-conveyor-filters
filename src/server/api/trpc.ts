@@ -1,6 +1,6 @@
 import { db } from "@/db";
+import { getCurrentUserId } from "@/server/users";
 import { checkUserOwnsFilter } from "@/services/filters";
-import { auth } from "@clerk/nextjs/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod";
@@ -18,7 +18,7 @@ import { z, ZodError } from "zod";
  * @see https://trpc.io/docs/server/context
  */
 export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const { userId } = await auth();
+  const userId = await getCurrentUserId();
 
   return {
     db,

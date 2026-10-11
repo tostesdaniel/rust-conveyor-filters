@@ -3,10 +3,9 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
-import { clerkUserToAuthorDisplay } from "@/utils/enrich-filter";
+import { getUserByUsername } from "@/server/users";
 
 import { siteConfig } from "@/config/site";
-import { findClerkUserByUsername } from "@/lib/public-creator";
 import {
   librarySynopsisLine,
   summarizeCreatorLibrary,
@@ -96,11 +95,11 @@ export async function generateImageMetadata({
 }): Promise<Array<{ id: number; alt: string }>> {
   const { username } = await params;
   const decoded = decodeURIComponent(username);
-  const user = await findClerkUserByUsername(decoded);
-  if (!user?.username) {
+  const user = await getUserByUsername(decoded);
+  if (!user) {
     return [{ id: 0, alt: `${siteConfig.name} — profile not found` }];
   }
-  const displayName = clerkUserToAuthorDisplay(user) ?? user.username;
+  const displayName = user.displayName ?? user.username;
   return [
     {
       id: 0,
@@ -116,18 +115,17 @@ export default async function Image({
 }) {
   const { username } = await params;
   const decoded = decodeURIComponent(username);
-  const user = await findClerkUserByUsername(decoded);
-  if (!user?.username) {
+  const user = await getUserByUsername(decoded);
+  if (!user) {
     return ogFallbackImage("This profile could not be found.");
   }
 
-  const clerkUserId = user.id;
   const [stats, hierarchy] = await Promise.all([
-    getCreatorPublicStats(clerkUserId),
-    getPublicFilterHierarchyForAuthor(clerkUserId),
+    getCreatorPublicStats(user.id),
+    getPublicFilterHierarchyForAuthor(user.id),
   ]);
 
-  const displayName = clerkUserToAuthorDisplay(user) ?? user.username;
+  const displayName = user.displayName ?? user.username;
   const summary = summarizeCreatorLibrary(hierarchy);
   const synopsis = librarySynopsisLine(stats.publicFilterCount, summary);
   const hasFilters = stats.publicFilterCount > 0;

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
-import { clerkClient } from "@clerk/nextjs/server";
+import { countUsers } from "@/server/users";
 
 import { filterItems, filters } from "@/db/schema";
 
@@ -12,9 +12,8 @@ export interface HeroStat {
 }
 
 export async function getHeroStats(): Promise<HeroStat[]> {
-  const client = await clerkClient();
   const [userCount, filterCount, filterItemsCount] = await Promise.all([
-    client.users.getCount(),
+    countUsers(),
     db.$count(filters),
     db.$count(filterItems),
   ]);

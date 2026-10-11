@@ -2,7 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Entitlements } from "@/components/auth/session";
+import type { Entitlements } from "@/types/badges";
 
 import { useIsAdFree } from "./use-is-ad-free";
 import { useIsDonator } from "./use-is-donator";

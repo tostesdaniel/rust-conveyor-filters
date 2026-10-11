@@ -15,18 +15,8 @@ import {
 } from "@clerk/nextjs";
 import { UserRoundIcon } from "lucide-react";
 
+import type { Entitlements, VerifiedType } from "@/types/badges";
 import { withSeenTour } from "@/lib/tours";
-
-export type VerifiedType = "official" | "content_creator" | "contributor";
-
-export interface Entitlements {
-  isSubscriber: boolean;
-  isDonator: boolean;
-  isLegacyDonator: boolean;
-  isServerBooster: boolean;
-  isAdFree: boolean;
-  verifiedType: VerifiedType | null;
-}
 
 export interface CurrentUser {
   id: string;
@@ -66,7 +56,7 @@ function toCurrentUser(user: ClerkUser): CurrentUser {
       isLegacyDonator: !!meta.isLegacyDonator,
       isServerBooster: !!meta.isServerBooster,
       isAdFree: !!meta.isAdFree,
-      verifiedType: meta.verifiedType ?? null,
+      verifiedType: (meta.verifiedType as VerifiedType | undefined) ?? null,
     },
     seenTours: (user.unsafeMetadata as UserUnsafeMetadata).seenTours ?? [],
   };

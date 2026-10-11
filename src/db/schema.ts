@@ -631,3 +631,19 @@ export const sessionRelations = relations(session, ({ one }) => ({
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, { fields: [account.userId], references: [user.id] }),
 }));
+
+export const adminAudit = pgTable(
+  "admin_audit",
+  {
+    id: serial("id").primaryKey(),
+    adminUserId: text("admin_user_id").notNull(),
+    action: text("action").notNull(),
+    targetUserId: text("target_user_id").notNull(),
+    before: jsonb("before").$type<Record<string, unknown>>().notNull(),
+    after: jsonb("after").$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("admin_audit_target_idx").on(t.targetUserId, t.createdAt)],
+);
+
+export type AdminAuditRow = typeof adminAudit.$inferSelect;

@@ -1,4 +1,6 @@
+import { readHostConfig, type HostConfig } from "@/auth/host";
 import { db } from "@/db";
+import type { Database } from "@/db/types";
 import { getCurrentUserId } from "@/server/users";
 import { checkUserOwnsFilter } from "@/services/filters";
 import { initTRPC, TRPCError } from "@trpc/server";
@@ -17,15 +19,34 @@ import { z, ZodError } from "zod";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const userId = await getCurrentUserId();
+export const createTRPCContext = async (opts: {
+  headers: Headers;
+}): Promise<{
+  db: Database;
+  userId: string | null;
+  headers: Headers;
+  host: HostConfig;
+}> => {
+  const host = readHostConfig(process.env);
+  const userId =
+    host.kind === "admin"
+      ? await getAdminHostUserId(opts.headers)
+      : await getCurrentUserId();
 
   return {
     db,
     userId,
     headers: opts.headers,
+    host,
   };
 };
+
+// The admin host has no Clerk, so its sessions come from better-auth.
+async function getAdminHostUserId(headers: Headers) {
+  const { auth } = await import("@/auth/server");
+  const session = await auth.api.getSession({ headers });
+  return session?.user.id ?? null;
+}
 
 /**
  * 2. INITIALIZATION
@@ -96,6 +117,17 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
       userId: ctx.userId,
     },
   });
+});
+
+/** Admin host only, for a user on `ADMIN_USER_IDS`. */
+export const adminProcedure = t.procedure.use(({ ctx, next }) => {
+  if (ctx.host.kind !== "admin") {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+  if (!ctx.userId || !ctx.host.adminUserIds.includes(ctx.userId)) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next({ ctx: { adminUserId: ctx.userId } });
 });
 
 /**

@@ -1,0 +1,103 @@
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
+import { admin, username } from "better-auth/plugins";
+
+import { steam } from "./steam/plugin";
+import {
+  isValidUsername,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+} from "./username";
+
+const DAY_SECONDS = 60 * 60 * 24;
+
+/** Every admin plugin route. The public host serves none of them. */
+export const ADMIN_PATHS = [
+  "/admin/set-role",
+  "/admin/get-user",
+  "/admin/create-user",
+  "/admin/update-user",
+  "/admin/list-users",
+  "/admin/list-user-sessions",
+  "/admin/unban-user",
+  "/admin/ban-user",
+  "/admin/impersonate-user",
+  "/admin/stop-impersonating",
+  "/admin/revoke-user-session",
+  "/admin/revoke-user-sessions",
+  "/admin/remove-user",
+  "/admin/set-user-password",
+  "/admin/has-permission",
+];
+
+export interface CreateAuthOptions {
+  database: BetterAuthOptions["database"];
+  /** Used for every call to Steam. */
+  fetch: typeof fetch;
+  baseURL: string;
+  secret: string;
+  steamApiKey: string;
+  steamTimeoutMs?: number;
+  rateLimit?: boolean;
+}
+
+export function createAuth(options: CreateAuthOptions) {
+  return betterAuth({
+    appName: "Rust Conveyor Filters",
+    baseURL: options.baseURL,
+    secret: options.secret,
+    database: options.database,
+    session: {
+      expiresIn: 30 * DAY_SECONDS,
+      updateAge: DAY_SECONDS,
+      cookieCache: { enabled: true, maxAge: 5 * 60 },
+    },
+    account: {
+      storeStateStrategy: "database",
+    },
+    user: {
+      additionalFields: {
+        isSubscriber: entitlement(),
+        isDonator: entitlement(),
+        isLegacyDonator: entitlement(),
+        isServerBooster: entitlement(),
+        isAdFree: entitlement(),
+        verifiedType: { type: "string", required: false, input: false },
+      },
+    },
+    disabledPaths: ADMIN_PATHS,
+    rateLimit: { enabled: options.rateLimit },
+    advanced: {
+      // better-auth turns the origin check off under NODE_ENV=test unless told otherwise.
+      disableOriginCheck: false,
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] },
+    },
+    plugins: [
+      steam({
+        apiKey: options.steamApiKey,
+        fetch: options.fetch,
+        timeoutMs: options.steamTimeoutMs,
+      }),
+      username({
+        minUsernameLength: USERNAME_MIN_LENGTH,
+        maxUsernameLength: USERNAME_MAX_LENGTH,
+        usernameValidator: isValidUsername,
+        validationOrder: { username: "post-normalization" },
+        displayUsername: false,
+      }),
+      admin(),
+      nextCookies(),
+    ],
+  });
+}
+
+function entitlement() {
+  return {
+    type: "boolean",
+    required: false,
+    defaultValue: false,
+    input: false,
+  } as const;
+}
+
+export type Auth = ReturnType<typeof createAuth>;

@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { PricingTable } from "@clerk/nextjs";
 
 import { BadgeType } from "@/types/badges";
 import { siteConfig } from "@/config/site";
@@ -12,8 +11,6 @@ import { DonateSupporterPerks } from "@/components/features/donation/donate-supp
 import { Icons } from "@/components/shared/icons";
 import { Typography } from "@/components/shared/typography";
 import { UserBadge } from "@/components/shared/user-badge";
-
-const paynowEnabled = process.env.NEXT_PUBLIC_PAYNOW_ENABLED === "true";
 
 export const metadata: Metadata = {
   title: "Support the Project and Go Ad-Free",
@@ -52,7 +49,7 @@ export default function DonatePage() {
             Subscribe to browse ad-free, pick up the Supporter badge, and help
             fund continued updates.
           </Typography>
-          {paynowEnabled ? <PricingCards /> : <PricingTable />}
+          <PricingCards />
         </div>
 
         <div className='mt-6 max-w-2xl'>

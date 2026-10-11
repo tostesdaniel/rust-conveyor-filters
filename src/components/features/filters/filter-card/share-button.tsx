@@ -1,5 +1,4 @@
 import { trackEvent } from "@/utils/rybbit";
-import { useUser } from "@clerk/nextjs";
 import { Share } from "lucide-react";
 import { toast } from "sonner";
 
@@ -9,9 +8,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useCurrentUser } from "@/components/auth/session";
 
 export function ShareButton({ filterId }: { filterId: number }) {
-  const { user } = useUser();
+  const { user } = useCurrentUser();
 
   const handleShare = async () => {
     const searchParams = new URLSearchParams({

@@ -31,7 +31,7 @@ async function usernameFor(
 }
 
 describe("Steam sign-in", () => {
-  it("creates the user and Steam account and signs the browser in", async () => {
+  it("creates the user and Steam account with the suggested Username and signs the browser in", async () => {
     const t = createTestAuth();
     t.steam.players.set(STEAM_ID, {
       personaname: "Rusty Raider",
@@ -42,8 +42,7 @@ describe("Steam sign-in", () => {
 
     const response = await t.signInWithSteam(browser, STEAM_ID, "/my-filters");
 
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("/my-filters");
+    expect(await response.json()).toMatchObject({ url: "/my-filters" });
     const session = await browser.session();
     expect(session?.user).toMatchObject({
       name: "Rusty Raider",

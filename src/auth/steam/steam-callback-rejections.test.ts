@@ -74,16 +74,17 @@ describe("Steam callback rejects", () => {
 
   it("a state that was already used", async () => {
     const t = createTestAuth();
+    await t.signInWithSteam(createBrowser(t.auth), STEAM_ID);
     const browser = createBrowser(t.auth);
     const loginUrl = await t.startSteamSignIn(browser);
     const callback = t.steam.approve(loginUrl, STEAM_ID);
     await browser.get(callback);
-    expect(t.db.session).toHaveLength(1);
+    expect(t.db.session).toHaveLength(2);
 
     const replay = await browser.get(callback);
 
     expect(errorOf(replay)).toBe("state_mismatch");
-    expect(t.db.session).toHaveLength(1);
+    expect(t.db.session).toHaveLength(2);
   });
 
   it("a state cookie from another browser", async () => {
@@ -208,6 +209,7 @@ describe("Steam callback rejects", () => {
 
   it("a nonce that was already used", async () => {
     const t = createTestAuth();
+    await t.signInWithSteam(createBrowser(t.auth), STEAM_ID);
     const first = createBrowser(t.auth);
     const firstCallback = t.steam.approve(
       await t.startSteamSignIn(first),
@@ -217,7 +219,7 @@ describe("Steam callback rejects", () => {
       "openid.response_nonce",
     )!;
     await first.get(firstCallback);
-    expect(t.db.session).toHaveLength(1);
+    expect(t.db.session).toHaveLength(2);
 
     const second = createBrowser(t.auth);
     const loginUrl = await t.startSteamSignIn(second);
@@ -228,7 +230,7 @@ describe("Steam callback rejects", () => {
     );
 
     expect(errorOf(replay)).toBe("replayed_nonce");
-    expect(t.db.session).toHaveLength(1);
+    expect(t.db.session).toHaveLength(2);
     expect(await second.session()).toBeNull();
   });
 

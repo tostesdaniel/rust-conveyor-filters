@@ -11,6 +11,11 @@ import {
   STEAM_OPENID_ENDPOINT,
   STEAM_PLAYER_SUMMARIES_URL,
 } from "./steam/openid";
+import {
+  STEAM_CREATE_ACCOUNT_PATH,
+  STEAM_HELD_IDENTITY_PATH,
+  STEAM_WELCOME_PATH,
+} from "./steam/plugin";
 
 export const TEST_BASE_URL = "http://localhost:3000";
 export const TEST_STEAM_API_KEY = "test-steam-web-api-key";
@@ -270,14 +275,33 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     return url;
   }
 
-  /** Signs a browser in through the whole Steam round trip. */
-  async function signInWithSteam(
+  /** Goes to Steam and back, stopping where the callback redirects. */
+  async function returnFromSteam(
     browser: Browser,
     steamId: string,
     callbackURL = "/",
   ) {
     const loginUrl = await startSteamSignIn(browser, { callbackURL });
     return browser.get(steam.approve(loginUrl, steamId));
+  }
+
+  /** Signs a browser in through Steam, picking the suggested Username on the welcome screen if it shows. */
+  async function signInWithSteam(
+    browser: Browser,
+    steamId: string,
+    callbackURL = "/",
+    options: { username?: string } = {},
+  ) {
+    const response = await returnFromSteam(browser, steamId, callbackURL);
+    if (response.headers.get("location") !== STEAM_WELCOME_PATH) {
+      return response;
+    }
+    const held = (await (
+      await browser.get(STEAM_HELD_IDENTITY_PATH)
+    ).json()) as { username: string };
+    return browser.post(STEAM_CREATE_ACCOUNT_PATH, {
+      username: options.username ?? held.username,
+    });
   }
 
   /** Creates a user with no Steam account and gives the browser a session for it. */
@@ -305,6 +329,7 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     steam,
     email,
     startSteamSignIn,
+    returnFromSteam,
     signInWithSteam,
     signInWithoutSteam,
   };

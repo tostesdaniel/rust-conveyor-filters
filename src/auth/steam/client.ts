@@ -9,5 +9,6 @@ export const steamClient = () =>
     pathMethods: {
       "/sign-in/steam": "POST",
       "/steam/link": "POST",
+      "/steam/create-account": "POST",
     },
   }) satisfies BetterAuthClientPlugin;

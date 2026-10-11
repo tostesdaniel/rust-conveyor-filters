@@ -11,6 +11,7 @@ import { and, eq, isNotNull, lte } from "drizzle-orm";
 
 import { getIntervalForProductId } from "@/config/paynow";
 import { cancelPaynowSubscription } from "@/lib/paynow/client";
+import { resolveWebhookUserId } from "@/lib/paynow/resolve-user";
 import {
   normalizeEventType,
   paynowOrderBodySchema,
@@ -32,64 +33,51 @@ function parseDate(value: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function grantSupporter(clerkUserId: string) {
-  await setSubscriberStatus(clerkUserId, true);
-  const discordUserId = await getLinkedDiscordId(clerkUserId);
+async function grantSupporter(userId: string) {
+  await setSubscriberStatus(userId, true);
+  const discordUserId = await getLinkedDiscordId(userId);
   if (discordUserId) {
     await addSubscriberRole(discordUserId);
   }
 }
 
-async function revokeSupporter(clerkUserId: string) {
-  await setSubscriberStatus(clerkUserId, false);
-  const discordUserId = await getLinkedDiscordId(clerkUserId);
+async function revokeSupporter(userId: string) {
+  await setSubscriberStatus(userId, false);
+  const discordUserId = await getLinkedDiscordId(userId);
   if (discordUserId) {
     await removeSubscriberRole(discordUserId);
   }
 }
 
-/**
- * Our paynow_customers row wins: PayNow only echoes the metadata back, so a buyer
- * who sets it could pay once and badge someone else. Metadata covers the first
- * purchase (no row yet), the subscription row covers renewals.
- */
-async function resolveClerkUserId(opts: {
+async function resolveUserId(opts: {
   checkoutMetadata?: Record<string, string>;
   customerMetadata?: Record<string, string>;
   paynowCustomerId?: string | null;
   paynowSubscriptionId?: string | null;
 }): Promise<string | null> {
-  const metadataClerkUserId =
-    opts.checkoutMetadata?.clerkUserId ??
-    opts.customerMetadata?.clerkUserId ??
-    null;
+  const [customerRow, subscriptionRow] = await Promise.all([
+    opts.paynowCustomerId
+      ? db.query.paynowCustomers.findFirst({
+          where: eq(paynowCustomers.paynowCustomerId, opts.paynowCustomerId),
+        })
+      : undefined,
+    opts.paynowSubscriptionId
+      ? db.query.subscriptions.findFirst({
+          where: eq(
+            subscriptions.paynowSubscriptionId,
+            opts.paynowSubscriptionId,
+          ),
+        })
+      : undefined,
+  ]);
 
-  if (opts.paynowCustomerId) {
-    const row = await db.query.paynowCustomers.findFirst({
-      where: eq(paynowCustomers.paynowCustomerId, opts.paynowCustomerId),
-    });
-    if (row) {
-      if (metadataClerkUserId && metadataClerkUserId !== row.clerkUserId) {
-        console.warn(
-          `PayNow: metadata clerkUserId ${metadataClerkUserId} disagrees with paynow_customers ${row.clerkUserId} for customer ${opts.paynowCustomerId}, trusting the table`,
-        );
-      }
-      return row.clerkUserId;
-    }
-  }
-
-  if (metadataClerkUserId) {
-    return metadataClerkUserId;
-  }
-
-  if (opts.paynowSubscriptionId) {
-    const row = await db.query.subscriptions.findFirst({
-      where: eq(subscriptions.paynowSubscriptionId, opts.paynowSubscriptionId),
-    });
-    if (row) return row.clerkUserId;
-  }
-
-  return null;
+  return resolveWebhookUserId({
+    paynowCustomerId: opts.paynowCustomerId,
+    customerRowUserId: customerRow?.userId ?? null,
+    checkoutMetadata: opts.checkoutMetadata,
+    customerMetadata: opts.customerMetadata,
+    subscriptionRowUserId: subscriptionRow?.userId ?? null,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -132,16 +120,16 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
     return;
   }
 
-  const clerkUserId = await resolveClerkUserId({
+  const userId = await resolveUserId({
     checkoutMetadata: order.checkout?.metadata,
     customerMetadata: order.customer?.metadata,
     paynowCustomerId,
     paynowSubscriptionId,
   });
 
-  if (!clerkUserId) {
+  if (!userId) {
     console.warn(
-      `PayNow on_order_completed: cannot resolve clerkUserId for subscription ${paynowSubscriptionId}`,
+      `PayNow on_order_completed: cannot resolve user for subscription ${paynowSubscriptionId}`,
     );
     return;
   }
@@ -167,7 +155,7 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
       .insert(subscriptions)
       .values({
         paynowSubscriptionId,
-        clerkUserId,
+        userId,
         paynowCustomerId,
         productId,
         interval,
@@ -182,7 +170,7 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
       .onConflictDoUpdate({
         target: subscriptions.paynowSubscriptionId,
         set: {
-          clerkUserId,
+          userId,
           paynowCustomerId,
           productId,
           interval,
@@ -192,7 +180,7 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
         },
       });
 
-    await grantSupporter(clerkUserId);
+    await grantSupporter(userId);
     return;
   }
 
@@ -242,15 +230,15 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
   const sub = result.data;
 
   const paynowCustomerId = sub.customer?.id ?? sub.customer_id ?? null;
-  const clerkUserId = await resolveClerkUserId({
+  const userId = await resolveUserId({
     customerMetadata: sub.customer?.metadata,
     paynowCustomerId,
     paynowSubscriptionId: sub.id,
   });
 
-  if (!clerkUserId) {
+  if (!userId) {
     console.warn(
-      `PayNow on_subscription_activated: cannot resolve clerkUserId for ${sub.id}`,
+      `PayNow on_subscription_activated: cannot resolve user for ${sub.id}`,
     );
     return;
   }
@@ -282,7 +270,7 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
     .insert(subscriptions)
     .values({
       paynowSubscriptionId: sub.id,
-      clerkUserId,
+      userId,
       paynowCustomerId,
       productId: sub.product_id,
       interval,
@@ -297,7 +285,7 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
     .onConflictDoUpdate({
       target: subscriptions.paynowSubscriptionId,
       set: {
-        clerkUserId,
+        userId,
         paynowCustomerId,
         productId: sub.product_id,
         interval,
@@ -309,7 +297,7 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
       },
     });
 
-  await grantSupporter(clerkUserId);
+  await grantSupporter(userId);
 }
 
 async function handleSubscriptionRenewed(rawBody: unknown): Promise<void> {
@@ -368,7 +356,7 @@ async function handleSubscriptionTerminated(
   const sub = result.data;
 
   const paynowCustomerId = sub.customer?.id ?? sub.customer_id ?? null;
-  const clerkUserId = await resolveClerkUserId({
+  const userId = await resolveUserId({
     customerMetadata: sub.customer?.metadata,
     paynowCustomerId,
     paynowSubscriptionId: sub.id,
@@ -391,8 +379,8 @@ async function handleSubscriptionTerminated(
     })
     .where(eq(subscriptions.paynowSubscriptionId, sub.id));
 
-  if (revokeNow && clerkUserId) {
-    await revokeSupporter(clerkUserId);
+  if (revokeNow && userId) {
+    await revokeSupporter(userId);
   }
 }
 
@@ -424,7 +412,7 @@ export async function revokeExpiredSubscriptions(): Promise<{
 
   for (const row of expired) {
     try {
-      await revokeSupporter(row.clerkUserId);
+      await revokeSupporter(row.userId);
       await db
         .update(subscriptions)
         .set({ benefitsRevoked: true, updatedAt: new Date() })

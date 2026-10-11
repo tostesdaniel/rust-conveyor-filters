@@ -392,7 +392,7 @@ export type SharedFilter = typeof sharedFilters.$inferSelect;
 export type NewSharedFilter = typeof sharedFilters.$inferInsert;
 
 export const paynowCustomers = pgTable("paynow_customers", {
-  clerkUserId: varchar("clerk_user_id", { length: 255 }).primaryKey(),
+  userId: varchar("user_id", { length: 255 }).primaryKey(),
   paynowCustomerId: varchar("paynow_customer_id", { length: 255 })
     .notNull()
     .unique(),
@@ -421,7 +421,7 @@ export const subscriptions = pgTable(
     paynowSubscriptionId: varchar("paynow_subscription_id", { length: 255 })
       .notNull()
       .unique(),
-    clerkUserId: varchar("clerk_user_id", { length: 255 }).notNull(),
+    userId: varchar("user_id", { length: 255 }).notNull(),
     paynowCustomerId: varchar("paynow_customer_id", { length: 255 }).notNull(),
     productId: varchar("product_id", { length: 255 }).notNull(),
     interval: subscriptionIntervalEnum("interval").notNull(),
@@ -435,7 +435,7 @@ export const subscriptions = pgTable(
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [
-    index("subscriptions_clerk_user_idx").on(t.clerkUserId),
+    index("subscriptions_user_idx").on(t.userId),
     index("subscriptions_status_idx").on(t.status),
   ],
 );

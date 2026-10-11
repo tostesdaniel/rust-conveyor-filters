@@ -310,4 +310,13 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   };
 }
 
+/** An admin host auth instance; `promote` puts a user on its admin list. */
+export function createAdminTestAuth(
+  overrides: Partial<CreateAuthOptions> = {},
+) {
+  const adminUserIds: string[] = [];
+  const t = createTestAuth({ ...overrides, adminHost: { adminUserIds } });
+  return { ...t, promote: (userId: string) => adminUserIds.push(userId) };
+}
+
 export type TestAuth = ReturnType<typeof createTestAuth>;

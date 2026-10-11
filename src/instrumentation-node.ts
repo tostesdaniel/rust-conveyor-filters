@@ -1,3 +1,4 @@
+import { readHostConfig } from "@/auth/host";
 import { db } from "@/db";
 import { syncItemSnapshot } from "@/db/item-sync";
 import { runMigrations } from "@/db/migrate";
@@ -39,7 +40,8 @@ try {
   console.error("items: announcement failed", err);
 }
 
-if (deployEnv !== "preview") {
+// The admin host shares the public site's database, so only the public site runs the crons.
+if (deployEnv !== "preview" && readHostConfig(process.env).kind === "public") {
   startRevokeExpiredSubscriptionsCron();
   startSyncServerBoostersCron();
   startAiCategorizeCron();

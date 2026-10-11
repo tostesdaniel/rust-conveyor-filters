@@ -1,6 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { admin, username } from "better-auth/plugins";
+import { userAc } from "better-auth/plugins/admin/access";
 
 import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
@@ -32,6 +33,18 @@ export const ADMIN_PATHS = [
   "/admin/has-permission",
 ];
 
+/** Admin routes the admin host never serves; it keeps the rest. */
+export const ADMIN_HOST_DISABLED_PATHS = [
+  "/admin/set-user-password",
+  "/admin/create-user",
+  "/admin/set-role",
+  "/admin/impersonate-user",
+  "/admin/stop-impersonating",
+  "/admin/update-user",
+];
+
+const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
+
 export interface CreateAuthOptions {
   database: BetterAuthOptions["database"];
   /** Used for every call to Steam. */
@@ -42,19 +55,28 @@ export interface CreateAuthOptions {
   steamTimeoutMs?: number;
   emailSender: EmailSender;
   rateLimit?: boolean;
+  /** Set on the admin host only. */
+  adminHost?: { adminUserIds: string[] };
 }
 
 export function createAuth(options: CreateAuthOptions) {
+  const { adminHost } = options;
   return betterAuth({
     appName: "Rust Conveyor Filters",
     baseURL: options.baseURL,
     secret: options.secret,
     database: options.database,
-    session: {
-      expiresIn: 30 * DAY_SECONDS,
-      updateAge: DAY_SECONDS,
-      cookieCache: { enabled: true, maxAge: 5 * 60 },
-    },
+    session: adminHost
+      ? {
+          expiresIn: ADMIN_SESSION_SECONDS,
+          disableSessionRefresh: true,
+          cookieCache: { enabled: false },
+        }
+      : {
+          expiresIn: 30 * DAY_SECONDS,
+          updateAge: DAY_SECONDS,
+          cookieCache: { enabled: true, maxAge: 5 * 60 },
+        },
     account: {
       storeStateStrategy: "database",
     },
@@ -68,7 +90,10 @@ export function createAuth(options: CreateAuthOptions) {
         verifiedType: { type: "string", required: false, input: false },
       },
     },
-    disabledPaths: [...ADMIN_PATHS, ...UNUSED_EMAIL_CODE_PATHS],
+    disabledPaths: [
+      ...(adminHost ? ADMIN_HOST_DISABLED_PATHS : ADMIN_PATHS),
+      ...UNUSED_EMAIL_CODE_PATHS,
+    ],
     rateLimit: { enabled: options.rateLimit },
     advanced: {
       // better-auth turns the origin check off under NODE_ENV=test unless told otherwise.
@@ -88,7 +113,12 @@ export function createAuth(options: CreateAuthOptions) {
         validationOrder: { username: "post-normalization" },
         displayUsername: false,
       }),
-      admin(),
+      admin({
+        adminUserIds: adminHost?.adminUserIds ?? [],
+        // Admin rights come only from adminUserIds, never from a stored role.
+        roles: { user: userAc },
+        adminRoles: [],
+      }),
       emailCodes({ sender: options.emailSender }),
       nextCookies(),
     ],

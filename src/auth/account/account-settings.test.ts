@@ -155,10 +155,10 @@ describe("The Display name after linking Discord", () => {
     });
   });
 
-  it("becomes the Discord name and avatar when the user has no Steam", async () => {
-    const browser = await signInWithoutSteamAs("legacy-player");
+  it("becomes the Discord name and avatar when Legacy sign-in links Discord to a user without Steam", async () => {
+    await signInWithoutSteamAs("legacy-player", "player@gmail.com");
 
-    await t.linkDiscord(browser, discordProfile());
+    await signInWithDiscord(discordProfile());
 
     expect(storedUser("legacy-player")).toMatchObject({
       name: "Discord Name",
@@ -167,9 +167,9 @@ describe("The Display name after linking Discord", () => {
   });
 
   it("falls back to the Discord username when there is no global name", async () => {
-    const browser = await signInWithoutSteamAs("legacy-player");
+    await signInWithoutSteamAs("legacy-player", "player@gmail.com");
 
-    await t.linkDiscord(browser, discordProfile({ global_name: null }));
+    await signInWithDiscord(discordProfile({ global_name: null }));
 
     expect(storedUser("legacy-player")?.name).toBe("discorduser");
   });
@@ -206,7 +206,10 @@ describe("Linking Discord", () => {
   });
 
   it("refuses a Discord account another user has linked", async () => {
-    const owner = await signInWithoutSteamAs("discord-owner");
+    const owner = createBrowser(t.auth);
+    await t.signInWithSteam(owner, "76561198000000002", "/", {
+      username: "discord-owner",
+    });
     await t.linkDiscord(owner, discordProfile());
     const browser = await signInSteamPlayer();
     const userId = storedUser("steam-player")!.id;
@@ -263,22 +266,6 @@ describe("Unlinking Discord", () => {
     });
   });
 
-  it("puts the Username back as Display name when the user has no Steam", async () => {
-    const browser = await signInWithoutSteamAs("legacy-player");
-    await t.linkDiscord(browser, discordProfile());
-
-    await browser.post("/unlink-discord");
-
-    expect(storedUser("legacy-player")).toMatchObject({
-      name: "legacy-player",
-      image: null,
-    });
-    expect((await browser.session())?.user).toMatchObject({
-      name: "legacy-player",
-      image: null,
-    });
-  });
-
   it("works on a session older than a day", async () => {
     const browser = await signInSteamPlayer();
     await t.linkDiscord(browser, discordProfile());
@@ -325,12 +312,18 @@ describe("Unlinking Steam", () => {
   });
 });
 
-async function signInWithoutSteamAs(username: string): Promise<Browser> {
+async function signInWithoutSteamAs(
+  username: string,
+  email = `${username}@example.com`,
+): Promise<Browser> {
   const browser = createBrowser(t.auth);
-  await t.signInWithoutSteam(browser, {
-    name: username,
-    email: `${username}@example.com`,
-    username,
-  });
+  await t.signInWithoutSteam(browser, { name: username, email, username });
   return browser;
+}
+
+async function signInWithDiscord(profile: FakeDiscordProfile) {
+  await t.signInWithOAuth(createBrowser(t.auth), {
+    provider: "discord",
+    profile,
+  });
 }

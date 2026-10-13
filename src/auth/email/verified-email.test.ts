@@ -14,7 +14,10 @@ async function signInSteamPlayer(t: TestAuth, browser: Browser) {
     email: STEAM_PLACEHOLDER,
   });
   const context = await t.auth.$context;
-  await context.internalAdapter.updateUser(user.id, { emailVerified: false });
+  await context.internalAdapter.updateUser(user.id, {
+    emailVerified: false,
+    steamId: "76561198000000001",
+  });
   return user;
 }
 
@@ -150,7 +153,10 @@ describe("Verifying the email an imported account already has", () => {
       email: IMPORTED_EMAIL,
     });
     const context = await t.auth.$context;
-    await context.internalAdapter.updateUser(user.id, { emailVerified: false });
+    await context.internalAdapter.updateUser(user.id, {
+      emailVerified: false,
+      steamId: "76561198000000004",
+    });
     return user;
   }
 
@@ -201,9 +207,13 @@ describe("Verifying the email an imported account already has", () => {
   it("tells a player whose email is already verified, without sending a code", async () => {
     const t = createTestAuth();
     const browser = createBrowser(t.auth);
-    await t.signInWithoutSteam(browser, {
+    const player = await t.signInWithoutSteam(browser, {
       name: "Verified Player",
       email: IMPORTED_EMAIL,
+    });
+    const context = await t.auth.$context;
+    await context.internalAdapter.updateUser(player.id, {
+      steamId: "76561198000000004",
     });
 
     const response = await browser.post("/email-otp/request-email-change", {

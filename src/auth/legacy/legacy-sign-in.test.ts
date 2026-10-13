@@ -469,3 +469,55 @@ describe("Linking Steam from the gate", () => {
     ).toBeNull();
   });
 });
+
+describe("A session without Steam", () => {
+  async function signInWithoutSteamLinked() {
+    const t = createTestAuth({ deleteOwnedData: async () => ({ ok: true }) });
+    await importUsers(t);
+    const browser = createBrowser(t.auth);
+    await t.signInWithOAuth(browser, discordGrant());
+    return { t, browser };
+  }
+
+  const refused: [string, string, Record<string, unknown>][] = [
+    ["changing the user", "/update-user", { seenTours: ["filters"] }],
+    [
+      "asking for an email code",
+      "/email-otp/request-email-change",
+      { newEmail: "new@example.com" },
+    ],
+    [
+      "confirming an email code",
+      "/email-otp/change-email",
+      { newEmail: "new@example.com", otp: "123456" },
+    ],
+    [
+      "linking Discord",
+      "/link-social",
+      { provider: "discord", callbackURL: "/account" },
+    ],
+    ["unlinking Discord", "/unlink-discord", {}],
+    ["deleting the account", "/delete-user", {}],
+  ];
+
+  it.each(refused)("is refused %s", async (_, path, body) => {
+    const { t, browser } = await signInWithoutSteamLinked();
+
+    const response = await browser.post(path, body);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "STEAM_REQUIRED" });
+    expect(t.db.user.find((u) => u.id === "user_discord")).toMatchObject({
+      email: "discord@example.com",
+      seenTours: [],
+    });
+    expect(t.db.account.some((a) => a.userId === "user_discord")).toBe(true);
+    expect(t.email.messages).toHaveLength(0);
+  });
+
+  it("still reads its own session", async () => {
+    const { browser } = await signInWithoutSteamLinked();
+
+    expect((await browser.session())?.user.id).toBe("user_discord");
+  });
+});

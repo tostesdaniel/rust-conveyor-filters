@@ -57,20 +57,7 @@ const unlinkDiscord = createAuthEndpoint(
     );
     if (discord.length === 0) throw refuse("DISCORD_NOT_LINKED");
     for (const account of discord) await adapter.deleteAccount(account.id);
-
-    let updated = user;
-    const { steamId, username } = user as {
-      steamId?: string | null;
-      username?: string | null;
-    };
-    if (!steamId) {
-      updated =
-        (await adapter.updateUser(user.id, {
-          name: username ?? "",
-          image: null,
-        })) ?? user;
-    }
-    await setSessionCookie(ctx, { session, user: updated });
+    await setSessionCookie(ctx, { session, user });
     return ctx.json({ status: true });
   },
 );

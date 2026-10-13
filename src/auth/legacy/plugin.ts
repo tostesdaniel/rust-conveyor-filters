@@ -1,7 +1,12 @@
 import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import {
+  APIError,
+  createAuthMiddleware,
+  getSessionFromCtx,
+} from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 
+import { STEAM_REQUIRED } from "../gate";
 import { readHeldIdentity, releaseHeldIdentity } from "../steam/held-identity";
 import { linkSteamToUser } from "../steam/link";
 import {
@@ -22,6 +27,37 @@ export const LEGACY_SIGN_IN_PATHS = new Set([
   "/sign-in/social",
   "/sign-in/email-otp",
 ]);
+
+/** Account routes a session without Steam may not use; the gate allows only linking Steam and signing out. */
+const STEAM_REQUIRED_PATHS = new Set([
+  "/update-user",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+  "/link-social",
+  "/unlink-discord",
+  "/delete-user",
+]);
+
+export const steamGate = () =>
+  ({
+    id: "steam-gate",
+    hooks: {
+      before: [
+        {
+          matcher: (ctx) => STEAM_REQUIRED_PATHS.has(ctx.path ?? ""),
+          handler: createAuthMiddleware(async (ctx) => {
+            const session = await getSessionFromCtx(ctx);
+            if (session && !session.user.steamId) {
+              throw new APIError("FORBIDDEN", {
+                code: STEAM_REQUIRED,
+                message: LEGACY_ERROR_CODES.STEAM_REQUIRED,
+              });
+            }
+          }),
+        },
+      ],
+    },
+  }) satisfies BetterAuthPlugin;
 
 export const legacySignIn = () =>
   ({

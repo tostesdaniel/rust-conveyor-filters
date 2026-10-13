@@ -13,7 +13,7 @@ import {
 import { accountSettings, UNUSED_ACCOUNT_PATHS } from "./account/plugin";
 import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
-import { legacySignIn } from "./legacy/plugin";
+import { legacySignIn, steamGate } from "./legacy/plugin";
 import { legacySocialProviders } from "./legacy/providers";
 import { steam } from "./steam/plugin";
 import {
@@ -192,6 +192,7 @@ export function createAuth(options: CreateAuthOptions) {
         roles: { user: userAc },
         adminRoles: [],
       }),
+      steamGate(),
       emailCodes({ sender: options.emailSender }),
       legacySignIn(),
       accountSettings(),

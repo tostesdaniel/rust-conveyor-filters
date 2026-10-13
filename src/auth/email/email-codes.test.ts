@@ -247,7 +247,10 @@ describe("Verification codes", () => {
       email: STEAM_PLACEHOLDER,
     });
     const context = await t.auth.$context;
-    await context.internalAdapter.updateUser(user.id, { emailVerified: false });
+    await context.internalAdapter.updateUser(user.id, {
+      emailVerified: false,
+      steamId: "76561198000000001",
+    });
   }
 
   it("emails a code to the address a signed-in user enters, and the code makes it their verified email", async () => {

@@ -1,9 +1,11 @@
-import { clerkBoosterUserSource } from "./clerk-boosters";
+import { databaseBoosterUserSource } from "@/server/users/boosters";
 import { syncServerBooster } from "@/services/server-boosters";
-import { createClerkClient } from "@clerk/backend";
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
 import { DISCORD_GUILD_ID } from "@/config/constants";
+import * as schema from "@/db/schema";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -12,9 +14,14 @@ function requireEnv(name: string): string {
 }
 
 const discordToken = requireEnv("DISCORD_TOKEN");
-const users = clerkBoosterUserSource(
-  createClerkClient({ secretKey: requireEnv("CLERK_SECRET_KEY") }),
-);
+const pool = new Pool({
+  connectionString: requireEnv("DATABASE_URL"),
+  max: 2,
+});
+pool.on("error", (error) => {
+  console.error("bot: idle database connection failed", error);
+});
+const users = databaseBoosterUserSource(drizzle({ client: pool, schema }));
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
@@ -59,7 +66,9 @@ client.on(Events.GuildMemberRemove, (member) => {
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    void client.destroy().finally(() => process.exit(0));
+    void Promise.allSettled([client.destroy(), pool.end()]).finally(() =>
+      process.exit(0),
+    );
   });
 }
 

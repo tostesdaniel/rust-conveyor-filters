@@ -125,6 +125,15 @@ The following services are optional for development. The application will either
 - **Steam API**: For profile data (mocks responses that need API keys)
 - **AI categorization**: Groq / Google Generative AI keys; the worker no-ops without them
 
+### Discord gateway bot
+
+`src/bot/` is a separate process, built from `Dockerfile.bot` and deployed as
+its own service. It watches the Discord server for boosts and sets the Server
+booster flag on the user whose linked Discord account boosted. It needs two
+environment variables: `DISCORD_TOKEN` and `DATABASE_URL`, pointing at the
+same database as the site. Run it locally with `bun run src/bot/index.ts`.
+The site's hourly booster sync catches anything the bot misses while it's down.
+
 ## Project Structure
 
 ```text

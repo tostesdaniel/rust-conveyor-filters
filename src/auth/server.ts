@@ -31,6 +31,10 @@ export const auth = createAuth({
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
   ),
+  onUserCountChange: async () => {
+    const { updateUserCountChannel } = await import("@/services/discord-bot");
+    await updateUserCountChannel();
+  },
 });
 
 function oauthApp(clientId?: string, clientSecret?: string) {

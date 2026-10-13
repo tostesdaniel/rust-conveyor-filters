@@ -63,6 +63,8 @@ export interface CreateAuthOptions {
   /** Legacy sign-in apps. A provider left out is not offered. */
   discord?: OAuthApp;
   google?: OAuthApp;
+  /** Runs after a user is created or deleted, without holding up the request. */
+  onUserCountChange?: () => Promise<void>;
 }
 
 export interface OAuthApp {
@@ -72,6 +74,11 @@ export interface OAuthApp {
 
 export function createAuth(options: CreateAuthOptions) {
   const { adminHost } = options;
+  const userCountChanged = async () => {
+    void options.onUserCountChange?.().catch((error: unknown) => {
+      console.error("auth: user count update failed", error);
+    });
+  };
   return betterAuth({
     appName: "Rust Conveyor Filters",
     baseURL: options.baseURL,
@@ -112,6 +119,12 @@ export function createAuth(options: CreateAuthOptions) {
           defaultValue: [],
           input: true,
         },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: { after: userCountChanged },
+        delete: { after: userCountChanged },
       },
     },
     disabledPaths: [

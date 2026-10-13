@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/auth/client";
 import { ACCOUNT_SETTINGS_PATH, SIGN_IN_PATH } from "@/auth/gate";
-import { isPlaceholderEmail } from "@/auth/placeholder-email";
+import { verifiedEmailOf } from "@/auth/placeholder-email";
 import { useQuery } from "@tanstack/react-query";
 import { LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 
@@ -81,8 +81,7 @@ function toCurrentUser(
     username,
     displayName: displayNameOf({ ...user, hasSteam, hasDiscord }) ?? "",
     avatarUrl: user.image ?? null,
-    email:
-      user.emailVerified && !isPlaceholderEmail(user.email) ? user.email : null,
+    email: verifiedEmailOf(user),
     hasDiscord,
     hasSteam,
     entitlements: entitlementsOf(user),

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isFreshSession } from "@/auth/account/deletion";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { SIGN_IN_PATH } from "@/auth/gate";
-import { isPlaceholderEmail } from "@/auth/placeholder-email";
+import { verifiedEmailOf } from "@/auth/placeholder-email";
 import { requireUserId } from "@/server/users";
 
 import { AccountSettings } from "./account-settings";
@@ -51,11 +51,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             : null
         }
         canLinkDiscord={!!process.env.DISCORD_CLIENT_ID}
-        email={
-          session.user.emailVerified && !isPlaceholderEmail(session.user.email)
-            ? session.user.email
-            : null
-        }
+        email={verifiedEmailOf(session.user)}
         error={error ? discordLinkErrorMessage(error) : null}
       />
       <div className='mt-6'>

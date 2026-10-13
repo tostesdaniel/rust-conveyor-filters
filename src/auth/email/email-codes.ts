@@ -7,7 +7,7 @@ import {
 import { setSessionCookie } from "better-auth/cookies";
 import { emailOTP } from "better-auth/plugins";
 
-import { isPlaceholderEmail } from "../placeholder-email";
+import { isPlaceholderEmail, verifiedEmailOf } from "../placeholder-email";
 import { codeEmail } from "./code-email";
 import type { EmailSender } from "./sender";
 
@@ -96,9 +96,9 @@ export function emailCodes(options: { sender: EmailSender }) {
             await countCodeForAddress(ctx, email);
             const found =
               await ctx.context.internalAdapter.findUserByEmail(email);
-            const canReceiveCode =
-              found?.user.emailVerified && !isPlaceholderEmail(email);
-            if (!canReceiveCode) return ctx.json({ success: true });
+            if (!found || !verifiedEmailOf(found.user)) {
+              return ctx.json({ success: true });
+            }
           }),
         },
         {

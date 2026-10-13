@@ -9,28 +9,42 @@ export type SeedUser = {
   email: string;
   displayName: string;
   password: string;
-  verifiedType: VerifiedType;
+  verifiedType?: `${VerifiedType}`;
 };
 
-/** Deletes the existing users, then creates these and returns their IDs in order. */
-export async function recreateSeedUsers(users: SeedUser[]): Promise<string[]> {
-  const clerk = await clerkClient();
-  const existing = await clerk.users.getUserList();
-  await Promise.all(
-    existing.data.map((user) => clerk.users.deleteUser(user.id)),
-  );
+export type SeedUserResult = {
+  username: string;
+  id: string;
+  created: boolean;
+};
 
-  const created = await Promise.all(
-    users.map((user) =>
-      clerk.users.createUser({
+/** Looks each user up by Username and creates only the missing ones. Never deletes users. */
+export async function findOrCreateSeedUsers(
+  users: SeedUser[],
+): Promise<SeedUserResult[]> {
+  const clerk = await clerkClient();
+  const results: SeedUserResult[] = [];
+
+  for (const user of users) {
+    const existing = await clerk.users.getUserList({
+      username: [user.username],
+    });
+    let found = existing.data[0];
+    const created = !found;
+    if (!found) {
+      found = await clerk.users.createUser({
         emailAddress: [user.email],
         username: user.username,
         firstName: user.displayName,
         password: user.password,
         skipPasswordChecks: true,
-        publicMetadata: { verifiedType: user.verifiedType },
-      }),
-    ),
-  );
-  return created.map((user) => user.id);
+        publicMetadata: user.verifiedType
+          ? { verifiedType: user.verifiedType }
+          : {},
+      });
+    }
+    results.push({ username: user.username, id: found.id, created });
+  }
+
+  return results;
 }

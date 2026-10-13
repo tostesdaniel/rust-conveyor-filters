@@ -17,6 +17,7 @@ const DISABLED_ON_ADMIN_HOST = [
   "/admin/impersonate-user",
   "/admin/stop-impersonating",
   "/admin/update-user",
+  "/admin/remove-user",
 ];
 
 async function callBoth(browser: Browser, path: string) {
@@ -99,10 +100,6 @@ describe("admin routes on the admin host", () => {
     [
       "revoking sessions",
       (b, id) => b.post("/admin/revoke-user-sessions", { userId: id }),
-    ],
-    [
-      "removing a user",
-      (b, id) => b.post("/admin/remove-user", { userId: id }),
     ],
   ];
 

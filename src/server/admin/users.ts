@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { STEAM_PROVIDER_ID } from "@/auth/steam/plugin";
 import type { Database } from "@/db/types";
+import { deleteOwnedData } from "@/server/users/account-deletion";
 import { TRPCError } from "@trpc/server";
 import { and, asc, count, desc, eq, gt, ilike, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -332,6 +333,42 @@ export async function setFlags(
       targetUserId: userId,
       before,
       after,
+    });
+  });
+}
+
+/** Deletes the user and what they own, unless a subscription is still paid for. */
+export async function deleteUser(
+  db: Database,
+  adminUserId: string,
+  userId: string,
+) {
+  if (userId === adminUserId) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "You can't delete your own user",
+    });
+  }
+  await db.transaction(async (tx) => {
+    const current = await findUserOrThrow(tx, userId);
+    const owned = await deleteOwnedData(tx, userId);
+    if (!owned.ok) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "This user's subscription is still paid for",
+      });
+    }
+    await tx.delete(user).where(eq(user.id, userId));
+    await recordAudit(tx, {
+      adminUserId,
+      action: "delete_user",
+      targetUserId: userId,
+      before: {
+        username: current.username,
+        email: current.email,
+        steamId: current.steamId,
+      },
+      after: {},
     });
   });
 }

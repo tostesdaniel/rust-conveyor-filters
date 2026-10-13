@@ -51,6 +51,7 @@ export const ADMIN_HOST_DISABLED_PATHS = [
   "/admin/impersonate-user",
   "/admin/stop-impersonating",
   "/admin/update-user",
+  "/admin/remove-user",
 ];
 
 const ADMIN_SESSION_SECONDS = 8 * 60 * 60;

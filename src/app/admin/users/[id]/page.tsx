@@ -15,6 +15,7 @@ import {
 import { UserAvatar } from "../../user-avatar";
 import {
   BanControls,
+  DeleteUserButton,
   FlagsForm,
   LinkSteamForm,
   RevokeSessionsButton,
@@ -169,6 +170,18 @@ export default async function AdminUserPage({
           </CardContent>
         </Card>
       </div>
+
+      <Card className='border-destructive/40'>
+        <CardHeader>
+          <CardTitle>Delete user</CardTitle>
+          <CardAction>
+            <DeleteUserButton
+              userId={user.id}
+              username={user.username ?? user.id}
+            />
+          </CardAction>
+        </CardHeader>
+      </Card>
 
       <Card>
         <CardHeader>

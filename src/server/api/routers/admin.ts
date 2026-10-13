@@ -1,6 +1,7 @@
 import {
   ADMIN_BADGES,
   banUser,
+  deleteUser,
   getUserDetail,
   linkSteam,
   revokeSessions,
@@ -9,6 +10,7 @@ import {
   unbanUser,
 } from "@/server/admin/users";
 import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { updateUserCountChannel } from "@/services/discord-bot";
 import { z } from "zod";
 
 const userIdInput = z.object({ userId: z.string().min(1) });
@@ -70,4 +72,13 @@ export const adminRouter = createTRPCRouter({
     .mutation(({ ctx, input }) =>
       revokeSessions(ctx.db, ctx.adminUserId, input.userId),
     ),
+
+  deleteUser: adminProcedure
+    .input(userIdInput)
+    .mutation(async ({ ctx, input }) => {
+      await deleteUser(ctx.db, ctx.adminUserId, input.userId);
+      void updateUserCountChannel().catch((error: unknown) => {
+        console.error("admin: user count update failed", error);
+      });
+    }),
 });

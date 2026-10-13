@@ -12,6 +12,7 @@ import {
   adminAudit,
   filters,
   session,
+  subscriptions,
   user,
   verification,
 } from "@/db/schema";
@@ -20,6 +21,10 @@ import { adminRouter } from "./admin";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/users", () => ({ getCurrentSession: async () => null }));
+const { updateUserCountChannel } = vi.hoisted(() => ({
+  updateUserCountChannel: vi.fn(async () => {}),
+}));
+vi.mock("@/services/discord-bot", () => ({ updateUserCountChannel }));
 
 const createCaller = createCallerFactory(adminRouter);
 
@@ -90,6 +95,7 @@ const ADMIN_CALLS: [string, (caller: Caller) => Promise<unknown>][] = [
   ["unbanUser", (c) => c.unbanUser({ userId: "target" })],
   ["revokeSessions", (c) => c.revokeSessions({ userId: "target" })],
   ["linkSteam", (c) => c.linkSteam({ userId: "target", steamId: STEAM_ID })],
+  ["deleteUser", (c) => c.deleteUser({ userId: "target" })],
   ["searchUsers", (c) => c.searchUsers({ query: "player" })],
   ["getUser", (c) => c.getUser({ userId: "target" })],
 ];
@@ -309,5 +315,83 @@ describe.skipIf(!hasTestDatabase)("admin user tools", () => {
     expect(await auditRowsFor(db, target.id)).toEqual([]);
     const [stored] = await db.select().from(user).where(eq(user.id, target.id));
     expect(stored!.steamId).toBeNull();
+  });
+
+  dbTest(
+    "deleting a user removes them and what they own, and records it",
+    async ({ db }) => {
+      const target = await insertUser(db, { steamId: STEAM_ID });
+      await insertSession(db, target.id);
+      await db.insert(filters).values({
+        name: "Sulfur",
+        authorId: target.id,
+        imagePath: "sulfur.png",
+      });
+
+      await adminCaller(db).deleteUser({ userId: target.id });
+
+      const rows = await auditRowsFor(db, target.id);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        adminUserId: ADMIN_ID,
+        action: "delete_user",
+        before: { username: target.username, steamId: STEAM_ID },
+        after: {},
+      });
+      expect(
+        await db.select().from(user).where(eq(user.id, target.id)),
+      ).toEqual([]);
+      expect(
+        await db.select().from(filters).where(eq(filters.authorId, target.id)),
+      ).toEqual([]);
+      expect(
+        await db.select().from(session).where(eq(session.userId, target.id)),
+      ).toEqual([]);
+      expect(updateUserCountChannel).toHaveBeenCalled();
+    },
+  );
+
+  dbTest(
+    "deleting refuses a user whose subscription is still paid for",
+    async ({ db }) => {
+      const target = await insertUser(db);
+      await db.insert(filters).values({
+        name: "Sulfur",
+        authorId: target.id,
+        imagePath: "sulfur.png",
+      });
+      await db.insert(subscriptions).values({
+        paynowSubscriptionId: `sub_${randomUUID()}`,
+        userId: target.id,
+        paynowCustomerId: `cus_${randomUUID()}`,
+        productId: "supporter",
+        interval: "monthly",
+        status: "active",
+      });
+
+      await expect(
+        adminCaller(db).deleteUser({ userId: target.id }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+
+      expect(await auditRowsFor(db, target.id)).toEqual([]);
+      expect(
+        await db.select().from(user).where(eq(user.id, target.id)),
+      ).toHaveLength(1);
+      expect(
+        await db.select().from(filters).where(eq(filters.authorId, target.id)),
+      ).toHaveLength(1);
+    },
+  );
+
+  dbTest("an admin can't delete their own user", async ({ db }) => {
+    await insertUser(db, { id: ADMIN_ID });
+
+    await expect(
+      adminCaller(db).deleteUser({ userId: ADMIN_ID }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    expect(
+      await db.select().from(user).where(eq(user.id, ADMIN_ID)),
+    ).toHaveLength(1);
   });
 });

@@ -6,6 +6,16 @@ import type { AdminBadge } from "@/server/admin/users";
 import { api } from "@/trpc/react";
 import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -228,5 +238,49 @@ export function LinkSteamForm({ userId }: { userId: string }) {
         Link
       </Button>
     </form>
+  );
+}
+
+export function DeleteUserButton({
+  userId,
+  username,
+}: {
+  userId: string;
+  username: string;
+}) {
+  const router = useRouter();
+  const remove = api.admin.deleteUser.useMutation({
+    onSuccess: () => {
+      toast.success("User deleted");
+      router.push("/admin");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant='destructive' />}>
+        Delete user
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete @{username}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Deletes the user with their filters, categories, bookmarks and
+            shares. This can&apos;t be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel variant='ghost'>Cancel</AlertDialogCancel>
+          <Button
+            variant='destructive'
+            disabled={remove.isPending}
+            onClick={() => remove.mutate({ userId })}
+          >
+            Delete user
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

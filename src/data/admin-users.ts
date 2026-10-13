@@ -29,7 +29,6 @@ export interface AdminAuditEntry {
 const SEARCH_LIMIT = 25;
 const AUDIT_HISTORY_LIMIT = 200;
 
-/** Matches part of a Username or email, or a whole SteamID or user ID. */
 export async function searchUsers(db: Database, query: string) {
   const term = query.trim();
   if (!term) return [];
@@ -65,7 +64,6 @@ export async function findUserRow(
   return row ?? null;
 }
 
-/** Everything the admin user page shows apart from the user row itself. */
 export async function findUserDetail(db: Database, userId: string) {
   const adminUser = alias(user, "admin_user");
 
@@ -151,7 +149,6 @@ export async function deleteUserRow(db: Database, userId: string) {
   await db.delete(user).where(eq(user.id, userId));
 }
 
-/** Returns how many sessions ended. */
 export async function deleteUserSessions(db: Database, userId: string) {
   const revoked = await db
     .delete(session)
@@ -164,7 +161,6 @@ export async function insertAdminAudit(db: Database, entry: AdminAuditEntry) {
   await db.insert(adminAudit).values(entry);
 }
 
-/** Whether a user other than `userId` has this SteamID on their user row or a Steam account. */
 export async function isSteamIdTaken(
   db: Database,
   steamId: string,
@@ -187,7 +183,6 @@ export async function isSteamIdTaken(
   return Boolean(ownerRow || ownerAccount);
 }
 
-/** Makes `steamId` the user's only Steam account. */
 export async function replaceSteamAccount(
   db: Database,
   userId: string,

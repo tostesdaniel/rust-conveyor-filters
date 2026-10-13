@@ -51,7 +51,6 @@ async function isDonator(db: TestDb, userId: string) {
   return row?.isDonator;
 }
 
-/** Signs a new Steam player in and verifies `email` through the code flow. */
 async function verifyEmailAsNewPlayer(db: TestDb, email: string) {
   const t = createTestAuth({
     database: drizzleAdapter(db, {

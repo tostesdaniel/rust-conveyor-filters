@@ -25,7 +25,6 @@ interface VerifyEmailFormProps {
   onVerified: (email: string) => void;
 }
 
-/** Adds an email to the signed-in account: sends a 6-digit code, then confirms it. */
 export function VerifyEmailForm({ onVerified }: VerifyEmailFormProps) {
   const refreshSession = useRefreshSession();
   const [email, setEmail] = useState("");

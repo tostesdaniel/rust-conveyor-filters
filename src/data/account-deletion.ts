@@ -34,7 +34,6 @@ export async function countOwnedFilters(db: Database, userId: string) {
   };
 }
 
-/** Active, or canceled with benefits still running past `now`. */
 export async function hasPaidSubscription(
   db: Database,
   userId: string,
@@ -60,7 +59,7 @@ export async function hasPaidSubscription(
   return row !== undefined;
 }
 
-/** Deletes the player's own rows and detaches the ones that outlive them. Subscription rows stay. */
+/** Subscription rows are kept. */
 export async function deleteOwnedRows(db: Database, userId: string) {
   const owned = await db
     .select({ id: filters.id })

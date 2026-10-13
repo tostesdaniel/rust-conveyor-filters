@@ -13,7 +13,6 @@ const heldIdentitySchema = z.object({
   callbackURL: z.string(),
 });
 
-/** A verified Steam identity that has no user yet. */
 export type HeldIdentity = z.infer<typeof heldIdentitySchema>;
 
 function identifierFor(token: string) {
@@ -50,7 +49,6 @@ async function heldToken(c: GenericEndpointContext) {
   return typeof token === "string" && token ? token : null;
 }
 
-/** The identity behind this browser's held-identity cookie, or null when missing or expired. */
 export async function readHeldIdentity(c: GenericEndpointContext) {
   const token = await heldToken(c);
   if (!token) return null;
@@ -62,7 +60,6 @@ export async function readHeldIdentity(c: GenericEndpointContext) {
   return parsed.success ? parsed.data : null;
 }
 
-/** Deletes the held identity and its cookie, so it can't be used again. */
 export async function releaseHeldIdentity(c: GenericEndpointContext) {
   const token = await heldToken(c);
   if (token) {

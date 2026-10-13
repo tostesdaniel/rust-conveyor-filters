@@ -7,7 +7,6 @@ export type WriteResult = {
   skippedUsers: number;
   createdAccounts: number;
   skippedAccounts: number;
-  /** Users left out because another user already holds their email or Username. */
   conflicts: { userId: string; reason: string }[];
 };
 
@@ -24,7 +23,6 @@ export function emptyWriteResult(): WriteResult {
 type Row = Record<string, unknown>;
 type ImportAdapter = Pick<DBAdapter, "create" | "findMany">;
 
-/** Writes only users and accounts that don't exist yet; a dry run counts without writing. */
 export async function writeImport(
   adapter: ImportAdapter,
   plans: UserImportPlan[],

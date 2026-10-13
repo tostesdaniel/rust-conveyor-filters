@@ -52,7 +52,6 @@ export function createConsoleSender(
   };
 }
 
-/** Resend when `RESEND_API_KEY` is set; otherwise the console, outside production only. */
 export function emailSenderFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): EmailSender {

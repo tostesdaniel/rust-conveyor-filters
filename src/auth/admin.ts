@@ -13,10 +13,6 @@ export type AdminAccess =
   | { kind: "signed-out" }
   | { kind: "admin"; session: Session };
 
-/**
- * Who is viewing an admin page. Calls `notFound()` off the admin host and for
- * any signed-in user not on `ADMIN_USER_IDS`.
- */
 export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
   const host = readHostConfig(process.env);
   if (host.kind !== "admin") notFound();
@@ -27,7 +23,6 @@ export const getAdminAccess = cache(async (): Promise<AdminAccess> => {
   return { kind: "admin", session };
 });
 
-/** The admin's session, for admin pages that load data; 404 for everyone else. */
 export async function requireAdmin(): Promise<Session> {
   const access = await getAdminAccess();
   if (access.kind !== "admin") notFound();

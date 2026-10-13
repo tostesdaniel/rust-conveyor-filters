@@ -35,7 +35,6 @@ export const createTRPCContext = async (opts: {
   return {
     db,
     session,
-    // Public procedures treat a user who still needs Steam as signed out.
     userId: session && !session.needsSteam ? session.userId : null,
     headers: opts.headers,
     host,
@@ -93,15 +92,6 @@ export const createTRPCRouter = t.router;
  */
 export const publicProcedure = t.procedure;
 
-/**
- * Protected (authenticated) procedure
- *
- * If you want a query or mutation to ONLY be accessible to logged in users, use this. It verifies
- * the session is valid and guarantees `ctx.userId` is not null. A user who signed in without Steam
- * gets `STEAM_REQUIRED`.
- *
- * @see https://trpc.io/docs/procedures
- */
 export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   if (!ctx.session) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
@@ -116,7 +106,6 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
   });
 });
 
-/** Admin host only, for a user on `ADMIN_USER_IDS`. */
 export const adminProcedure = t.procedure.use(({ ctx, next }) => {
   if (ctx.host.kind !== "admin") {
     throw new TRPCError({ code: "NOT_FOUND" });

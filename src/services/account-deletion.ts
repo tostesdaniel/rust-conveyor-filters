@@ -15,7 +15,6 @@ export interface DeletionSummary {
   subscriptionActive: boolean;
 }
 
-/** What Delete account would remove, and whether a subscription blocks it. */
 export async function getDeletionSummary(
   db: Database,
   userId: string,
@@ -27,7 +26,6 @@ export async function getDeletionSummary(
   };
 }
 
-/** Removes everything the player owns, in one transaction, unless a subscription is still paid for. */
 export async function deleteOwnedData(
   db: Database,
   userId: string,

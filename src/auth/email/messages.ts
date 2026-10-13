@@ -10,7 +10,6 @@ const VERIFY_EMAIL_MESSAGES: Record<string, string> = {
   TOO_MANY_ATTEMPTS: "Too many wrong codes. Send a new one.",
 };
 
-/** Text for an error from sending or confirming an email verification code. */
 export function verifyEmailErrorMessage(error: {
   code?: string;
   message?: string;

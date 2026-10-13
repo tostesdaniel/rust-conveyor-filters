@@ -20,7 +20,6 @@ export async function getCurrentSession(
   return viewerFromAuthSession(session);
 }
 
-/** Sends a signed-out visitor to sign-in, and a user without Steam to the gate, instead of returning. */
 export async function requireUserId(): Promise<string> {
   const session = await getCurrentSession();
   if (!session) redirect(SIGN_IN_PATH);

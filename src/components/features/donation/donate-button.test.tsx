@@ -86,7 +86,7 @@ function renderButton(platform: "kofi" | "patreon" = "kofi") {
   return screen.getByRole("link", { name: "Support me" });
 }
 
-/** Clicks the link and says whether the browser would still follow it. */
+/** Returns false when the click handler prevented navigation. */
 function click(link: HTMLElement) {
   return fireEvent.click(link);
 }

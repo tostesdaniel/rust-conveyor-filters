@@ -44,7 +44,6 @@ export type UsernameStatus =
   | { kind: "available" }
   | { kind: "current" };
 
-/** Pass `current` where the user already has a Username, so keeping it doesn't read as taken. */
 export function useUsernameStatus(
   username: string,
   current?: string | null,
@@ -87,7 +86,6 @@ interface UsernameFieldProps {
   value: string;
   onValueChange: (value: string) => void;
   status: UsernameStatus;
-  /** A refusal from the last submit, shown until the value changes. */
   submitError?: string | null;
   disabled?: boolean;
 }

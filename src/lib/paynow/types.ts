@@ -8,11 +8,6 @@ export function normalizeEventType(raw: string): string {
   return raw.toLowerCase();
 }
 
-/**
- * Order body — shape of `body` for `on_order_completed` events.
- * Contains checkout metadata (where we put userId) and line items
- * (where the subscription_id lives).
- */
 export const paynowOrderBodySchema = z.looseObject({
   id: z.string(),
   customer: z

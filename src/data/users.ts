@@ -30,7 +30,7 @@ const userRecordColumns = {
   image: user.image,
   createdAt: user.createdAt,
   steamId: user.steamId,
-  // Spelled out because Drizzle leaves column names unqualified in a single-table select.
+  // Qualified because Drizzle leaves column names unqualified in single-table selects.
   hasDiscord: sql<boolean>`exists (
     select 1 from "account"
     where "account"."user_id" = "user"."id"

@@ -1,4 +1,3 @@
-// Usage: bun run auth:import-clerk [--dry-run] [--from-file clerk-users.json]
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { createAuth } from "@/auth/create-auth";

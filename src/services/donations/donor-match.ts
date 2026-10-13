@@ -10,7 +10,6 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** The user a Ko-fi or Buy Me a Coffee payment belongs to, or null. */
 export function matchDonor(
   payerEmail: string,
   candidates: readonly DonorCandidate[],

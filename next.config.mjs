@@ -74,9 +74,7 @@ const nextConfig = {
             value: "camera=(), microphone=(), geolocation=(), payment=()",
           },
           { key: "X-DNS-Prefetch-Control", value: "on" },
-          // No report-uri, so violations only reach the browser console. Watch
-          // one there before enforcing: NitroPay fans out to ad origins that
-          // cannot be listed from source.
+          // Report-only until NitroPay ad origins are checked in the browser console.
           { key: "Content-Security-Policy-Report-Only", value: csp },
         ],
       },

@@ -18,7 +18,7 @@ export const DISCORD_PROVIDER_ID = "discord";
 
 export const UNLINK_DISCORD_PATH = "/unlink-discord";
 
-/** Unlinking goes through `/unlink-discord`, which never touches Steam. */
+/** Disabled so Steam cannot be unlinked. Use UNLINK_DISCORD_PATH instead. */
 export const UNUSED_ACCOUNT_PATHS = ["/unlink-account"];
 
 export const ACCOUNT_ERROR_CODES = {

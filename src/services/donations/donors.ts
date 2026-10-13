@@ -6,7 +6,6 @@ import { donations, user } from "@/db/schema";
 
 import { matchDonor, normalizeEmail } from "./donor-match";
 
-/** Gives the user every unclaimed donation paid with their email, and the Donator badge if there were any. Returns how many. */
 export async function creditEarlierDonations(
   db: Database,
   donor: { id: string; email: string },
@@ -35,7 +34,6 @@ export async function creditEarlierDonations(
   });
 }
 
-/** Stores a Ko-fi or Buy Me a Coffee payment, crediting the user whose verified email paid. */
 export async function recordDonation(
   db: Database,
   donation: Omit<typeof donations.$inferInsert, "userId">,

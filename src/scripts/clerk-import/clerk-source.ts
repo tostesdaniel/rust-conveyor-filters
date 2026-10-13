@@ -21,7 +21,7 @@ export function clerkInstanceOf(secretKey: string): ClerkInstance {
   throw new Error("CLERK_SECRET_KEY is not a Clerk secret key");
 }
 
-/** Every Clerk user, oldest first, so users who sign up mid-run land on later pages. */
+/** Oldest first so users created mid-run land on later pages. */
 export async function* fetchClerkUserPages(
   options: ClerkSourceOptions,
 ): AsyncGenerator<ClerkUserPage> {

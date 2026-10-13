@@ -40,7 +40,7 @@ try {
   console.error("items: announcement failed", err);
 }
 
-// The admin host shares the public site's database, so only the public site runs the crons.
+// Admin host shares the database, so only the public host runs crons.
 if (deployEnv !== "preview" && readHostConfig(process.env).kind === "public") {
   startRevokeExpiredSubscriptionsCron();
   startSyncServerBoostersCron();

@@ -93,7 +93,6 @@ export async function getUsernamesByIds(
   return usernames;
 }
 
-/** Returns null when the user doesn't exist. */
 export async function getDisplayName(userId: string): Promise<string | null> {
   const user = await findUserById(userId);
   if (!user) return null;

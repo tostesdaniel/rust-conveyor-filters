@@ -30,7 +30,6 @@ const STEAM_LINK_MESSAGES: Record<string, string> = {
   stale_nonce: "The Steam sign-in took too long. Try again.",
 };
 
-/** Text for an error code the Steam link callback sends back. */
 export function steamLinkErrorMessage(code: string, username?: string | null) {
   if (code === "account_already_linked_to_different_user") {
     return username

@@ -1,6 +1,5 @@
 import type { ClerkExternalAccount, ClerkUserRecord } from "./plan";
 
-/** A Clerk user as the Backend API returns it: a password user with a verified email. */
 export function clerkUser(
   overrides: Partial<ClerkUserRecord> = {},
 ): ClerkUserRecord {
@@ -61,7 +60,6 @@ export function googleAccount(
   };
 }
 
-/** A user who signed up with Discord and has no password. */
 export function clerkDiscordUser(overrides: Partial<ClerkUserRecord> = {}) {
   return clerkUser({
     password_enabled: false,
@@ -70,7 +68,6 @@ export function clerkDiscordUser(overrides: Partial<ClerkUserRecord> = {}) {
   });
 }
 
-/** A user who signed up with Google and has no password. */
 export function clerkGoogleUser(overrides: Partial<ClerkUserRecord> = {}) {
   return clerkUser({
     password_enabled: false,

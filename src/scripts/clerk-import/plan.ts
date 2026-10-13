@@ -17,7 +17,6 @@ export type ClerkExternalAccount = {
   verification: ClerkVerification;
 };
 
-/** The fields of a Clerk Backend API user that the import reads. */
 export type ClerkUserRecord = {
   id: string;
   username: string | null;

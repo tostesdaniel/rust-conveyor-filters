@@ -6,7 +6,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 import { AdminSignIn } from "./admin-sign-in";
 import { AdminSignOut } from "./admin-sign-out";
 
-// The admin flag is read at request time, so the build must not prerender the public host's 404.
+// Admin host is read at request time, so this must not prerender.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {

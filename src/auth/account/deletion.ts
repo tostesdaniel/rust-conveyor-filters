@@ -1,4 +1,3 @@
-/** Deletion needs a session younger than this. */
 export const FRESH_SESSION_SECONDS = 24 * 60 * 60;
 
 /** Deletion is confirmed in the dialog, so the emailed-link step is never used. */

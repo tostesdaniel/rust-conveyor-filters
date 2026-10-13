@@ -16,20 +16,17 @@ import {
 } from "../steam/plugin";
 import { LEGACY_ERROR_CODES } from "./error-codes";
 
-/** The only routes that may start a session for a user who has Steam. */
 const STEAM_SESSION_PATHS = new Set([
   STEAM_CALLBACK_PATH,
   STEAM_CREATE_ACCOUNT_PATH,
 ]);
 
-/** Discord, Google and email code sign-in routes. */
 export const LEGACY_SIGN_IN_PATHS = new Set([
   "/callback/:id",
   "/sign-in/social",
   "/sign-in/email-otp",
 ]);
 
-/** Account routes a session without Steam may not use; the gate allows only linking Steam and signing out. */
 const STEAM_REQUIRED_PATHS = new Set([
   "/update-user",
   "/email-otp/request-email-change",
@@ -88,7 +85,7 @@ export const legacySignIn = () =>
             },
             account: {
               create: {
-                // Sign-in links a provider by matching email before the session is refused.
+                // Sign-in links accounts by email before the session hook runs.
                 async before(
                   account: { userId?: string },
                   ctx: GenericEndpointContext | null,
@@ -118,7 +115,6 @@ async function refuseUserWithSteam(
   }
 }
 
-/** Links the Steam identity the welcome screen held to the account that just signed in. */
 async function linkHeldIdentity(ctx: GenericEndpointContext) {
   const signedIn = ctx.context.newSession;
   if (!signedIn) return;

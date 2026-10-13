@@ -10,11 +10,9 @@ export type SteamLinkResult =
         | "unable_to_link_account"
         | "account_already_linked_to_different_user"
         | "steam_already_linked";
-      /** Username of the account that already has this SteamID. */
       ownerUsername?: string;
     };
 
-/** Links a SteamID to a user and copies the Steam Display name and avatar onto them. */
 export async function linkSteamToUser(
   c: GenericEndpointContext,
   userId: string,

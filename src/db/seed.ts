@@ -94,7 +94,6 @@ const seed = async () => {
   }
 };
 
-// Users and their sign-in data survive a reseed.
 const KEPT_TABLES = new Set(["user", "session", "account", "verification"]);
 
 const clearDatabase = async () => {

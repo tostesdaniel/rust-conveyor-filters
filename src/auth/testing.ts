@@ -27,7 +27,6 @@ export type MemoryDb = Record<
   Row[]
 >;
 
-/** Memory adapter that rejects a duplicate primary key, as Postgres does. */
 function strictMemoryAdapter(db: MemoryDb) {
   const base = memoryAdapter(db as unknown as Record<string, Row[]>);
   return (options: BetterAuthOptions) => {
@@ -59,7 +58,6 @@ export interface ApproveOptions {
   nonceTime?: Date;
 }
 
-/** Plays Steam's sign-in page and its Web API in tests. */
 export function createFakeSteam() {
   const players = new Map<string, FakePlayer>();
   const issued = new Map<string, Record<string, string>>();
@@ -84,7 +82,6 @@ export function createFakeSteam() {
       return new Response("Not Found", { status: 404 });
     }) as typeof fetch,
 
-    /** Plays the user approving the sign-in on Steam; returns the URL Steam redirects to. */
     approve(loginUrl: string, steamId: string, options: ApproveOptions = {}) {
       const login = new URL(loginUrl);
       const returnTo = login.searchParams.get("openid.return_to") ?? "";
@@ -179,7 +176,6 @@ export function createFakeSteam() {
 
 export type FakeSteam = ReturnType<typeof createFakeSteam>;
 
-/** Stands in for Resend and keeps every message it is asked to send. */
 export function createFakeEmailSender() {
   const messages: EmailMessage[] = [];
   const sender: EmailSender & { messages: EmailMessage[] } = {
@@ -206,7 +202,6 @@ const DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token";
 const DISCORD_ME_URL = "https://discord.com/api/users/@me";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 
-/** The parts of Discord's `/users/@me` reply the site reads. */
 export interface FakeDiscordProfile {
   id: string;
   username: string;
@@ -216,7 +211,6 @@ export interface FakeDiscordProfile {
   avatar?: string | null;
 }
 
-/** The parts of Google's ID token claims the site reads. */
 export interface FakeGoogleProfile {
   sub: string;
   email: string;
@@ -235,7 +229,6 @@ function unsignedJwt(claims: Record<string, unknown>) {
   return `${part({ alg: "RS256", kid: "test", typ: "JWT" })}.${part(claims)}.c2ln`;
 }
 
-/** Plays Discord's and Google's consent screens and token endpoints in tests. */
 export function createFakeOAuth() {
   const grants = new Map<string, FakeGrant>();
   const accessTokens = new Map<string, FakeDiscordProfile>();
@@ -296,7 +289,6 @@ export function createFakeOAuth() {
 
   return {
     fetch: fakeFetch,
-    /** Plays the user approving the app; returns the URL the provider redirects to. */
     approve(authorizationUrl: string, grant: FakeGrant) {
       const authorize = new URL(authorizationUrl);
       const code = randomUUID();
@@ -311,7 +303,6 @@ export function createFakeOAuth() {
 
 export type FakeOAuth = ReturnType<typeof createFakeOAuth>;
 
-/** A cookie-keeping client that talks to the auth handler like a browser. */
 export function createBrowser(
   auth: { handler: (request: Request) => Promise<Response> },
   options: { ip?: string } = {},
@@ -348,7 +339,6 @@ export function createBrowser(
 
   return {
     cookies,
-    /** Request headers carrying this browser's cookies, for `auth.api` calls. */
     headers: () =>
       new Headers({
         cookie: [...cookies]
@@ -375,7 +365,6 @@ export function createBrowser(
 
 export type Browser = ReturnType<typeof createBrowser>;
 
-/** An auth instance from the real factory, on the memory adapter and a fake Steam. */
 export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   const db: MemoryDb = { user: [], session: [], account: [], verification: [] };
   const steam = createFakeSteam();
@@ -394,7 +383,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   });
   const oauth = createFakeOAuth();
 
-  /** Runs a Discord or Google sign-in through the fake provider; returns the callback's response. */
   async function signInWithOAuth(
     browser: Browser,
     grant: FakeGrant,
@@ -417,7 +405,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     }
   }
 
-  /** Links a Discord account to the signed-in browser through the fake provider; returns the callback's response. */
   async function linkDiscord(
     browser: Browser,
     profile: FakeDiscordProfile,
@@ -451,7 +438,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     return url;
   }
 
-  /** Goes to Steam and back, stopping where the callback redirects. */
   async function returnFromSteam(
     browser: Browser,
     steamId: string,
@@ -461,7 +447,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     return browser.get(steam.approve(loginUrl, steamId));
   }
 
-  /** Signs a browser in through Steam, picking the suggested Username on the welcome screen if it shows. */
   async function signInWithSteam(
     browser: Browser,
     steamId: string,
@@ -480,7 +465,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     });
   }
 
-  /** Creates a user with no Steam account and gives the browser a session for it. */
   async function signInWithoutSteam(
     browser: Browser,
     fields: { name: string; email: string; username?: string },
@@ -514,7 +498,6 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
   };
 }
 
-/** An admin host auth instance; `promote` puts a user on its admin list. */
 export function createAdminTestAuth(
   overrides: Partial<CreateAuthOptions> = {},
 ) {

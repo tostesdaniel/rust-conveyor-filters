@@ -8,11 +8,6 @@ export function discordPlaceholderEmail(discordId: string) {
   return `${discordId}@discord.placeholder.invalid`;
 }
 
-/**
- * Discord and Google for Legacy sign-in, plus Discord linking from settings.
- * Neither creates users, and an email only links accounts when the provider
- * says it is verified.
- */
 export function legacySocialProviders(apps: {
   discord?: OAuthApp;
   google?: OAuthApp;

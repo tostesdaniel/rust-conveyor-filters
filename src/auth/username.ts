@@ -45,7 +45,6 @@ export type UsernameProblem =
   | "all_digits"
   | "reserved";
 
-/** The first Username rule this name breaks, or null when it follows them all. */
 export function usernameProblem(username: string): UsernameProblem | null {
   if (username.length < USERNAME_MIN_LENGTH) return "too_short";
   if (username.length > USERNAME_MAX_LENGTH) return "too_long";
@@ -59,7 +58,6 @@ export function isValidUsername(username: string) {
   return usernameProblem(username) === null;
 }
 
-/** The Username offered to a new Steam user, before any collision suffix. */
 export function suggestUsername(source: {
   customUrl: string | null;
   persona: string | null;

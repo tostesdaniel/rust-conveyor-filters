@@ -242,11 +242,6 @@ export type PublicCreatorSitemapEntry = {
   lastModified: Date;
 };
 
-/**
- * List every creator that has at least one public filter, resolved to their
- * current Username, with the most recent public-filter update time as
- * `lastModified`. Used to populate `/users/[username]` entries in the sitemap.
- */
 export async function getPublicCreatorSitemapEntries(): Promise<
   PublicCreatorSitemapEntry[]
 > {

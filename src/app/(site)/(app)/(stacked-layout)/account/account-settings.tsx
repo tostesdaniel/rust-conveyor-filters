@@ -51,7 +51,6 @@ interface AccountSettingsProps {
   canLinkDiscord: boolean;
   /** Verified, non-placeholder email, or null. */
   email: string | null;
-  /** Message for the error the Discord link flow redirected back with. */
   error: string | null;
 }
 

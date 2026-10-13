@@ -24,7 +24,6 @@ import {
 
 const DAY_SECONDS = 60 * 60 * 24;
 
-/** Every admin plugin route. The public host serves none of them. */
 export const ADMIN_PATHS = [
   "/admin/set-role",
   "/admin/get-user",
@@ -43,7 +42,6 @@ export const ADMIN_PATHS = [
   "/admin/has-permission",
 ];
 
-/** Admin routes the admin host never serves; it keeps the rest. */
 export const ADMIN_HOST_DISABLED_PATHS = [
   "/admin/set-user-password",
   "/admin/create-user",
@@ -58,7 +56,6 @@ const ADMIN_SESSION_SECONDS = 8 * 60 * 60;
 
 export interface CreateAuthOptions {
   database: BetterAuthOptions["database"];
-  /** Used for every call to Steam. */
   fetch: typeof fetch;
   baseURL: string;
   secret: string;
@@ -75,7 +72,7 @@ export interface CreateAuthOptions {
   onUserCountChange?: () => Promise<void>;
   /** Runs once a user confirms a code for a new email. A failure is logged, not shown to the user. */
   onEmailVerified?: (user: { id: string; email: string }) => Promise<void>;
-  /** Removes what the player owns before their user row goes. Without it, Delete account is off. */
+  /** Runs before the user row is deleted. Without it, deletion is off. */
   deleteOwnedData?: (userId: string) => Promise<DeleteOwnedDataResult>;
 }
 

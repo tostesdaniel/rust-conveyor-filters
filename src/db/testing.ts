@@ -86,10 +86,8 @@ function redact(databaseUrl: string) {
 
 const rootDb = await openTestDatabase();
 
-/** False when local Postgres is down; wrap database tests in `describe.skipIf(!hasTestDatabase)`. */
 export const hasTestDatabase = rootDb !== null;
 
-/** A test whose `db` is a transaction that is rolled back when the test ends. */
 export const dbTest = test.extend<{ db: TestDb }>({
   db: async ({}, use) => {
     if (!rootDb) throw new Error("No test database");

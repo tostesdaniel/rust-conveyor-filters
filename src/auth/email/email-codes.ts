@@ -19,7 +19,6 @@ const SEND_SIGN_IN_CODE_PATH = "/email-otp/send-verification-otp";
 const REQUEST_VERIFICATION_CODE_PATH = "/email-otp/request-email-change";
 const CONFIRM_VERIFICATION_CODE_PATH = "/email-otp/change-email";
 
-/** Email OTP routes the site doesn't use. Verification codes go through the email change routes. */
 export const UNUSED_EMAIL_CODE_PATHS = [
   "/email-otp/request-password-reset",
   "/email-otp/reset-password",
@@ -30,7 +29,6 @@ export const UNUSED_EMAIL_CODE_PATHS = [
 export const CODES_PER_ADDRESS = 3;
 export const CODES_PER_ADDRESS_WINDOW_SECONDS = 10 * 60;
 
-/** Counts a code request against the address, throwing 429 once it is over the limit. */
 async function countCodeForAddress(ctx: GenericEndpointContext, email: string) {
   const adapter = ctx.context.internalAdapter;
   const identifier = `email-code-requests:${email}`;
@@ -107,7 +105,7 @@ export function emailCodes(options: { sender: EmailSender }) {
           matcher: (context: { path?: string }) =>
             context.path === REQUEST_VERIFICATION_CODE_PATH,
           handler: createAuthMiddleware(async (ctx) => {
-            // The route refuses signed-out requests itself; they mustn't use up an address's codes.
+            // Signed-out requests must not count against an address's code limit.
             const session = await getSessionFromCtx(ctx, {
               disableCookieCache: true,
             });

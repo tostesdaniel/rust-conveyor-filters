@@ -12,7 +12,7 @@ function metadataUserId(metadata: Metadata | undefined): string | null {
   return metadata?.userId ?? metadata?.clerkUserId ?? null;
 }
 
-// The paynow_customers row beats metadata, since a buyer can set metadata to badge someone else.
+// Trust customerRowUserId over metadata, which buyers can forge.
 export function resolveWebhookUserId(
   sources: WebhookUserSources,
 ): string | null {

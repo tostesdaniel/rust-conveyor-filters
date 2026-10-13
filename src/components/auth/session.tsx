@@ -33,7 +33,6 @@ export interface CurrentUser {
   username: string | null;
   displayName: string;
   avatarUrl: string | null;
-  /** The verified email donations are matched to; null without one. */
   email: string | null;
   hasDiscord: boolean;
   hasSteam: boolean;
@@ -118,7 +117,6 @@ export function useCurrentUser(): CurrentUserState {
   return { isLoaded: true, isSignedIn: true, user: current };
 }
 
-/** Reloads the signed-in user from the database, skipping the cached copy. */
 export function useRefreshSession(): () => Promise<void> {
   const { refetch } = authClient.useSession();
   return useCallback(

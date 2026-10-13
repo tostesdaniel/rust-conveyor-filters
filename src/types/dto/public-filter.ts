@@ -108,7 +108,6 @@ export interface PublicFilterListDTO {
   filterItems: FilterItemDTO[];
   author: string | null;
   badges: BadgeType[];
-  /** The author's Username, for the `/users/[username]` profile link */
   creatorUsername: string | null;
   tags: FilterTagDTO[];
   remixCount: number;

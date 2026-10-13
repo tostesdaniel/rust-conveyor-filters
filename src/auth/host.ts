@@ -15,7 +15,6 @@ export type HostConfig =
 
 type Env = Record<string, string | undefined>;
 
-/** The same image serves the public site or, with `ADMIN_MODE=true`, the admin host. */
 export function readHostConfig(env: Env): HostConfig {
   if (env.ADMIN_MODE !== "true") return { kind: "public" };
 
@@ -41,10 +40,6 @@ export function isAdminPath(pathname: string) {
 
 const HEALTH_CHECK_PATH = "/api/health";
 
-/**
- * Returns the response that ends a request at the edge of the app, or null
- * when the request may go on to the route.
- */
 export function createHostGate(
   config: HostConfig,
   keys?: AccessKeys,

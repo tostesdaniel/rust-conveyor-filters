@@ -2,6 +2,7 @@ import type { BetterAuthPlugin, GenericEndpointContext } from "better-auth";
 import {
   APIError,
   createAuthMiddleware,
+  getOAuthState,
   getSessionFromCtx,
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
@@ -81,15 +82,20 @@ export const legacySignIn = () =>
                   ctx: GenericEndpointContext | null,
                 ) {
                   if (!ctx?.path || STEAM_SESSION_PATHS.has(ctx.path)) return;
-                  const user = await ctx.context.internalAdapter.findUserById(
-                    session.userId,
-                  );
-                  if ((user as { steamId?: string | null } | null)?.steamId) {
-                    throw new APIError("FORBIDDEN", {
-                      code: "SIGNS_IN_WITH_STEAM",
-                      message: LEGACY_ERROR_CODES.SIGNS_IN_WITH_STEAM,
-                    });
-                  }
+                  await refuseUserWithSteam(ctx, session.userId);
+                },
+              },
+            },
+            account: {
+              create: {
+                // Sign-in links a provider by matching email before the session is refused.
+                async before(
+                  account: { userId?: string },
+                  ctx: GenericEndpointContext | null,
+                ) {
+                  if (!ctx?.path || !LEGACY_SIGN_IN_PATHS.has(ctx.path)) return;
+                  if (!account.userId || (await getOAuthState())?.link) return;
+                  await refuseUserWithSteam(ctx, account.userId);
                 },
               },
             },
@@ -98,6 +104,19 @@ export const legacySignIn = () =>
       };
     },
   }) satisfies BetterAuthPlugin;
+
+async function refuseUserWithSteam(
+  ctx: GenericEndpointContext,
+  userId: string,
+) {
+  const user = await ctx.context.internalAdapter.findUserById(userId);
+  if ((user as { steamId?: string | null } | null)?.steamId) {
+    throw new APIError("FORBIDDEN", {
+      code: "SIGNS_IN_WITH_STEAM",
+      message: LEGACY_ERROR_CODES.SIGNS_IN_WITH_STEAM,
+    });
+  }
+}
 
 /** Links the Steam identity the welcome screen held to the account that just signed in. */
 async function linkHeldIdentity(ctx: GenericEndpointContext) {

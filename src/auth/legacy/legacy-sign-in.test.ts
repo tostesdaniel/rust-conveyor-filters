@@ -322,6 +322,37 @@ describe("Legacy sign-in to an account that has Steam", () => {
     expect(t.db.session).toHaveLength(sessionsBefore);
   });
 
+  it.each([
+    [
+      "Discord",
+      discordGrant({ id: "180000000000000002", email: "password@example.com" }),
+    ],
+    [
+      "Google",
+      googleGrant({ sub: "104000000000000000002", email: "password@example.com" }),
+    ],
+  ])(
+    "is refused through %s by matching email, without linking the account",
+    async (_, grant) => {
+      const { t, userId, sessionsBefore } = await importedWithSteam((t, b) =>
+        signInWithCode(t, b, "password@example.com"),
+      );
+      const accountsBefore = t.db.account.filter((a) => a.userId === userId);
+      const browser = createBrowser(t.auth);
+
+      const response = await t.signInWithOAuth(browser, grant);
+
+      expect(response.headers.get("location")).toContain(
+        "error=SIGNS_IN_WITH_STEAM",
+      );
+      expect(t.db.account.filter((a) => a.userId === userId)).toEqual(
+        accountsBefore,
+      );
+      expect(await browser.session()).toBeNull();
+      expect(t.db.session).toHaveLength(sessionsBefore);
+    },
+  );
+
   it("still signs the account in with Steam", async () => {
     const { t, userId } = await importedWithSteam((t, b) =>
       t.signInWithOAuth(b, discordGrant()),

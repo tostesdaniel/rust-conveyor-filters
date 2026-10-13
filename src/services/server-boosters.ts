@@ -11,13 +11,13 @@ type DiscordGuildMember = {
 };
 
 export type BoosterCandidate = {
-  clerkUserId: string;
+  userId: string;
   discordUserId: string | null;
   isBooster: boolean;
 };
 
 export type BoosterChange = {
-  clerkUserId: string;
+  userId: string;
   isBooster: boolean;
 };
 
@@ -59,11 +59,11 @@ export function planBoosterChanges(
   candidates: BoosterCandidate[],
   boosting: Set<string>,
 ): BoosterChange[] {
-  return candidates.flatMap(({ clerkUserId, discordUserId, isBooster }) => {
+  return candidates.flatMap(({ userId, discordUserId, isBooster }) => {
     const shouldBoost = discordUserId !== null && boosting.has(discordUserId);
     return shouldBoost === isBooster
       ? []
-      : [{ clerkUserId, isBooster: shouldBoost }];
+      : [{ userId, isBooster: shouldBoost }];
   });
 }
 
@@ -71,10 +71,10 @@ async function applyBoosterChanges(
   users: BoosterUserSource,
   changes: BoosterChange[],
 ) {
-  for (const { clerkUserId, isBooster } of changes) {
-    await users.setServerBooster(clerkUserId, isBooster);
+  for (const { userId, isBooster } of changes) {
+    await users.setServerBooster(userId, isBooster);
     console.log(
-      `boosters: ${isBooster ? "granted" : "revoked"} Server booster status for ${clerkUserId}`,
+      `boosters: ${isBooster ? "granted" : "revoked"} Server booster status for ${userId}`,
     );
   }
 }

@@ -56,22 +56,22 @@ describe.skipIf(!hasTestDatabase)("database booster user source", () => {
 
       const candidates = (
         await databaseBoosterUserSource(db).listCandidates()
-      ).filter((candidate) => ids.includes(candidate.clerkUserId));
+      ).filter((candidate) => ids.includes(candidate.userId));
 
       expect(candidates).toHaveLength(3);
       expect(candidates).toEqual(
         expect.arrayContaining([
           {
-            clerkUserId: linkedBoosting,
+            userId: linkedBoosting,
             discordUserId: expect.any(String),
             isBooster: true,
           },
           {
-            clerkUserId: linkedNotBoosting,
+            userId: linkedNotBoosting,
             discordUserId: expect.any(String),
             isBooster: false,
           },
-          { clerkUserId: flaggedUnlinked, discordUserId: null, isBooster: true },
+          { userId: flaggedUnlinked, discordUserId: null, isBooster: true },
         ]),
       );
     },

@@ -11,7 +11,7 @@ export function databaseBoosterUserSource(db: Database): BoosterUserSource {
   return {
     // Keeps flagged users with no Discord link, so unlinking also revokes.
     async listCandidates(): Promise<BoosterCandidate[]> {
-      const rows = await db
+      return db
         .select({
           userId: user.id,
           discordUserId: account.accountId,
@@ -23,11 +23,6 @@ export function databaseBoosterUserSource(db: Database): BoosterUserSource {
           and(eq(account.userId, user.id), eq(account.providerId, "discord")),
         )
         .where(or(isNotNull(account.accountId), eq(user.isServerBooster, true)));
-      return rows.map((row) => ({
-        clerkUserId: row.userId,
-        discordUserId: row.discordUserId,
-        isBooster: row.isBooster,
-      }));
     },
 
     async setServerBooster(userId, isBooster) {

@@ -11,35 +11,35 @@ describe("planBoosterChanges", () => {
 
   it("grants a linked user who is boosting", () => {
     const candidates: BoosterCandidate[] = [
-      { clerkUserId: "user_a", discordUserId: "discord-a", isBooster: false },
+      { userId: "user_a", discordUserId: "discord-a", isBooster: false },
     ];
     expect(planBoosterChanges(candidates, boosting)).toEqual([
-      { clerkUserId: "user_a", isBooster: true },
+      { userId: "user_a", isBooster: true },
     ]);
   });
 
   it("revokes a flagged user who stopped boosting", () => {
     const candidates: BoosterCandidate[] = [
-      { clerkUserId: "user_b", discordUserId: "discord-b", isBooster: true },
+      { userId: "user_b", discordUserId: "discord-b", isBooster: true },
     ];
     expect(planBoosterChanges(candidates, boosting)).toEqual([
-      { clerkUserId: "user_b", isBooster: false },
+      { userId: "user_b", isBooster: false },
     ]);
   });
 
   it("revokes a flagged user who unlinked Discord", () => {
     const candidates: BoosterCandidate[] = [
-      { clerkUserId: "user_c", discordUserId: null, isBooster: true },
+      { userId: "user_c", discordUserId: null, isBooster: true },
     ];
     expect(planBoosterChanges(candidates, boosting)).toEqual([
-      { clerkUserId: "user_c", isBooster: false },
+      { userId: "user_c", isBooster: false },
     ]);
   });
 
   it("leaves users whose flag already matches alone", () => {
     const candidates: BoosterCandidate[] = [
-      { clerkUserId: "user_a", discordUserId: "discord-a", isBooster: true },
-      { clerkUserId: "user_d", discordUserId: "discord-d", isBooster: false },
+      { userId: "user_a", discordUserId: "discord-a", isBooster: true },
+      { userId: "user_d", discordUserId: "discord-d", isBooster: false },
     ];
     expect(planBoosterChanges(candidates, boosting)).toEqual([]);
   });

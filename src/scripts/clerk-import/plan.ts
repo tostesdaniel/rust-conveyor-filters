@@ -58,6 +58,8 @@ export type ImportedAccount = {
   providerId: string;
   accountId: string;
   userId: string;
+  /** The Discord username; Google names are never kept. */
+  name: string | null;
 };
 
 export type UserImportPlan = {
@@ -119,10 +121,11 @@ export function planUserImport(record: ClerkUserRecord): UserImportPlan {
         : null,
       seenTours: seenToursOf(record.unsafe_metadata),
     },
-    accounts: accounts.map(({ providerId, accountId, userId }) => ({
+    accounts: accounts.map(({ providerId, accountId, userId, source }) => ({
       providerId,
       accountId,
       userId,
+      name: providerId === "discord" ? source.username || null : null,
     })),
     signInPath: signInPathOf(
       accounts.map((account) => account.providerId),

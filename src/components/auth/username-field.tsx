@@ -41,9 +41,14 @@ export const USERNAME_ERROR_MESSAGES: Record<string, string> = {
 export type UsernameStatus =
   | { kind: "problem"; message: string }
   | { kind: "checking" }
-  | { kind: "available" };
+  | { kind: "available" }
+  | { kind: "current" };
 
-export function useUsernameStatus(username: string): UsernameStatus {
+/** Pass `current` where the user already has a Username, so keeping it doesn't read as taken. */
+export function useUsernameStatus(
+  username: string,
+  current?: string | null,
+): UsernameStatus {
   const [checked, setChecked] = useState(username);
   useEffect(() => {
     const timer = setTimeout(() => setChecked(username), CHECK_DELAY_MS);
@@ -51,6 +56,7 @@ export function useUsernameStatus(username: string): UsernameStatus {
   }, [username]);
 
   const problem = usernameProblem(username);
+  const isCurrent = !!current && username === current;
   const availability = useQuery({
     queryKey: ["username-available", checked],
     queryFn: async () => {
@@ -60,10 +66,11 @@ export function useUsernameStatus(username: string): UsernameStatus {
       if (error) throw error;
       return data.available;
     },
-    enabled: problem === null && checked === username,
+    enabled: problem === null && !isCurrent && checked === username,
     staleTime: 30_000,
   });
 
+  if (isCurrent) return { kind: "current" };
   if (problem) return { kind: "problem", message: PROBLEM_MESSAGES[problem] };
   if (checked !== username || availability.isPending) {
     return { kind: "checking" };
@@ -129,7 +136,9 @@ export function UsernameField({
           <FieldDescription>
             {status.kind === "available"
               ? "This Username is available."
-              : `Your profile will be at /users/${value}.`}
+              : status.kind === "current"
+                ? `Your profile is at /users/${value}.`
+                : `Your profile will be at /users/${value}.`}
           </FieldDescription>
         )}
       </div>

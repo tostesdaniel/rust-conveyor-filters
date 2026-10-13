@@ -3,6 +3,7 @@ import { nextCookies } from "better-auth/next-js";
 import { admin, username } from "better-auth/plugins";
 import { userAc } from "better-auth/plugins/admin/access";
 
+import { accountSettings, UNUSED_ACCOUNT_PATHS } from "./account/plugin";
 import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
 import { legacySignIn } from "./legacy/plugin";
@@ -89,6 +90,12 @@ export function createAuth(options: CreateAuthOptions) {
         },
     account: {
       storeStateStrategy: "database",
+      accountLinking: {
+        // Discord sign-in swaps an unverified email for a placeholder, so trusting it never links by an unverified email.
+        trustedProviders: ["discord"],
+        // Applies only to linking from settings; sign-in still links by matching verified email.
+        allowDifferentEmails: true,
+      },
     },
     socialProviders: legacySocialProviders(options),
     user: {
@@ -110,6 +117,7 @@ export function createAuth(options: CreateAuthOptions) {
     disabledPaths: [
       ...(adminHost ? ADMIN_HOST_DISABLED_PATHS : ADMIN_PATHS),
       ...UNUSED_EMAIL_CODE_PATHS,
+      ...UNUSED_ACCOUNT_PATHS,
     ],
     rateLimit: { enabled: options.rateLimit },
     advanced: {
@@ -138,6 +146,7 @@ export function createAuth(options: CreateAuthOptions) {
       }),
       emailCodes({ sender: options.emailSender }),
       legacySignIn(),
+      accountSettings(),
       nextCookies(),
     ],
   });

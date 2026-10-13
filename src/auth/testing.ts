@@ -417,6 +417,31 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     }
   }
 
+  /** Links a Discord account to the signed-in browser through the fake provider; returns the callback's response. */
+  async function linkDiscord(
+    browser: Browser,
+    profile: FakeDiscordProfile,
+    body: { callbackURL?: string; errorCallbackURL?: string } = {},
+  ) {
+    const start = await browser.post("/link-social", {
+      provider: "discord",
+      callbackURL: "/account",
+      errorCallbackURL: "/account",
+      ...body,
+    });
+    if (!start.ok) return start;
+    const { url } = (await start.json()) as { url: string };
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = oauth.fetch;
+    try {
+      return await browser.get(
+        oauth.approve(url, { provider: "discord", profile }),
+      );
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
+
   async function startSteamSignIn(
     browser: Browser,
     body: Record<string, unknown> = { callbackURL: "/" },
@@ -481,6 +506,7 @@ export function createTestAuth(overrides: Partial<CreateAuthOptions> = {}) {
     email,
     oauth,
     signInWithOAuth,
+    linkDiscord,
     startSteamSignIn,
     returnFromSteam,
     signInWithSteam,

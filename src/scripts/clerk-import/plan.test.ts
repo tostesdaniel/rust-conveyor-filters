@@ -34,6 +34,7 @@ describe("planUserImport", () => {
         providerId: "discord",
         accountId: "180000000000000001",
         userId: "user_discord1",
+        name: "discordplayer",
       },
     ]);
   });
@@ -53,11 +54,12 @@ describe("planUserImport", () => {
         providerId: "google",
         accountId: "104000000000000000001",
         userId: "user_google1",
+        name: null,
       },
     ]);
   });
 
-  it("imports both linked accounts of a Discord plus Google user and counts them as Discord", () => {
+  it("imports both linked accounts of a Discord plus Google user, naming only the Discord one, and counts them as Discord", () => {
     const plan = planUserImport(
       clerkGoogleUser({
         id: "user_both",
@@ -72,11 +74,13 @@ describe("planUserImport", () => {
         providerId: "google",
         accountId: "104000000000000000001",
         userId: "user_both",
+        name: null,
       },
       {
         providerId: "discord",
         accountId: "180000000000000001",
         userId: "user_both",
+        name: "discordplayer",
       },
     ]);
   });

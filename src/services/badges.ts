@@ -1,4 +1,4 @@
-import { setEntitlements } from "@/server/users";
+import { setEntitlements } from "@/services/users";
 
 import { BadgeType } from "@/types/badges";
 

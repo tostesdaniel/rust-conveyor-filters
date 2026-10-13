@@ -11,7 +11,7 @@ import {
 } from "@/data/filters";
 import { getItemIcons } from "@/data/items";
 import { db } from "@/db";
-import { getUsernamesByIds } from "@/server/users";
+import { getUsernamesByIds } from "@/services/users";
 import { enrichWithAuthor } from "@/utils/enrich-filter";
 import { toPublicFilterDTO } from "@/utils/filter-mappers";
 import { and, eq, isNull, max, sql } from "drizzle-orm";

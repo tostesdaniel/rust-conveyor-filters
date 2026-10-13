@@ -1,4 +1,4 @@
-import type { CreatorProfile } from "@/server/users";
+import type { CreatorProfile } from "@/services/users";
 
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/shared/json-ld";

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { countUsers, getDisplayName } from "@/server/users";
+import { countUsers, getDisplayName } from "@/services/users";
 
 import { DISCORD_GUILD_ID } from "@/config/constants";
 import { siteConfig } from "@/config/site";

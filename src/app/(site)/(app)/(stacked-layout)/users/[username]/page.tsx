@@ -4,7 +4,7 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
-import { getUserByUsername } from "@/server/users";
+import { getUserByUsername } from "@/services/users";
 import { api, HydrateClient } from "@/trpc/server";
 
 import { siteConfig } from "@/config/site";

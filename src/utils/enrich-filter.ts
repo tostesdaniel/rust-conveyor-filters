@@ -1,4 +1,4 @@
-import { getAuthorsByIds } from "@/server/users";
+import { getAuthorsByIds } from "@/services/users";
 
 import type { ConveyorFilter, ConveyorFilterWithAuthor } from "@/types/filter";
 

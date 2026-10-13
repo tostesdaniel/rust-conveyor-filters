@@ -1,4 +1,4 @@
-import type { DeleteOwnedDataResult } from "@/server/users/account-deletion";
+import type { DeleteOwnedDataResult } from "@/services/account-deletion";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";

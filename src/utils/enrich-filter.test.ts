@@ -1,11 +1,11 @@
-import { getAuthorsByIds, type AuthorSummary } from "@/server/users";
+import { getAuthorsByIds, type AuthorSummary } from "@/services/users";
 import { enrichWithAuthor } from "@/utils/enrich-filter";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BadgeType } from "@/types/badges";
 import type { ConveyorFilter } from "@/types/filter";
 
-vi.mock("@/server/users", () => ({ getAuthorsByIds: vi.fn() }));
+vi.mock("@/services/users", () => ({ getAuthorsByIds: vi.fn() }));
 
 const filterBy = (id: number, authorId: string) =>
   ({ id, authorId }) as unknown as ConveyorFilter;

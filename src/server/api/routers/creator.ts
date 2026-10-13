@@ -2,7 +2,7 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
-import { getUserByUsername } from "@/server/users";
+import { getUserByUsername } from "@/services/users";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 

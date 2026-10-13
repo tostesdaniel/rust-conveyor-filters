@@ -1,5 +1,5 @@
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { getDeletionSummary } from "@/server/users/account-deletion";
+import { getDeletionSummary } from "@/services/account-deletion";
 
 export const accountRouter = createTRPCRouter({
   deletionSummary: protectedProcedure.query(({ ctx }) =>

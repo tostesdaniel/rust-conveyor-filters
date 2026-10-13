@@ -1,3 +1,5 @@
+import { searchUsers } from "@/data/admin-users";
+import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
 import {
   ADMIN_BADGES,
   banUser,
@@ -5,11 +7,9 @@ import {
   getUserDetail,
   linkSteam,
   revokeSessions,
-  searchUsers,
   setFlags,
   unbanUser,
-} from "@/server/admin/users";
-import { adminProcedure, createTRPCRouter } from "@/server/api/trpc";
+} from "@/services/admin-users";
 import { updateUserCountChannel } from "@/services/discord-bot";
 import { z } from "zod";
 

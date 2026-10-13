@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
-import { countUsers } from "@/server/users";
+import { countUsers } from "@/services/users";
 
 import { filterItems, filters } from "@/db/schema";
 

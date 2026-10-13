@@ -4,13 +4,12 @@ import {
   getDisplayName,
   getLinkedDiscordId,
   getUserByUsername,
-} from "@/server/users";
+} from "@/services/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BadgeType } from "@/types/badges";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/auth/server", () => ({ auth: {} }));
 
 const store = vi.hoisted(() => ({
   users: [] as UserRecord[],

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { AdminBadge } from "@/server/admin/users";
+import type { AdminBadge } from "@/services/admin-users";
 import { api } from "@/trpc/react";
 import { toast } from "sonner";
 

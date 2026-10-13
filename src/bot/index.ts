@@ -1,4 +1,4 @@
-import { databaseBoosterUserSource } from "@/server/users/boosters";
+import { databaseBoosterUserSource } from "@/data/boosters";
 import { syncServerBooster } from "@/services/server-boosters";
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { drizzle } from "drizzle-orm/node-postgres";

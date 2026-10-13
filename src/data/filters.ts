@@ -6,7 +6,7 @@ import {
 } from "@/data/filter-items-query";
 import { getItemIcons } from "@/data/items";
 import { db } from "@/db";
-import { getAuthorsByIds } from "@/server/users";
+import { getAuthorsByIds } from "@/services/users";
 import type { CursorData } from "@/utils/cursor";
 import { encodeCursor } from "@/utils/cursor";
 import { enrichWithAuthor } from "@/utils/enrich-filter";

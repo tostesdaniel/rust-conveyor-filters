@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { createBrowser, createTestAuth } from "@/auth/testing";
 import { dbTest, hasTestDatabase, type TestDb } from "@/db/testing";
-import { deleteOwnedData } from "@/server/users/account-deletion";
+import { deleteOwnedData } from "@/services/account-deletion";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";

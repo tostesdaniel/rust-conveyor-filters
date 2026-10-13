@@ -2,7 +2,7 @@ import * as fs from "fs";
 import path from "path";
 import { SEED_TAGS } from "@/scripts/ai-tags/taxonomy";
 import type { ItemSnapshot } from "@/scripts/items/snapshot";
-import { findOrCreateSeedUsers } from "@/server/users/seed";
+import { findOrCreateSeedUsers } from "@/data/seed-users";
 import { generateShareToken } from "@/utils/share-token";
 import { eq, sql } from "drizzle-orm";
 

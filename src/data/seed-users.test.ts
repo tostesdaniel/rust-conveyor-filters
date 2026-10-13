@@ -5,7 +5,7 @@ import { describe, expect } from "vitest";
 
 import { user } from "@/db/schema";
 
-import { findOrCreateSeedUsers, type SeedUser } from "./seed";
+import { findOrCreateSeedUsers, type SeedUser } from "./seed-users";
 
 function seedUser(overrides: Partial<SeedUser> = {}): SeedUser {
   const username = `seed-${randomUUID().slice(0, 8)}`;

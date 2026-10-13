@@ -14,7 +14,7 @@ import {
 } from "@/data/filter-items-query";
 import { createForkedFilter } from "@/data/filters";
 import { db } from "@/db";
-import { getUsernamesByIds } from "@/server/users";
+import { getUsernamesByIds } from "@/services/users";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { z } from "zod";

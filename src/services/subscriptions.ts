@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
-import { getLinkedDiscordId } from "@/server/users";
+import { getLinkedDiscordId } from "@/services/users";
 import { setSubscriberStatus } from "@/services/badges";
 import {
   addSubscriberRole,

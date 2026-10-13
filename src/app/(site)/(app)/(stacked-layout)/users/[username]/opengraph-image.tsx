@@ -3,7 +3,7 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
-import { getUserByUsername } from "@/server/users";
+import { getUserByUsername } from "@/services/users";
 
 import { siteConfig } from "@/config/site";
 import {

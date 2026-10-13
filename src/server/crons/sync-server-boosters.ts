@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getBoosterUserSource } from "@/server/users";
+import { getBoosterUserSource } from "@/services/users";
 import { syncServerBoosters } from "@/services/server-boosters";
 import { Cron } from "croner";
 

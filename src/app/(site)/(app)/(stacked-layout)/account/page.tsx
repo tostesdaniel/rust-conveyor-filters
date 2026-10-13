@@ -3,9 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isFreshSession } from "@/auth/account/deletion";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
-import { SIGN_IN_PATH } from "@/auth/gate";
+import { SIGN_IN_PATH, STEAM_GATE_PATH } from "@/auth/gate";
 import { verifiedEmailOf } from "@/auth/placeholder-email";
-import { requireUserId } from "@/server/users";
 
 import { AccountSettings } from "./account-settings";
 import { DeleteAccountCard } from "./delete-account-card";
@@ -22,8 +21,6 @@ interface AccountPageProps {
 }
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
-  await requireUserId();
-
   const { auth } = await import("@/auth/server");
   const requestHeaders = await headers();
   const session = await auth.api.getSession({
@@ -31,6 +28,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     query: { disableCookieCache: true },
   });
   if (!session) redirect(SIGN_IN_PATH);
+  if (!session.user.steamId) redirect(STEAM_GATE_PATH);
   const accounts = await auth.api.listUserAccounts({
     headers: requestHeaders,
   });

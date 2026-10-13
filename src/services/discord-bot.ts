@@ -1,6 +1,7 @@
 import "server-only";
 
-import { countUsers, getDisplayName } from "@/services/users";
+import { countAllUsers } from "@/data/users";
+import { getDisplayName } from "@/services/users";
 
 import { DISCORD_GUILD_ID } from "@/config/constants";
 import { siteConfig } from "@/config/site";
@@ -84,7 +85,7 @@ export async function updateUserCountChannel() {
       return;
     }
 
-    const userCount = await countUsers();
+    const userCount = await countAllUsers();
 
     const response = await fetch(
       `https://discord.com/api/v10/channels/${USER_COUNT_CHANNEL_ID}`,

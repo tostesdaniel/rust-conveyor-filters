@@ -1,17 +1,11 @@
 import "server-only";
 
-import { databaseBoosterUserSource } from "@/data/boosters";
 import {
-  countAllUsers,
-  findLinkedDiscordId,
   findUserById,
   findUserByUsername,
   findUsersByIds,
-  updateUserColumns,
   type UserRecord,
 } from "@/data/users";
-import { db } from "@/db";
-import type { BoosterUserSource } from "@/services/server-boosters";
 
 import type { BadgeType, Entitlements, VerifiedType } from "@/types/badges";
 import { badgesFor } from "@/lib/badges";
@@ -28,12 +22,6 @@ export type CreatorProfile = AuthorSummary & {
   imageUrl: string | null;
   createdAt: Date;
 };
-
-export type EntitlementUpdate = Partial<
-  Pick<Entitlements, "isSubscriber" | "isDonator" | "isServerBooster"> & {
-    verifiedType: VerifiedType;
-  }
->;
 
 // Without Steam or Discord, `user.name` may be a Google name, which is never shown.
 function displayNameOf(user: UserRecord): string | null {
@@ -97,25 +85,4 @@ export async function getDisplayName(userId: string): Promise<string | null> {
   const user = await findUserById(userId);
   if (!user) return null;
   return displayNameOf(user) ?? user.id;
-}
-
-export async function getLinkedDiscordId(
-  userId: string,
-): Promise<string | null> {
-  return findLinkedDiscordId(userId);
-}
-
-export async function countUsers(): Promise<number> {
-  return countAllUsers();
-}
-
-export async function setEntitlements(
-  userId: string,
-  update: EntitlementUpdate,
-): Promise<void> {
-  await updateUserColumns(userId, update);
-}
-
-export async function getBoosterUserSource(): Promise<BoosterUserSource> {
-  return databaseBoosterUserSource(db);
 }

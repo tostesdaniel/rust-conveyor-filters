@@ -2,7 +2,6 @@ import type { UserRecord } from "@/data/users";
 import {
   getAuthorsByIds,
   getDisplayName,
-  getLinkedDiscordId,
   getUserByUsername,
 } from "@/services/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +12,6 @@ vi.mock("server-only", () => ({}));
 
 const store = vi.hoisted(() => ({
   users: [] as UserRecord[],
-  discord: new Map<string, string>(),
 }));
 
 vi.mock("@/data/users", () => ({
@@ -23,8 +21,6 @@ vi.mock("@/data/users", () => ({
     store.users.find((user) => user.id === id) ?? null,
   findUserByUsername: async (username: string) =>
     store.users.find((user) => user.username === username) ?? null,
-  findLinkedDiscordId: async (userId: string) =>
-    store.discord.get(userId) ?? null,
 }));
 
 function userRecord(overrides: Partial<UserRecord> & { id: string }) {
@@ -47,7 +43,6 @@ function userRecord(overrides: Partial<UserRecord> & { id: string }) {
 
 beforeEach(() => {
   store.users = [];
-  store.discord.clear();
 });
 
 describe("Display name", () => {
@@ -184,14 +179,5 @@ describe("getUserByUsername", () => {
 
   it("returns null for an unknown Username", async () => {
     expect(await getUserByUsername("nobody")).toBeNull();
-  });
-});
-
-describe("getLinkedDiscordId", () => {
-  it("returns the linked Discord account's ID, or null", async () => {
-    store.discord.set("user_a", "180000000000000001");
-
-    expect(await getLinkedDiscordId("user_a")).toBe("180000000000000001");
-    expect(await getLinkedDiscordId("user_b")).toBeNull();
   });
 });

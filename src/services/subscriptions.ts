@@ -1,8 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
-import { getLinkedDiscordId } from "@/services/users";
-import { setSubscriberStatus } from "@/services/badges";
+import { findLinkedDiscordId, updateUserColumns } from "@/data/users";
 import {
   addSubscriberRole,
   removeSubscriberRole,
@@ -34,16 +33,16 @@ function parseDate(value: string | null | undefined): Date | null {
 }
 
 async function grantSupporter(userId: string) {
-  await setSubscriberStatus(userId, true);
-  const discordUserId = await getLinkedDiscordId(userId);
+  await updateUserColumns(userId, { isSubscriber: true });
+  const discordUserId = await findLinkedDiscordId(userId);
   if (discordUserId) {
     await addSubscriberRole(discordUserId);
   }
 }
 
 async function revokeSupporter(userId: string) {
-  await setSubscriberStatus(userId, false);
-  const discordUserId = await getLinkedDiscordId(userId);
+  await updateUserColumns(userId, { isSubscriber: false });
+  const discordUserId = await findLinkedDiscordId(userId);
   if (discordUserId) {
     await removeSubscriberRole(discordUserId);
   }

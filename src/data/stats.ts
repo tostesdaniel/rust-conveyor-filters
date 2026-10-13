@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
-import { countUsers } from "@/services/users";
+import { countAllUsers } from "@/data/users";
 
 import { filterItems, filters } from "@/db/schema";
 
@@ -13,7 +13,7 @@ export interface HeroStat {
 
 export async function getHeroStats(): Promise<HeroStat[]> {
   const [userCount, filterCount, filterItemsCount] = await Promise.all([
-    countUsers(),
+    countAllUsers(),
     db.$count(filters),
     db.$count(filterItems),
   ]);

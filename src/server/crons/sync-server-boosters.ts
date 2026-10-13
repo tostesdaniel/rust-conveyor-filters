@@ -1,6 +1,7 @@
 import "server-only";
 
-import { getBoosterUserSource } from "@/services/users";
+import { databaseBoosterUserSource } from "@/data/boosters";
+import { db } from "@/db";
 import { syncServerBoosters } from "@/services/server-boosters";
 import { Cron } from "croner";
 
@@ -26,7 +27,7 @@ export function startSyncServerBoostersCron(): Cron | null {
     async () => {
       try {
         const changes = await syncServerBoosters(
-          await getBoosterUserSource(),
+          databaseBoosterUserSource(db),
           token,
         );
         if (changes.length > 0) {

@@ -43,6 +43,13 @@
       "when": 1791751205343,
       "tag": "0005_user_seen_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791851456746,
+      "tag": "0006_account_name",
+      "breakpoints": true
     }
   ]
 }

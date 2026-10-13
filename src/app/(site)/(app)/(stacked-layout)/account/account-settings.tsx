@@ -37,6 +37,8 @@ import {
   useUsernameStatus,
 } from "@/components/auth/username-field";
 
+import { VerifiedEmailCard } from "./verified-email-card";
+
 interface AuthError {
   code?: string;
   message?: string;
@@ -47,6 +49,8 @@ interface AccountSettingsProps {
   steam: { name: string; image: string | null };
   discord: { name: string | null } | null;
   canLinkDiscord: boolean;
+  /** Verified, non-placeholder email, or null. */
+  email: string | null;
   /** Message for the error the Discord link flow redirected back with. */
   error: string | null;
 }
@@ -56,6 +60,7 @@ export function AccountSettings({
   steam,
   discord,
   canLinkDiscord,
+  email,
   error,
 }: AccountSettingsProps) {
   return (
@@ -71,6 +76,7 @@ export function AccountSettings({
         discord={discord}
         canLinkDiscord={canLinkDiscord}
       />
+      <VerifiedEmailCard email={email} />
       <SignOutCard />
     </div>
   );

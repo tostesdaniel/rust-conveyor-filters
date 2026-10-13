@@ -161,6 +161,13 @@ describe("useCurrentUser", () => {
     });
   });
 
+  it("leaves out an email that isn't verified", async () => {
+    signedIn(sessionUser({ email: "jane@example.com", emailVerified: false }));
+    linkedAccounts("steam");
+
+    expect((await loadedUser())?.email).toBeNull();
+  });
+
   it("reads every entitlement flag", async () => {
     signedIn(
       sessionUser({

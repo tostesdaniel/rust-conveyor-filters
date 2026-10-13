@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { SIGN_IN_PATH } from "@/auth/gate";
+import { isPlaceholderEmail } from "@/auth/placeholder-email";
 import { isAuthRouteEnabled } from "@/auth/route";
 import { requireUserId } from "@/server/users";
 
@@ -52,6 +53,11 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             : null
         }
         canLinkDiscord={!!process.env.DISCORD_CLIENT_ID}
+        email={
+          session.user.emailVerified && !isPlaceholderEmail(session.user.email)
+            ? session.user.email
+            : null
+        }
         error={error ? discordLinkErrorMessage(error) : null}
       />
     </div>

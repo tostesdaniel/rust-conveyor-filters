@@ -33,6 +33,7 @@ export interface CurrentUser {
   username: string | null;
   displayName: string;
   avatarUrl: string | null;
+  /** The verified email donations are matched to; null without one. */
   email: string | null;
   hasDiscord: boolean;
   hasSteam: boolean;
@@ -78,10 +79,10 @@ function toCurrentUser(
     id: user.id,
     username,
     // Without Steam or Discord, `name` may be a Google name, which is never shown.
-    displayName:
-      (hasSteam || hasDiscord ? user.name : null) || username || "",
+    displayName: (hasSteam || hasDiscord ? user.name : null) || username || "",
     avatarUrl: user.image ?? null,
-    email: isPlaceholderEmail(user.email) ? null : user.email,
+    email:
+      user.emailVerified && !isPlaceholderEmail(user.email) ? user.email : null,
     hasDiscord,
     hasSteam,
     entitlements: {
@@ -152,11 +153,7 @@ export function signInHref(redirectUrl?: string) {
     : SIGN_IN_PATH;
 }
 
-function AuthButton({
-  redirectUrl,
-  onClick,
-  ...props
-}: AuthButtonProps) {
+function AuthButton({ redirectUrl, onClick, ...props }: AuthButtonProps) {
   const router = useRouter();
   return (
     <button
@@ -229,7 +226,9 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {user.username && (
-            <DropdownMenuItem render={<Link href={`/users/${user.username}`} />}>
+            <DropdownMenuItem
+              render={<Link href={`/users/${user.username}`} />}
+            >
               <UserRoundIcon />
               My profile
             </DropdownMenuItem>

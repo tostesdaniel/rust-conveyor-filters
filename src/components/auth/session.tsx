@@ -15,7 +15,9 @@ import { isPlaceholderEmail } from "@/auth/placeholder-email";
 import { useQuery } from "@tanstack/react-query";
 import { LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 
-import type { Entitlements, VerifiedType } from "@/types/badges";
+import type { Entitlements } from "@/types/badges";
+import { entitlementsOf } from "@/lib/badges";
+import { displayNameOf } from "@/lib/display-name";
 import { withSeenTour } from "@/lib/tours";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -77,21 +79,13 @@ function toCurrentUser(
   return {
     id: user.id,
     username,
-    // Without Steam or Discord, `name` may be a Google name, which is never shown.
-    displayName: (hasSteam || hasDiscord ? user.name : null) || username || "",
+    displayName: displayNameOf({ ...user, hasSteam, hasDiscord }) ?? "",
     avatarUrl: user.image ?? null,
     email:
       user.emailVerified && !isPlaceholderEmail(user.email) ? user.email : null,
     hasDiscord,
     hasSteam,
-    entitlements: {
-      isSubscriber: !!user.isSubscriber,
-      isDonator: !!user.isDonator,
-      isLegacyDonator: !!user.isLegacyDonator,
-      isServerBooster: !!user.isServerBooster,
-      isAdFree: !!user.isAdFree,
-      verifiedType: (user.verifiedType as VerifiedType | null) ?? null,
-    },
+    entitlements: entitlementsOf(user),
     seenTours: user.seenTours ?? [],
   };
 }

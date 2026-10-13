@@ -7,8 +7,9 @@ import {
   type UserRecord,
 } from "@/data/users";
 
-import type { BadgeType, Entitlements, VerifiedType } from "@/types/badges";
-import { badgesFor } from "@/lib/badges";
+import type { BadgeType } from "@/types/badges";
+import { badgesFor, entitlementsOf } from "@/lib/badges";
+import { displayNameOf } from "@/lib/display-name";
 
 export type AuthorSummary = {
   id: string;
@@ -23,28 +24,15 @@ export type CreatorProfile = AuthorSummary & {
   createdAt: Date;
 };
 
-// Without Steam or Discord, `user.name` may be a Google name, which is never shown.
-function displayNameOf(user: UserRecord): string | null {
-  if (user.steamId || user.hasDiscord) return user.name || user.username;
-  return user.username;
-}
-
-function entitlementsOf(user: UserRecord): Entitlements {
-  return {
-    verifiedType: (user.verifiedType as VerifiedType | null) ?? null,
-    isSubscriber: user.isSubscriber,
-    isDonator: user.isDonator,
-    isLegacyDonator: user.isLegacyDonator,
-    isServerBooster: user.isServerBooster,
-    isAdFree: user.isAdFree,
-  };
+function userDisplayName(user: UserRecord) {
+  return displayNameOf({ ...user, hasSteam: !!user.steamId });
 }
 
 function toAuthorSummary(user: UserRecord): AuthorSummary {
   return {
     id: user.id,
     username: user.username,
-    displayName: displayNameOf(user),
+    displayName: userDisplayName(user),
     badges: badgesFor(entitlementsOf(user)),
   };
 }
@@ -84,5 +72,5 @@ export async function getUsernamesByIds(
 export async function getDisplayName(userId: string): Promise<string | null> {
   const user = await findUserById(userId);
   if (!user) return null;
-  return displayNameOf(user) ?? user.id;
+  return userDisplayName(user) ?? user.id;
 }

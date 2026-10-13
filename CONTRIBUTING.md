@@ -238,20 +238,22 @@ someone else's code on every contributor's machine.
 `bun run db:seed` fills your database with the items, the filter tags and five
 accounts:
 
-| Username              | Email                  | Password           | Filters                                            |
-| --------------------- | ---------------------- | ------------------ | -------------------------------------------------- |
-| `rustconveyorfilters` | <rcf@rcf.com>          | `rcf@rcf`          | The filters the official account publishes         |
-| `developer`           | <dev@rcf.com>          | `developer@rcf`    | Mostly private, including forks of two RCF filters |
-| `barrellover`         | <barrellover@rcf.com>  | `barrellover@rcf`  | One barrel per item group, public                  |
-| `smeltlord`           | <smeltlord@rcf.com>    | `smeltlord@rcf`    | Furnace and farm automation, public                |
-| `lockeraddict`        | <lockeraddict@rcf.com> | `lockeraddict@rcf` | Kit lockers, public                                |
+| Username              | Filters                                            |
+| --------------------- | -------------------------------------------------- |
+| `rustconveyorfilters` | The filters the official account publishes         |
+| `developer`           | Mostly private, including forks of two RCF filters |
+| `barrellover`         | One barrel per item group, public                  |
+| `smeltlord`           | Furnace and farm automation, public                |
+| `lockeraddict`        | Kit lockers, public                                |
 
 `rustconveyorfilters` and `developer` share filters with each other, and
 `lockeraddict` shares one with `developer`, so **Shared with me** has content.
 
-The seed looks each account up in your Clerk instance by username and creates
-it only when it is missing. It never deletes Clerk users. It does **truncate
-every table** in the database before inserting.
+The seed looks each account up in the `user` table by Username and creates it
+only when it is missing. Seed accounts have no password and nobody signs in as
+them; they are there to own filters. The seed never deletes users and keeps the
+`user`, `session`, `account` and `verification` tables, but it does
+**truncate every other table** before inserting.
 
 Each account lives in `src/db/seed-data/accounts/<username>.json`, with items
 named by shortname. `src/db/seed-accounts.test.ts` fails when a seed file names

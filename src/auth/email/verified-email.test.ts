@@ -140,3 +140,80 @@ describe("Adding a verified email", () => {
     expect(verified).not.toHaveBeenCalled();
   });
 });
+
+describe("Verifying the email an imported account already has", () => {
+  const IMPORTED_EMAIL = "imported@example.com";
+
+  async function signInImportedPlayer(t: TestAuth, browser: Browser) {
+    const user = await t.signInWithoutSteam(browser, {
+      name: "Imported Player",
+      email: IMPORTED_EMAIL,
+    });
+    const context = await t.auth.$context;
+    await context.internalAdapter.updateUser(user.id, { emailVerified: false });
+    return user;
+  }
+
+  it("sends a code to that address and marks it verified once confirmed", async () => {
+    const { t, verified } = setUp();
+    const browser = createBrowser(t.auth);
+    const player = await signInImportedPlayer(t, browser);
+
+    const { response, code } = await requestCode(t, browser, IMPORTED_EMAIL);
+    expect(response.status).toBe(200);
+    expect(code).toMatch(/^\d{6}$/);
+
+    const confirmed = await browser.post("/email-otp/change-email", {
+      newEmail: IMPORTED_EMAIL,
+      otp: code,
+    });
+
+    expect(confirmed.status).toBe(200);
+    expect(t.db.user.find((u) => u.id === player.id)).toMatchObject({
+      email: IMPORTED_EMAIL,
+      emailVerified: true,
+    });
+    expect(verified).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: player.id, email: IMPORTED_EMAIL }),
+    );
+    expect((await browser.session())?.user.emailVerified).toBe(true);
+  });
+
+  it("changes nothing for a wrong code", async () => {
+    const { t, verified } = setUp();
+    const browser = createBrowser(t.auth);
+    const player = await signInImportedPlayer(t, browser);
+    const { code } = await requestCode(t, browser, IMPORTED_EMAIL);
+
+    const response = await browser.post("/email-otp/change-email", {
+      newEmail: IMPORTED_EMAIL,
+      otp: code === "000000" ? "111111" : "000000",
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "INVALID_OTP" });
+    expect(t.db.user.find((u) => u.id === player.id)).toMatchObject({
+      emailVerified: false,
+    });
+    expect(verified).not.toHaveBeenCalled();
+  });
+
+  it("tells a player whose email is already verified, without sending a code", async () => {
+    const t = createTestAuth();
+    const browser = createBrowser(t.auth);
+    await t.signInWithoutSteam(browser, {
+      name: "Verified Player",
+      email: IMPORTED_EMAIL,
+    });
+
+    const response = await browser.post("/email-otp/request-email-change", {
+      newEmail: IMPORTED_EMAIL,
+    });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "EMAIL_ALREADY_VERIFIED",
+    });
+    expect(t.email.messages).toHaveLength(0);
+  });
+});

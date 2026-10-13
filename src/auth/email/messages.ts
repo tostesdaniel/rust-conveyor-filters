@@ -1,6 +1,7 @@
 const VERIFY_EMAIL_MESSAGES: Record<string, string> = {
   EMAIL_BELONGS_TO_ANOTHER_ACCOUNT:
     "This email belongs to another account. Use a different one.",
+  EMAIL_ALREADY_VERIFIED: "This email is already verified.",
   INVALID_EMAIL: "Enter a valid email address.",
   TOO_MANY_CODE_REQUESTS:
     "Too many codes were sent to this address. Try again later.",

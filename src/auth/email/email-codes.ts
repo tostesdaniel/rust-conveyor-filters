@@ -4,6 +4,7 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from "better-auth/api";
+import { setSessionCookie } from "better-auth/cookies";
 import { emailOTP } from "better-auth/plugins";
 
 import { isPlaceholderEmail } from "../placeholder-email";
@@ -16,6 +17,7 @@ export const CODE_EXPIRES_IN_SECONDS = 10 * 60;
 
 const SEND_SIGN_IN_CODE_PATH = "/email-otp/send-verification-otp";
 const REQUEST_VERIFICATION_CODE_PATH = "/email-otp/request-email-change";
+const CONFIRM_VERIFICATION_CODE_PATH = "/email-otp/change-email";
 
 /** Email OTP routes the site doesn't use. Verification codes go through the email change routes. */
 export const UNUSED_EMAIL_CODE_PATHS = [
@@ -106,7 +108,9 @@ export function emailCodes(options: { sender: EmailSender }) {
             context.path === REQUEST_VERIFICATION_CODE_PATH,
           handler: createAuthMiddleware(async (ctx) => {
             // The route refuses signed-out requests itself; they mustn't use up an address's codes.
-            const session = await getSessionFromCtx(ctx);
+            const session = await getSessionFromCtx(ctx, {
+              disableCookieCache: true,
+            });
             if (!session) return;
             const email = String(ctx.body?.newEmail ?? "").toLowerCase();
             if (isPlaceholderEmail(email)) {
@@ -114,6 +118,10 @@ export function emailCodes(options: { sender: EmailSender }) {
                 code: "INVALID_EMAIL",
                 message: "Invalid email",
               });
+            }
+            const isCurrentEmail = email === session.user.email.toLowerCase();
+            if (isCurrentEmail && session.user.emailVerified) {
+              throw emailAlreadyVerified();
             }
             await countCodeForAddress(ctx, email);
             const owner =
@@ -124,9 +132,53 @@ export function emailCodes(options: { sender: EmailSender }) {
                 message: "This email belongs to another account.",
               });
             }
+            // better-auth's email change refuses the address the user already has.
+            if (isCurrentEmail) {
+              await plugin.endpoints.sendVerificationOTP({
+                ...ctx,
+                method: "POST",
+                asResponse: false,
+                returnHeaders: false,
+                body: { email, type: "email-verification" },
+              });
+              return ctx.json({ success: true });
+            }
+          }),
+        },
+        {
+          matcher: (context: { path?: string }) =>
+            context.path === CONFIRM_VERIFICATION_CODE_PATH,
+          handler: createAuthMiddleware(async (ctx) => {
+            const session = await getSessionFromCtx(ctx, {
+              disableCookieCache: true,
+            });
+            if (!session) return;
+            const email = String(ctx.body?.newEmail ?? "").toLowerCase();
+            if (email !== session.user.email.toLowerCase()) return;
+            if (session.user.emailVerified) throw emailAlreadyVerified();
+
+            await plugin.endpoints.verifyEmailOTP({
+              ...ctx,
+              method: "POST",
+              asResponse: false,
+              returnHeaders: false,
+              body: { email, otp: String(ctx.body?.otp ?? "") },
+            });
+            await setSessionCookie(ctx, {
+              session: session.session,
+              user: { ...session.user, emailVerified: true },
+            });
+            return ctx.json({ success: true });
           }),
         },
       ],
     },
   };
+}
+
+function emailAlreadyVerified() {
+  return new APIError("BAD_REQUEST", {
+    code: "EMAIL_ALREADY_VERIFIED",
+    message: "This email is already verified.",
+  });
 }

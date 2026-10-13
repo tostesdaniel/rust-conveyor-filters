@@ -10,7 +10,7 @@ const BOOST_TITLE = "Boost the server, lose the ads";
 const LINKED_BODY =
   "Boosting our Discord keeps the Rust Conveyor Filters community going. While your boost lasts, the site is ad-free for you and your profile shows the Server Booster badge. It switches on within a minute.";
 const UNLINKED_BODY =
-  "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Manage account in your profile menu.";
+  "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Account settings in your user menu.";
 
 // resetModules re-runs the mock factories, so they return hoisted fns the
 // tests can keep a handle on.

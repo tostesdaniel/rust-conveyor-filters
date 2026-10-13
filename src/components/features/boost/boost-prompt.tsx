@@ -22,7 +22,7 @@ const COPY = {
     cta: "Boost on Discord",
   },
   unlinked: {
-    body: "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Manage account in your profile menu.",
+    body: "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Account settings in your user menu.",
     cta: "Connect Discord",
   },
 } as const;

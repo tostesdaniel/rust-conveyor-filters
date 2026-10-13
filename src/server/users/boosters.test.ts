@@ -3,6 +3,8 @@ import { dbTest, hasTestDatabase, type TestDb } from "@/db/testing";
 import { eq } from "drizzle-orm";
 import { describe, expect } from "vitest";
 
+import { syncServerBooster } from "@/services/server-boosters";
+
 import { account, user } from "@/db/schema";
 
 import { databaseBoosterUserSource } from "./boosters";
@@ -27,6 +29,14 @@ async function insertUser(
     });
   }
   return id;
+}
+
+async function boosterFlagOf(db: TestDb, id: string) {
+  const [row] = await db
+    .select({ isServerBooster: user.isServerBooster })
+    .from(user)
+    .where(eq(user.id, id));
+  return row?.isServerBooster;
 }
 
 describe.skipIf(!hasTestDatabase)("database booster user source", () => {
@@ -70,18 +80,25 @@ describe.skipIf(!hasTestDatabase)("database booster user source", () => {
   dbTest("sets the Server booster flag", async ({ db }) => {
     const id = await insertUser(db, {});
 
-    const flagOf = async () =>
-      (
-        await db
-          .select({ isServerBooster: user.isServerBooster })
-          .from(user)
-          .where(eq(user.id, id))
-      )[0]?.isServerBooster;
     const users = databaseBoosterUserSource(db);
 
     await users.setServerBooster(id, true);
-    expect(await flagOf()).toBe(true);
+    expect(await boosterFlagOf(db, id)).toBe(true);
     await users.setServerBooster(id, false);
-    expect(await flagOf()).toBe(false);
+    expect(await boosterFlagOf(db, id)).toBe(false);
   });
+
+  dbTest(
+    "a boost seen by the gateway bot grants and revokes the flag of the linked user",
+    async ({ db }) => {
+      const discordId = `d-${randomUUID()}`;
+      const id = await insertUser(db, { discordId });
+      const users = databaseBoosterUserSource(db);
+
+      await syncServerBooster(users, discordId, true);
+      expect(await boosterFlagOf(db, id)).toBe(true);
+      await syncServerBooster(users, discordId, false);
+      expect(await boosterFlagOf(db, id)).toBe(false);
+    },
+  );
 });

@@ -1,8 +1,15 @@
+import type { DeleteOwnedDataResult } from "@/server/users/account-deletion";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, username } from "better-auth/plugins";
 import { userAc } from "better-auth/plugins/admin/access";
 
+import {
+  DELETION_ERROR_CODES,
+  FRESH_SESSION_SECONDS,
+  UNUSED_DELETION_PATHS,
+} from "./account/deletion";
 import { accountSettings, UNUSED_ACCOUNT_PATHS } from "./account/plugin";
 import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
@@ -65,6 +72,8 @@ export interface CreateAuthOptions {
   google?: OAuthApp;
   /** Runs after a user is created or deleted, without holding up the request. */
   onUserCountChange?: () => Promise<void>;
+  /** Removes what the player owns before their user row goes. Without it, Delete account is off. */
+  deleteOwnedData?: (userId: string) => Promise<DeleteOwnedDataResult>;
 }
 
 export interface OAuthApp {
@@ -73,7 +82,7 @@ export interface OAuthApp {
 }
 
 export function createAuth(options: CreateAuthOptions) {
-  const { adminHost } = options;
+  const { adminHost, deleteOwnedData } = options;
   const userCountChanged = async () => {
     void options.onUserCountChange?.().catch((error: unknown) => {
       console.error("auth: user count update failed", error);
@@ -93,6 +102,7 @@ export function createAuth(options: CreateAuthOptions) {
       : {
           expiresIn: 30 * DAY_SECONDS,
           updateAge: DAY_SECONDS,
+          freshAge: FRESH_SESSION_SECONDS,
           cookieCache: { enabled: true, maxAge: 5 * 60 },
         },
     account: {
@@ -106,6 +116,20 @@ export function createAuth(options: CreateAuthOptions) {
     },
     socialProviders: legacySocialProviders(options),
     user: {
+      deleteUser: deleteOwnedData
+        ? {
+            enabled: true,
+            beforeDelete: async (player) => {
+              const result = await deleteOwnedData(player.id);
+              if (!result.ok) {
+                throw new APIError("BAD_REQUEST", {
+                  code: "SUBSCRIPTION_ACTIVE",
+                  message: DELETION_ERROR_CODES.SUBSCRIPTION_ACTIVE,
+                });
+              }
+            },
+          }
+        : undefined,
       additionalFields: {
         isSubscriber: entitlement(),
         isDonator: entitlement(),
@@ -131,6 +155,7 @@ export function createAuth(options: CreateAuthOptions) {
       ...(adminHost ? ADMIN_HOST_DISABLED_PATHS : ADMIN_PATHS),
       ...UNUSED_EMAIL_CODE_PATHS,
       ...UNUSED_ACCOUNT_PATHS,
+      ...UNUSED_DELETION_PATHS,
     ],
     rateLimit: { enabled: options.rateLimit },
     advanced: {

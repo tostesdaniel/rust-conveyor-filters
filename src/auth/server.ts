@@ -1,6 +1,7 @@
 import "server-only";
 
 import { db } from "@/db";
+import { deleteOwnedData } from "@/server/users/account-deletion";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { account, session, user, verification } from "@/db/schema";
@@ -35,6 +36,7 @@ export const auth = createAuth({
     const { updateUserCountChannel } = await import("@/services/discord-bot");
     await updateUserCountChannel();
   },
+  deleteOwnedData: (userId) => deleteOwnedData(db, userId),
 });
 
 function oauthApp(clientId?: string, clientSecret?: string) {

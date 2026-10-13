@@ -115,6 +115,7 @@ describe("I'm new refuses, creating no user,", () => {
     ["is all digits", "12345678", "INVALID_USERNAME"],
     ["is reserved", "admin", "INVALID_USERNAME"],
     ["is too short", "abc", "USERNAME_TOO_SHORT"],
+    ["is empty", "", "USERNAME_TOO_SHORT"],
     ["is too long", "a".repeat(65), "USERNAME_TOO_LONG"],
   ])("a Username that %s", async (_, username, code) => {
     const t = createTestAuth();

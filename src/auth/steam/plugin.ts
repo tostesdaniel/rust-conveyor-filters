@@ -13,12 +13,15 @@ import {
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { generateState, parseState } from "better-auth/oauth2";
+import { USERNAME_ERROR_CODES } from "better-auth/plugins";
 import * as z from "zod";
 
 import {
   isValidUsername,
   suggestUsername,
+  usernameProblem,
   withRandomSuffix,
+  type UsernameProblem,
 } from "../username";
 import {
   holdIdentity,
@@ -256,6 +259,8 @@ export const steam = (options: SteamPluginOptions) => {
             await releaseHeldIdentity(c);
             throw steamAccountExistsError();
           }
+          const problem = usernameProblem(c.body.username.toLowerCase());
+          if (problem) throw usernameRefused(problem);
 
           const newUser = {
             name: held.name,
@@ -280,7 +285,7 @@ export const steam = (options: SteamPluginOptions) => {
             if (await usernameTaken(c, c.body.username.toLowerCase())) {
               throw new APIError("BAD_REQUEST", {
                 code: "USERNAME_IS_ALREADY_TAKEN",
-                message: "Username is already taken. Please try another.",
+                message: USERNAME_ERROR_CODES.USERNAME_IS_ALREADY_TAKEN.message,
               });
             }
             throw error;
@@ -331,6 +336,19 @@ function steamAccountExistsError() {
   return new APIError("CONFLICT", {
     code: "STEAM_ACCOUNT_EXISTS",
     message: STEAM_ERROR_CODES.STEAM_ACCOUNT_EXISTS,
+  });
+}
+
+function usernameRefused(problem: UsernameProblem) {
+  const code =
+    problem === "too_short"
+      ? "USERNAME_TOO_SHORT"
+      : problem === "too_long"
+        ? "USERNAME_TOO_LONG"
+        : "INVALID_USERNAME";
+  return new APIError("BAD_REQUEST", {
+    code,
+    message: USERNAME_ERROR_CODES[code].message,
   });
 }
 

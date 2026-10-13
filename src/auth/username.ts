@@ -1,6 +1,8 @@
 export const USERNAME_MIN_LENGTH = 4;
 export const USERNAME_MAX_LENGTH = 64;
 
+export const USERNAME_TAKEN_MESSAGE = "This Username is taken.";
+
 const SUGGESTION_MAX_LENGTH = 20;
 const FALLBACK_USERNAME = "player";
 

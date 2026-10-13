@@ -1,6 +1,5 @@
+import { messageFor } from "../messages";
 import { LEGACY_ERROR_CODES } from "./error-codes";
-
-const FALLBACK = "Something went wrong. Try again.";
 
 const LEGACY_SIGN_IN_MESSAGES: Record<string, string> = {
   ...LEGACY_ERROR_CODES,
@@ -17,9 +16,8 @@ const LEGACY_SIGN_IN_MESSAGES: Record<string, string> = {
     "Too many codes were sent to this address. Try again later.",
 };
 
-/** Text for an error code from Discord, Google or email code sign-in. */
 export function legacySignInErrorMessage(code: string) {
-  return LEGACY_SIGN_IN_MESSAGES[code] ?? FALLBACK;
+  return messageFor(LEGACY_SIGN_IN_MESSAGES, code);
 }
 
 const STEAM_LINK_MESSAGES: Record<string, string> = {
@@ -36,5 +34,5 @@ export function steamLinkErrorMessage(code: string, username?: string | null) {
       ? `This Steam account is already linked to @${username}. Sign in with Steam to use that account.`
       : "This Steam account is already linked to another account. Sign in with Steam to use that account.";
   }
-  return STEAM_LINK_MESSAGES[code] ?? FALLBACK;
+  return messageFor(STEAM_LINK_MESSAGES, code);
 }

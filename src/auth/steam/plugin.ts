@@ -19,6 +19,7 @@ import * as z from "zod";
 import {
   isValidUsername,
   suggestUsername,
+  USERNAME_TAKEN_MESSAGE,
   usernameProblem,
   withRandomSuffix,
   type UsernameProblem,
@@ -285,7 +286,7 @@ export const steam = (options: SteamPluginOptions) => {
             if (await usernameTaken(c, c.body.username.toLowerCase())) {
               throw new APIError("BAD_REQUEST", {
                 code: "USERNAME_IS_ALREADY_TAKEN",
-                message: USERNAME_ERROR_CODES.USERNAME_IS_ALREADY_TAKEN.message,
+                message: USERNAME_TAKEN_MESSAGE,
               });
             }
             throw error;

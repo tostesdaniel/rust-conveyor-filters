@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/auth/client";
+import { messageFor } from "@/auth/messages";
 import {
   USERNAME_MAX_LENGTH,
   USERNAME_MIN_LENGTH,
+  USERNAME_TAKEN_MESSAGE,
   usernameProblem,
   type UsernameProblem,
 } from "@/auth/username";
@@ -27,16 +29,19 @@ const PROBLEM_MESSAGES: Record<UsernameProblem | "taken", string> = {
   characters: "Use only lowercase letters, numbers, - and _.",
   all_digits: "A Username can't be only numbers.",
   reserved: "This Username is reserved.",
-  taken: "This Username is taken.",
+  taken: USERNAME_TAKEN_MESSAGE,
 };
 
-/** Messages for the username plugin's error codes, so a refused submit reads like the live check. */
-export const USERNAME_ERROR_MESSAGES: Record<string, string> = {
+const USERNAME_ERROR_MESSAGES: Record<string, string> = {
   USERNAME_TOO_SHORT: PROBLEM_MESSAGES.too_short,
   USERNAME_TOO_LONG: PROBLEM_MESSAGES.too_long,
   INVALID_USERNAME: "This Username breaks the rules or is reserved.",
   USERNAME_IS_ALREADY_TAKEN: PROBLEM_MESSAGES.taken,
 };
+
+export function usernameErrorMessage(code: string | undefined) {
+  return messageFor(USERNAME_ERROR_MESSAGES, code);
+}
 
 export type UsernameStatus =
   | { kind: "problem"; message: string }

@@ -1,4 +1,4 @@
-const FALLBACK = "Something went wrong. Try again.";
+import { messageFor } from "../messages";
 
 const DISCORD_LINK_MESSAGES: Record<string, string> = {
   account_already_linked_to_different_user:
@@ -8,7 +8,6 @@ const DISCORD_LINK_MESSAGES: Record<string, string> = {
   DISCORD_NOT_LINKED: "No Discord account is linked.",
 };
 
-/** Text for an error code from linking or unlinking Discord. */
 export function discordLinkErrorMessage(code: string) {
-  return DISCORD_LINK_MESSAGES[code] ?? FALLBACK;
+  return messageFor(DISCORD_LINK_MESSAGES, code);
 }

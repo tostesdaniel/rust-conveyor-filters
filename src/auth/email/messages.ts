@@ -1,3 +1,5 @@
+import { GENERIC_ERROR_MESSAGE, messageFor } from "../messages";
+
 const VERIFY_EMAIL_MESSAGES: Record<string, string> = {
   EMAIL_BELONGS_TO_ANOTHER_ACCOUNT:
     "This email belongs to another account. Use a different one.",
@@ -14,9 +16,9 @@ export function verifyEmailErrorMessage(error: {
   code?: string;
   message?: string;
 }) {
-  return (
-    VERIFY_EMAIL_MESSAGES[error.code ?? ""] ??
-    error.message ??
-    "Something went wrong. Try again."
+  return messageFor(
+    VERIFY_EMAIL_MESSAGES,
+    error.code,
+    error.message ?? GENERIC_ERROR_MESSAGE,
   );
 }

@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  USERNAME_ERROR_MESSAGES,
+  usernameErrorMessage,
   UsernameField,
   useUsernameStatus,
 } from "@/components/auth/username-field";
@@ -115,8 +115,7 @@ function NewAccountForm({
 
   const submitError =
     createAccount.isError && createAccount.variables === username
-      ? (USERNAME_ERROR_MESSAGES[createAccount.error.code ?? ""] ??
-        "Something went wrong. Try again.")
+      ? usernameErrorMessage(createAccount.error.code)
       : null;
   // The redirect plugin navigates away on success, so keep the form locked until it does.
   const busy = createAccount.isPending || createAccount.isSuccess;

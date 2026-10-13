@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/card";
 import { LINKED_ACCOUNTS_QUERY_KEY } from "@/components/auth/session";
 import {
-  USERNAME_ERROR_MESSAGES,
+  usernameErrorMessage,
   UsernameField,
   useUsernameStatus,
 } from "@/components/auth/username-field";
@@ -105,8 +105,7 @@ function UsernameCard({ current }: { current: string }) {
 
   const submitError =
     change.isError && change.variables === username
-      ? (USERNAME_ERROR_MESSAGES[change.error.code ?? ""] ??
-        "Something went wrong. Try again.")
+      ? usernameErrorMessage(change.error.code)
       : null;
 
   return (

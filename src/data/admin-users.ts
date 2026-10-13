@@ -18,9 +18,17 @@ import {
 
 export type UserRow = typeof user.$inferSelect;
 
+export type AdminAction =
+  | "set_flags"
+  | "ban"
+  | "unban"
+  | "revoke_sessions"
+  | "link_steam"
+  | "delete_user";
+
 export interface AdminAuditEntry {
   adminUserId: string;
-  action: string;
+  action: AdminAction;
   targetUserId: string;
   before: Record<string, unknown>;
   after: Record<string, unknown>;

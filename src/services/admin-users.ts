@@ -7,6 +7,8 @@ import {
   isSteamIdTaken,
   replaceSteamAccount,
   updateUserRow,
+  type AdminAction,
+  type AdminAuditEntry,
   type UserRow,
 } from "@/data/admin-users";
 import type { Database } from "@/db/types";
@@ -55,28 +57,43 @@ function banFields(row: UserRow) {
   };
 }
 
-/** Bans the user and ends every session they have. */
+type AuditedChange = Pick<AdminAuditEntry, "before" | "after">;
+
+// A null result from change skips the audit row.
+async function auditedChange(
+  db: Database,
+  adminUserId: string,
+  userId: string,
+  action: AdminAction,
+  change: (tx: Database, current: UserRow) => Promise<AuditedChange | null>,
+) {
+  await db.transaction(async (tx) => {
+    const current = await findUserOrThrow(tx, userId);
+    const audit = await change(tx, current);
+    if (!audit) return;
+    await insertAdminAudit(tx, {
+      adminUserId,
+      action,
+      targetUserId: userId,
+      ...audit,
+    });
+  });
+}
+
 export async function banUser(
   db: Database,
   adminUserId: string,
   userId: string,
   ban: { reason: string; expiresAt?: Date | null },
 ) {
-  await db.transaction(async (tx) => {
-    const current = await findUserOrThrow(tx, userId);
+  await auditedChange(db, adminUserId, userId, "ban", async (tx, current) => {
     const updated = await updateUserRow(tx, userId, {
       banned: true,
       banReason: ban.reason,
       banExpires: ban.expiresAt ?? null,
     });
     await deleteUserSessions(tx, userId);
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "ban",
-      targetUserId: userId,
-      before: banFields(current),
-      after: banFields(updated),
-    });
+    return { before: banFields(current), after: banFields(updated) };
   });
 }
 
@@ -85,20 +102,13 @@ export async function unbanUser(
   adminUserId: string,
   userId: string,
 ) {
-  await db.transaction(async (tx) => {
-    const current = await findUserOrThrow(tx, userId);
+  await auditedChange(db, adminUserId, userId, "unban", async (tx, current) => {
     const updated = await updateUserRow(tx, userId, {
       banned: false,
       banReason: null,
       banExpires: null,
     });
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "unban",
-      targetUserId: userId,
-      before: banFields(current),
-      after: banFields(updated),
-    });
+    return { before: banFields(current), after: banFields(updated) };
   });
 }
 
@@ -107,45 +117,41 @@ export async function revokeSessions(
   adminUserId: string,
   userId: string,
 ) {
-  await db.transaction(async (tx) => {
-    await findUserOrThrow(tx, userId);
-    const revoked = await deleteUserSessions(tx, userId);
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "revoke_sessions",
-      targetUserId: userId,
-      before: { sessions: revoked },
-      after: { sessions: 0 },
-    });
-  });
+  await auditedChange(
+    db,
+    adminUserId,
+    userId,
+    "revoke_sessions",
+    async (tx) => {
+      const revoked = await deleteUserSessions(tx, userId);
+      return { before: { sessions: revoked }, after: { sessions: 0 } };
+    },
+  );
 }
 
-/** Links a Steam account by hand, replacing any Steam account the user had. */
 export async function linkSteam(
   db: Database,
   adminUserId: string,
   userId: string,
   steamId: string,
 ) {
-  await db.transaction(async (tx) => {
-    const current = await findUserOrThrow(tx, userId);
-    if (await isSteamIdTaken(tx, steamId, userId)) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: "Another user already has this Steam account",
-      });
-    }
-
-    await replaceSteamAccount(tx, userId, steamId);
-    await updateUserRow(tx, userId, { steamId });
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "link_steam",
-      targetUserId: userId,
-      before: { steamId: current.steamId },
-      after: { steamId },
-    });
-  });
+  await auditedChange(
+    db,
+    adminUserId,
+    userId,
+    "link_steam",
+    async (tx, current) => {
+      if (await isSteamIdTaken(tx, steamId, userId)) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Another user already has this Steam account",
+        });
+      }
+      await replaceSteamAccount(tx, userId, steamId);
+      await updateUserRow(tx, userId, { steamId });
+      return { before: { steamId: current.steamId }, after: { steamId } };
+    },
+  );
 }
 
 export async function setFlags(
@@ -154,30 +160,28 @@ export async function setFlags(
   userId: string,
   changes: FlagChanges,
 ) {
-  await db.transaction(async (tx) => {
-    const current = await findUserOrThrow(tx, userId);
-    const before: Record<string, unknown> = {};
-    const after: Record<string, unknown> = {};
-    for (const flag of ADMIN_FLAGS) {
-      const next = changes[flag];
-      if (next === undefined || next === current[flag]) continue;
-      before[flag] = current[flag];
-      after[flag] = next;
-    }
-    if (Object.keys(after).length === 0) return;
+  await auditedChange(
+    db,
+    adminUserId,
+    userId,
+    "set_flags",
+    async (tx, current) => {
+      const before: Record<string, unknown> = {};
+      const after: Record<string, unknown> = {};
+      for (const flag of ADMIN_FLAGS) {
+        const next = changes[flag];
+        if (next === undefined || next === current[flag]) continue;
+        before[flag] = current[flag];
+        after[flag] = next;
+      }
+      if (Object.keys(after).length === 0) return null;
 
-    await updateUserRow(tx, userId, after);
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "set_flags",
-      targetUserId: userId,
-      before,
-      after,
-    });
-  });
+      await updateUserRow(tx, userId, after);
+      return { before, after };
+    },
+  );
 }
 
-/** Deletes the user and what they own, unless a subscription is still paid for. */
 export async function deleteUser(
   db: Database,
   adminUserId: string,
@@ -189,26 +193,28 @@ export async function deleteUser(
       message: "You can't delete your own user",
     });
   }
-  await db.transaction(async (tx) => {
-    const current = await findUserOrThrow(tx, userId);
-    const owned = await deleteOwnedData(tx, userId);
-    if (!owned.ok) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: "This user's subscription is still paid for",
-      });
-    }
-    await deleteUserRow(tx, userId);
-    await insertAdminAudit(tx, {
-      adminUserId,
-      action: "delete_user",
-      targetUserId: userId,
-      before: {
-        username: current.username,
-        email: current.email,
-        steamId: current.steamId,
-      },
-      after: {},
-    });
-  });
+  await auditedChange(
+    db,
+    adminUserId,
+    userId,
+    "delete_user",
+    async (tx, current) => {
+      const owned = await deleteOwnedData(tx, userId);
+      if (!owned.ok) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "This user's subscription is still paid for",
+        });
+      }
+      await deleteUserRow(tx, userId);
+      return {
+        before: {
+          username: current.username,
+          email: current.email,
+          steamId: current.steamId,
+        },
+        after: {},
+      };
+    },
+  );
 }

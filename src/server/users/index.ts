@@ -13,7 +13,6 @@ import {
   findLinkedDiscordId,
   findUserById,
   findUserByUsername,
-  findUserIdByVerifiedEmail,
   findUsersByIds,
   updateUserColumns,
   type UserRecord,
@@ -133,10 +132,6 @@ export async function getLinkedDiscordId(
   userId: string,
 ): Promise<string | null> {
   return findLinkedDiscordId(userId);
-}
-
-export async function findUserIdByEmail(email: string): Promise<string | null> {
-  return findUserIdByVerifiedEmail(email);
 }
 
 export async function countUsers(): Promise<number> {

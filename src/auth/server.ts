@@ -35,6 +35,12 @@ export const auth = createAuth({
     const { updateUserCountChannel } = await import("@/services/discord-bot");
     await updateUserCountChannel();
   },
+  onEmailVerified: async (verified) => {
+    const { creditEarlierDonations } = await import(
+      "@/services/donations/donors"
+    );
+    await creditEarlierDonations(db, verified);
+  },
 });
 
 function oauthApp(clientId?: string, clientSecret?: string) {

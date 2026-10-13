@@ -85,18 +85,6 @@ export async function findLinkedDiscordId(
   return row?.accountId ?? null;
 }
 
-export async function findUserIdByVerifiedEmail(
-  email: string,
-): Promise<string | null> {
-  const [row] = await db
-    .select({ id: user.id })
-    .from(user)
-    .where(
-      and(eq(user.email, email.toLowerCase()), eq(user.emailVerified, true)),
-    );
-  return row?.id ?? null;
-}
-
 export async function countAllUsers(): Promise<number> {
   return db.$count(user);
 }

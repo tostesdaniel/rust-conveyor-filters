@@ -36,6 +36,13 @@
       "when": 1791748726306,
       "tag": "0004_admin_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791751205343,
+      "tag": "0005_user_seen_tours",
+      "breakpoints": true
     }
   ]
 }

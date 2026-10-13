@@ -5,22 +5,16 @@ import { OUTPUT_CONTAINERS } from "@/lib/output-containers/container-table";
 import { maxChanges, ovenSampleShortnames, withSeenTour } from "./tours";
 
 describe("withSeenTour", () => {
-  it("keeps other unsafe metadata keys", () => {
-    const metadata = { seenTours: ["a"], other: 1 } as UserUnsafeMetadata;
-    expect(withSeenTour(metadata, "b")).toEqual({
-      seenTours: ["a", "b"],
-      other: 1,
-    });
+  it("adds a tour after the ones already seen", () => {
+    expect(withSeenTour(["a"], "b")).toEqual(["a", "b"]);
   });
 
   it("does not add a tour twice", () => {
-    expect(withSeenTour({ seenTours: ["a"] }, "a")).toEqual({
-      seenTours: ["a"],
-    });
+    expect(withSeenTour(["a"], "a")).toEqual(["a"]);
   });
 
-  it("starts the list when metadata is empty", () => {
-    expect(withSeenTour(undefined, "a")).toEqual({ seenTours: ["a"] });
+  it("starts the list when no tour was seen", () => {
+    expect(withSeenTour([], "a")).toEqual(["a"]);
   });
 });
 

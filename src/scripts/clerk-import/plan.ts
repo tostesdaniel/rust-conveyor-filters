@@ -36,6 +36,7 @@ export type ClerkUserRecord = {
   }[];
   external_accounts: ClerkExternalAccount[];
   public_metadata: Record<string, unknown> | null;
+  unsafe_metadata?: Record<string, unknown> | null;
 };
 
 export type SignInPath = "discord" | "google" | "password" | "email-code";
@@ -50,6 +51,7 @@ export type ImportedUser = Entitlements & {
   banned: boolean;
   createdAt: Date;
   updatedAt: Date;
+  seenTours: string[];
 };
 
 export type ImportedAccount = {
@@ -115,6 +117,7 @@ export function planUserImport(record: ClerkUserRecord): UserImportPlan {
       verifiedType: VERIFIED_TYPES.includes(meta.verifiedType as string)
         ? (meta.verifiedType as VerifiedType)
         : null,
+      seenTours: seenToursOf(record.unsafe_metadata),
     },
     accounts: accounts.map(({ providerId, accountId, userId }) => ({
       providerId,
@@ -127,6 +130,13 @@ export function planUserImport(record: ClerkUserRecord): UserImportPlan {
     ),
     isPaynowCustomer: typeof meta.paynowCustomerId === "string",
   };
+}
+
+function seenToursOf(metadata: Record<string, unknown> | null | undefined) {
+  const tours = metadata?.seenTours;
+  return Array.isArray(tours)
+    ? tours.filter((tour): tour is string => typeof tour === "string")
+    : [];
 }
 
 /** Address for a user Clerk holds no email for; never verified, never sent to. */

@@ -264,6 +264,15 @@ describe("planUserImport", () => {
     expect(noUsername.user.name).not.toBe("");
   });
 
+  it("keeps the tours a user has already seen", () => {
+    const plan = planUserImport(
+      clerkUser({ unsafe_metadata: { seenTours: ["container", 7, "oven"] } }),
+    );
+
+    expect(plan.user.seenTours).toEqual(["container", "oven"]);
+    expect(planUserImport(clerkUser()).user.seenTours).toEqual([]);
+  });
+
   it("keeps a user banned in Clerk banned", () => {
     expect(planUserImport(clerkUser({ banned: true })).user.banned).toBe(true);
     expect(planUserImport(clerkUser()).user.banned).toBe(false);

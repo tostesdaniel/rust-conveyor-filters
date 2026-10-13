@@ -6,8 +6,11 @@ import {
 } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins";
 
+import { isPlaceholderEmail } from "../placeholder-email";
 import { codeEmail } from "./code-email";
 import type { EmailSender } from "./sender";
+
+export { isPlaceholderEmail };
 
 export const CODE_EXPIRES_IN_SECONDS = 10 * 60;
 
@@ -21,11 +24,6 @@ export const UNUSED_EMAIL_CODE_PATHS = [
   "/forget-password/email-otp",
   "/email-otp/verify-email",
 ];
-
-/** True for the stand-in addresses given to accounts that have no real email. */
-export function isPlaceholderEmail(email: string) {
-  return /\.placeholder\.invalid$/i.test(email.trim());
-}
 
 export const CODES_PER_ADDRESS = 3;
 export const CODES_PER_ADDRESS_WINDOW_SECONDS = 10 * 60;

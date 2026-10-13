@@ -99,6 +99,12 @@ export function createAuth(options: CreateAuthOptions) {
         isServerBooster: entitlement(),
         isAdFree: entitlement(),
         verifiedType: { type: "string", required: false, input: false },
+        seenTours: {
+          type: "string[]",
+          required: false,
+          defaultValue: [],
+          input: true,
+        },
       },
     },
     disabledPaths: [

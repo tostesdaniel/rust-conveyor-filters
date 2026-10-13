@@ -87,7 +87,7 @@ export const filters = pgTable(
       (): AnyPgColumn => filters.id,
       { onDelete: "set null" },
     ),
-    // Source author's Clerk id, kept even after the source filter is deleted.
+    // Source author's user id, kept even after the source filter is deleted.
     forkedFromAuthorId: varchar("forked_from_author_id", { length: 255 }),
     // Null means the Output container card is off.
     outputContainerId: integer("output_container_id").references(
@@ -561,6 +561,7 @@ export const user = pgTable("user", {
   isServerBooster: boolean("is_server_booster").notNull().default(false),
   isAdFree: boolean("is_ad_free").notNull().default(false),
   verifiedType: text("verified_type"),
+  seenTours: text("seen_tours").array().notNull().default([]),
 });
 
 export const session = pgTable(

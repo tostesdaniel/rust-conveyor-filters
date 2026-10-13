@@ -4,7 +4,7 @@ import * as motion from "motion/react-client";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SignUpButton } from "@/components/auth/session";
+import { SignUpButton } from "@/components/auth/auth-buttons";
 import {
   HeaderSectionContainer,
   HeaderSectionContent,

@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { SignedIn, SignedOut, SignUpButton } from "@/components/auth/session";
+import { SignUpButton } from "@/components/auth/auth-buttons";
+import { SignedIn, SignedOut } from "@/components/auth/session";
 import { DonateCTA } from "@/components/features/donation/donate-cta";
 import { ItemIcon } from "@/components/shared/item-icon";
 import { Typography } from "@/components/shared/typography";

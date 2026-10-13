@@ -3,13 +3,9 @@
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  AuthLoading,
-  SignedIn,
-  SignedOut,
-  SignInButton,
-  UserMenu,
-} from "@/components/auth/session";
+import { SignInButton } from "@/components/auth/auth-buttons";
+import { AuthLoading, SignedIn, SignedOut } from "@/components/auth/session";
+import { UserMenu } from "@/components/auth/user-menu";
 
 export function HeaderAuth() {
   return (

@@ -12,6 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/auth/client";
 import { ACCOUNT_SETTINGS_PATH, SIGN_IN_PATH } from "@/auth/gate";
 import { verifiedEmailOf } from "@/auth/placeholder-email";
+import { DISCORD_PROVIDER_ID } from "@/auth/providers";
 import { useQuery } from "@tanstack/react-query";
 import { LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 
@@ -72,7 +73,7 @@ function toCurrentUser(
   user: SessionUser,
   providerIds: readonly string[],
 ): CurrentUser {
-  const hasDiscord = providerIds.includes("discord");
+  const hasDiscord = providerIds.includes(DISCORD_PROVIDER_ID);
   const hasSteam = !!user.steamId;
   const username = user.username ?? null;
 

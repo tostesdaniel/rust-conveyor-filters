@@ -15,6 +15,7 @@ import { emailCodes, UNUSED_EMAIL_CODE_PATHS } from "./email/email-codes";
 import type { EmailSender } from "./email/sender";
 import { legacySignIn, steamGate } from "./legacy/plugin";
 import { legacySocialProviders } from "./legacy/providers";
+import { DISCORD_PROVIDER_ID } from "./providers";
 import { steam } from "./steam/plugin";
 import {
   isValidUsername,
@@ -108,9 +109,9 @@ export function createAuth(options: CreateAuthOptions) {
     account: {
       storeStateStrategy: "database",
       accountLinking: {
-        // Discord sign-in swaps an unverified email for a placeholder, so trusting it never links by an unverified email.
-        trustedProviders: ["discord"],
-        // Applies only to linking from settings; sign-in still links by matching verified email.
+        // Safe because Discord sign-in replaces unverified emails with placeholders.
+        trustedProviders: [DISCORD_PROVIDER_ID],
+        // Only affects linking from settings. Sign-in still requires matching verified email.
         allowDifferentEmails: true,
       },
     },

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { authClient } from "@/auth/client";
 import { ACCOUNT_SETTINGS_PATH } from "@/auth/gate";
+import { DISCORD_PROVIDER_ID } from "@/auth/providers";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
@@ -237,7 +238,7 @@ function LinkDiscordButton() {
         setPending(true);
         void authClient
           .linkSocial({
-            provider: "discord",
+            provider: DISCORD_PROVIDER_ID,
             callbackURL: ACCOUNT_SETTINGS_PATH,
             errorCallbackURL: ACCOUNT_SETTINGS_PATH,
           })

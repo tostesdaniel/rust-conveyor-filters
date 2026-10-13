@@ -1,11 +1,10 @@
 import "server-only";
 
+import { DISCORD_PROVIDER_ID } from "@/auth/providers";
 import { db } from "@/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { account, user } from "@/db/schema";
-
-const DISCORD_PROVIDER_ID = "discord";
 
 export interface UserRecord {
   id: string;

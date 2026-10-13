@@ -12,9 +12,8 @@ import {
 } from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 
+import { DISCORD_PROVIDER_ID } from "../providers";
 import { recentDiscordProfile } from "./discord-profiles";
-
-export const DISCORD_PROVIDER_ID = "discord";
 
 export const UNLINK_DISCORD_PATH = "/unlink-discord";
 

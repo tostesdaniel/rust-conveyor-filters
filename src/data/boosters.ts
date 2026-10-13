@@ -1,3 +1,4 @@
+import { DISCORD_PROVIDER_ID } from "@/auth/providers";
 import type { Database } from "@/db/types";
 import type {
   BoosterCandidate,
@@ -20,9 +21,14 @@ export function databaseBoosterUserSource(db: Database): BoosterUserSource {
         .from(user)
         .leftJoin(
           account,
-          and(eq(account.userId, user.id), eq(account.providerId, "discord")),
+          and(
+            eq(account.userId, user.id),
+            eq(account.providerId, DISCORD_PROVIDER_ID),
+          ),
         )
-        .where(or(isNotNull(account.accountId), eq(user.isServerBooster, true)));
+        .where(
+          or(isNotNull(account.accountId), eq(user.isServerBooster, true)),
+        );
     },
 
     async setServerBooster(userId, isBooster) {

@@ -5,6 +5,7 @@ import { isFreshSession } from "@/auth/account/deletion";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { SIGN_IN_PATH, STEAM_GATE_PATH } from "@/auth/gate";
 import { verifiedEmailOf } from "@/auth/placeholder-email";
+import { DISCORD_PROVIDER_ID } from "@/auth/providers";
 
 import { AccountSettings } from "./account-settings";
 import { DeleteAccountCard } from "./delete-account-card";
@@ -32,7 +33,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
   const accounts = await auth.api.listUserAccounts({
     headers: requestHeaders,
   });
-  const discord = accounts.find((account) => account.providerId === "discord");
+  const discord = accounts.find(
+    (account) => account.providerId === DISCORD_PROVIDER_ID,
+  );
   const { error } = await searchParams;
 
   return (

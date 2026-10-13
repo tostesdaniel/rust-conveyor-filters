@@ -55,7 +55,7 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.PREVIEW_NAME }}
           build-args: |
-            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_DEV_CLERK_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT=${{ vars.NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT }}
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
             STEAM_ID=${{ vars.STEAM_ID }}
             NEXT_PUBLIC_COMMIT_SHA=${{ github.event.pull_request.head.sha }}

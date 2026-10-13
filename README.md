@@ -24,8 +24,7 @@ The repo ships a dev container, so the only things you need installed are
 
 1. Clone the repo and open it in VS Code.
 2. Choose **Reopen in Container**.
-3. Add your [Clerk](https://dashboard.clerk.com/sign-up) dev keys to the
-   generated `.env`, then `bun run db:seed` and `bun dev`.
+3. Run `bun run db:seed` for sample filters, then `bun dev`.
 
 The container also blocks dependency install scripts and holds every package to
 a three-day release-age gate, so a poisoned release can't run code on your
@@ -44,14 +43,14 @@ git clone https://github.com/tostesdaniel/rust-conveyor-filters.git
 cd rust-conveyor-filters
 bun install
 bun run db:start     # postgres:16 in Docker, port 5433
-cp .env.example .env # then fill in your Clerk keys
+cp .env.example .env # then set BETTER_AUTH_SECRET
 bun run db:setup
 bun dev
 ```
 
 Visit [http://localhost:3000](http://localhost:3000).
 
-Full walkthrough, including which Clerk settings to toggle, in
+Full walkthrough in
 [CONTRIBUTING.md](CONTRIBUTING.md#development-environment-setup).
 
 ## 🏗️ Project Structure

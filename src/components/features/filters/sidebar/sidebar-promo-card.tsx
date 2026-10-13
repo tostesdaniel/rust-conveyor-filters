@@ -23,7 +23,7 @@ import { SidebarDonateCard } from "@/components/features/filters/sidebar/sidebar
  *   unreachable on the infinite `/filters` grid.
  *
  * The donate card is the SSR-safe default so the common path paints with no
- * delay. Both the ad-free check (`useUser()` is `null` until Clerk loads) and
+ * delay. Both the ad-free check (no user until the session loads) and
  * the per-visit roll resolve client-side, so a visitor promoted to Pine
  * crossfades donate to Pine on resolve (opacity-only, no transform, so it
  * stays safe under prefers-reduced-motion). The roll is cached per page load

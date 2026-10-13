@@ -19,8 +19,8 @@ Postgres on your machine.
 1. Clone the repo and open it in VS Code.
 2. Choose **Reopen in Container** when prompted (or run
    **Dev Containers: Reopen in Container** from the command palette).
-3. Dependencies, `.env`, and the database schema are set up for you. Fill in
-   Clerk below, then `bun run db:seed`.
+3. Dependencies, `.env`, and the database schema are set up for you. Run
+   `bun run db:seed` for sample filters.
 
 Postgres runs as a compose service, so `db:start` / `db:stop` aren't used in
 there. `DATABASE_URL` is set on the container and wins over `.env`.
@@ -104,15 +104,12 @@ means the agent isn't forwarding, see above. To reset the database,
 
 ### Required Services
 
-**Clerk Authentication (Required).** Auth middleware runs on nearly every route,
-so the app returns a 500 until these keys are real - it isn't an optional
-service you can leave blank.
-
-- Create an account at [Clerk](https://dashboard.clerk.com/sign-up)
-- Set up a new application:
-  - For the Application name I suggest **Dev - Rust Conveyor Filters**
-  - For the Sign in options, toggle **Username** and **Discord** and keep the rest as-is.
-  - Go in **Configure** tab, scroll until **API keys**, then copy the publishable key and secret key to your `.env` file
+**Sign-in (Required).** Sign-in runs in the app with better-auth. Set
+`BETTER_AUTH_SECRET` to a random string (`openssl rand -base64 32`) and
+`BETTER_AUTH_URL` to the origin you serve the site from. Steam sign-in needs no
+keys; with `STEAM_API_KEY` set, new accounts also get their Steam name and
+avatar. Emailed codes are printed to the server console unless
+`RESEND_API_KEY` is set.
 
 **Database (Required).** Any Postgres 16. The dev container runs one for you;
 locally, `bun run db:start` runs one in Docker. Nothing in the app is tied to a

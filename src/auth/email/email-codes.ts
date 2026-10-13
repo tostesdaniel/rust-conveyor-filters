@@ -106,7 +106,8 @@ export function emailCodes(options: { sender: EmailSender }) {
             context.path === REQUEST_VERIFICATION_CODE_PATH,
           handler: createAuthMiddleware(async (ctx) => {
             // The route refuses signed-out requests itself; they mustn't use up an address's codes.
-            if (!(await getSessionFromCtx(ctx))) return;
+            const session = await getSessionFromCtx(ctx);
+            if (!session) return;
             const email = String(ctx.body?.newEmail ?? "").toLowerCase();
             if (isPlaceholderEmail(email)) {
               throw new APIError("BAD_REQUEST", {
@@ -115,6 +116,14 @@ export function emailCodes(options: { sender: EmailSender }) {
               });
             }
             await countCodeForAddress(ctx, email);
+            const owner =
+              await ctx.context.internalAdapter.findUserByEmail(email);
+            if (owner && owner.user.id !== session.user.id) {
+              throw new APIError("BAD_REQUEST", {
+                code: "EMAIL_BELONGS_TO_ANOTHER_ACCOUNT",
+                message: "This email belongs to another account.",
+              });
+            }
           }),
         },
       ],

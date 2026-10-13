@@ -65,6 +65,8 @@ export interface CreateAuthOptions {
   google?: OAuthApp;
   /** Runs after a user is created or deleted, without holding up the request. */
   onUserCountChange?: () => Promise<void>;
+  /** Runs once a user confirms a code for a new email. A failure is logged, not shown to the user. */
+  onEmailVerified?: (user: { id: string; email: string }) => Promise<void>;
 }
 
 export interface OAuthApp {
@@ -102,6 +104,13 @@ export function createAuth(options: CreateAuthOptions) {
         trustedProviders: ["discord"],
         // Applies only to linking from settings; sign-in still links by matching verified email.
         allowDifferentEmails: true,
+      },
+    },
+    emailVerification: {
+      afterEmailVerification: async (user) => {
+        await options.onEmailVerified?.(user).catch((error: unknown) => {
+          console.error("auth: after email verification failed", error);
+        });
       },
     },
     socialProviders: legacySocialProviders(options),

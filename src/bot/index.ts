@@ -1,4 +1,4 @@
-import { clerkBoosterUserSource } from "@/server/users/clerk";
+import { clerkBoosterUserSource } from "./clerk-boosters";
 import { syncServerBooster } from "@/services/server-boosters";
 import { createClerkClient } from "@clerk/backend";
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";

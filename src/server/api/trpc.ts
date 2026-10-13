@@ -1,8 +1,4 @@
-import {
-  STEAM_REQUIRED,
-  viewerFromAuthSession,
-  type ViewerSession,
-} from "@/auth/gate";
+import { STEAM_REQUIRED, type ViewerSession } from "@/auth/gate";
 import { readHostConfig, type HostConfig } from "@/auth/host";
 import { db } from "@/db";
 import type { Database } from "@/db/types";
@@ -34,10 +30,7 @@ export const createTRPCContext = async (opts: {
   host: HostConfig;
 }> => {
   const host = readHostConfig(process.env);
-  const session =
-    host.kind === "admin"
-      ? await getAdminHostSession(opts.headers)
-      : await getCurrentSession();
+  const session = await getCurrentSession(opts.headers);
 
   return {
     db,
@@ -48,12 +41,6 @@ export const createTRPCContext = async (opts: {
     host,
   };
 };
-
-// The admin host has no Clerk, so its sessions come from better-auth.
-async function getAdminHostSession(headers: Headers) {
-  const { auth } = await import("@/auth/server");
-  return viewerFromAuthSession(await auth.api.getSession({ headers }));
-}
 
 /**
  * 2. INITIALIZATION

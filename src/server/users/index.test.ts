@@ -1,135 +1,198 @@
-import { getAuthorsByIds, getLinkedDiscordId } from "@/server/users";
-import { clerkClient } from "@clerk/nextjs/server";
+import type { UserRecord } from "@/data/users";
+import {
+  getAuthorsByIds,
+  getDisplayName,
+  getLinkedDiscordId,
+  getUserByUsername,
+} from "@/server/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BadgeType } from "@/types/badges";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@clerk/nextjs/server", () => ({
-  auth: vi.fn(),
-  clerkClient: vi.fn(),
+vi.mock("@/auth/server", () => ({ auth: {} }));
+
+const store = vi.hoisted(() => ({
+  users: [] as UserRecord[],
+  discord: new Map<string, string>(),
 }));
 
-type FakeUser = {
-  id: string;
-  username?: string | null;
-  discord?: { username: string | null; providerUserId: string };
-  publicMetadata?: UserPublicMetadata;
-};
+vi.mock("@/data/users", () => ({
+  findUsersByIds: async (ids: string[]) =>
+    store.users.filter((user) => ids.includes(user.id)),
+  findUserById: async (id: string) =>
+    store.users.find((user) => user.id === id) ?? null,
+  findUserByUsername: async (username: string) =>
+    store.users.find((user) => user.username === username) ?? null,
+  findLinkedDiscordId: async (userId: string) =>
+    store.discord.get(userId) ?? null,
+}));
 
-function clerkUser({
-  id,
-  username = null,
-  discord,
-  publicMetadata = {},
-}: FakeUser) {
+function userRecord(overrides: Partial<UserRecord> & { id: string }) {
   return {
-    id,
-    username,
-    publicMetadata,
-    externalAccounts: discord
-      ? [{ provider: "oauth_discord", ...discord }]
-      : [],
-  };
+    username: null,
+    name: "",
+    image: null,
+    createdAt: new Date("2025-01-01T00:00:00Z"),
+    steamId: null,
+    hasDiscord: false,
+    isSubscriber: false,
+    isDonator: false,
+    isLegacyDonator: false,
+    isServerBooster: false,
+    isAdFree: false,
+    verifiedType: null,
+    ...overrides,
+  } satisfies UserRecord;
 }
 
-function fakeClerk(users: ReturnType<typeof clerkUser>[]) {
-  const getUserList = vi.fn(
-    async ({ userId, limit = 10 }: { userId: string[]; limit?: number }) => ({
-      data: users.filter((u) => userId.includes(u.id)).slice(0, limit),
-    }),
-  );
-  const getUser = vi.fn(async (id: string) => {
-    const user = users.find((u) => u.id === id);
-    if (!user) throw new Error("not found");
-    return user;
-  });
-  vi.mocked(clerkClient).mockResolvedValue({
-    users: { getUserList, getUser },
-  } as never);
-  return { getUserList };
-}
+beforeEach(() => {
+  store.users = [];
+  store.discord.clear();
+});
 
-describe("getAuthorsByIds", () => {
-  beforeEach(() => vi.mocked(clerkClient).mockReset());
-
-  it("uses the linked Discord username as the Display name", async () => {
-    fakeClerk([
-      clerkUser({
-        id: "user_a",
-        username: "alice",
-        discord: { username: "alice_discord", providerUserId: "d1" },
+describe("Display name", () => {
+  it("is the Steam persona when Steam is linked, even with Discord linked too", async () => {
+    store.users = [
+      userRecord({
+        id: "user_steam",
+        username: "oven-lord",
+        name: "OvenLord [EU]",
+        steamId: "76561198000000001",
+        hasDiscord: true,
       }),
-    ]);
+    ];
 
-    const authors = await getAuthorsByIds(["user_a"]);
+    const authors = await getAuthorsByIds(["user_steam"]);
 
-    expect(authors.get("user_a")).toMatchObject({
-      username: "alice",
-      displayName: "alice_discord",
+    expect(authors.get("user_steam")?.displayName).toBe("OvenLord [EU]");
+  });
+
+  it("is the Discord name without Steam", async () => {
+    store.users = [
+      userRecord({
+        id: "user_discord",
+        username: "alice",
+        name: "alice_discord",
+        hasDiscord: true,
+      }),
+    ];
+
+    const authors = await getAuthorsByIds(["user_discord"]);
+
+    expect(authors.get("user_discord")?.displayName).toBe("alice_discord");
+  });
+
+  it("is the Username without Steam or Discord", async () => {
+    store.users = [userRecord({ id: "user_plain", username: "bob", name: "bob" })];
+
+    const authors = await getAuthorsByIds(["user_plain"]);
+
+    expect(authors.get("user_plain")?.displayName).toBe("bob");
+  });
+
+  it("is never the name a Google account left behind", async () => {
+    store.users = [
+      userRecord({ id: "user_google", username: "jane-plays", name: "Jane Doe" }),
+    ];
+
+    expect((await getAuthorsByIds(["user_google"])).get("user_google")).toMatchObject(
+      { displayName: "jane-plays" },
+    );
+    expect(await getDisplayName("user_google")).toBe("jane-plays");
+    expect(await getUserByUsername("jane-plays")).toMatchObject({
+      displayName: "jane-plays",
     });
   });
 
-  it("falls back to the Username without a linked Discord account", async () => {
-    fakeClerk([clerkUser({ id: "user_b", username: "bob" })]);
+  it("is shown on feedback posts, and null for a user that doesn't exist", async () => {
+    store.users = [
+      userRecord({
+        id: "user_steam",
+        username: "oven-lord",
+        name: "OvenLord",
+        steamId: "76561198000000001",
+      }),
+    ];
 
-    const authors = await getAuthorsByIds(["user_b"]);
-
-    expect(authors.get("user_b")?.displayName).toBe("bob");
+    expect(await getDisplayName("user_steam")).toBe("OvenLord");
+    expect(await getDisplayName("user_gone")).toBeNull();
   });
+});
 
-  it("turns entitlement flags into badges", async () => {
-    fakeClerk([
-      clerkUser({
+describe("getAuthorsByIds", () => {
+  it("turns entitlement columns into badges", async () => {
+    store.users = [
+      userRecord({
         id: "user_c",
         username: "carol",
-        publicMetadata: { verifiedType: "official", isServerBooster: true },
+        verifiedType: "official",
+        isServerBooster: true,
+        isLegacyDonator: true,
       }),
-    ]);
+    ];
 
     const authors = await getAuthorsByIds(["user_c"]);
 
     expect(authors.get("user_c")?.badges).toEqual([
       BadgeType.OFFICIAL,
+      BadgeType.DONATOR,
       BadgeType.SERVER_BOOSTER,
     ]);
   });
 
-  it("finds every author on a page with more than ten authors", async () => {
-    const users = Array.from({ length: 25 }, (_, i) =>
-      clerkUser({ id: `user_${i}`, username: `name${i}` }),
-    );
-    fakeClerk(users);
+  it("shows the Supporter badge for a subscriber", async () => {
+    store.users = [
+      userRecord({ id: "user_s", username: "sub", isSubscriber: true }),
+    ];
 
-    const authors = await getAuthorsByIds(users.map((u) => u.id));
+    const authors = await getAuthorsByIds(["user_s"]);
 
-    expect(authors.size).toBe(25);
+    expect(authors.get("user_s")?.badges).toEqual([BadgeType.SUPPORTER]);
+  });
+
+  it("leaves out authors that no longer exist", async () => {
+    store.users = [userRecord({ id: "user_a", username: "alice" })];
+
+    const authors = await getAuthorsByIds(["user_a", "user_deleted"]);
+
+    expect([...authors.keys()]).toEqual(["user_a"]);
+  });
+});
+
+describe("getUserByUsername", () => {
+  it("finds a profile whatever the case of the URL", async () => {
+    store.users = [
+      userRecord({
+        id: "user_a",
+        username: "oven-lord",
+        name: "OvenLord",
+        steamId: "76561198000000001",
+        image: "https://avatars.steamstatic.com/abc_full.jpg",
+        verifiedType: "content_creator",
+      }),
+    ];
+
+    expect(await getUserByUsername("Oven-Lord")).toEqual({
+      id: "user_a",
+      username: "oven-lord",
+      displayName: "OvenLord",
+      badges: [BadgeType.CONTENT_CREATOR],
+      imageUrl: "https://avatars.steamstatic.com/abc_full.jpg",
+      createdAt: new Date("2025-01-01T00:00:00Z"),
+    });
+  });
+
+  it("returns null for an unknown Username", async () => {
+    expect(await getUserByUsername("nobody")).toBeNull();
   });
 });
 
 describe("getLinkedDiscordId", () => {
-  beforeEach(() => vi.mocked(clerkClient).mockReset());
+  it("returns the linked Discord account's ID, or null", async () => {
+    store.discord.set("user_a", "180000000000000001");
 
-  it("returns the linked Discord account's ID", async () => {
-    fakeClerk([
-      clerkUser({
-        id: "user_a",
-        discord: { username: "a", providerUserId: "discord-1" },
-      }),
-    ]);
-
-    expect(await getLinkedDiscordId("user_a")).toBe("discord-1");
-  });
-
-  it("returns null for a user with no linked Discord account", async () => {
-    fakeClerk([clerkUser({ id: "user_b" })]);
-
+    expect(await getLinkedDiscordId("user_a")).toBe("180000000000000001");
     expect(await getLinkedDiscordId("user_b")).toBeNull();
-  });
-
-  it("returns null when the user can't be found", async () => {
-    fakeClerk([]);
-
-    expect(await getLinkedDiscordId("user_gone")).toBeNull();
   });
 });

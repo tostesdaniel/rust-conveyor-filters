@@ -1,6 +1,4 @@
-import { viewerFromAuthSession, type ViewerSession } from "@/auth/gate";
 import { createBrowser, createTestAuth, type Browser } from "@/auth/testing";
-import { getCurrentSession } from "@/server/users";
 import { TRPCError } from "@trpc/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -12,9 +10,18 @@ import {
   publicProcedure,
 } from "./trpc";
 
+const current = vi.hoisted(() => ({
+  auth: null as ReturnType<typeof createTestAuth>["auth"] | null,
+}));
+
+vi.mock("server-only", () => ({}));
 vi.mock("@/db", () => ({ db: {} }));
 vi.mock("@/services/filters", () => ({ checkUserOwnsFilter: vi.fn() }));
-vi.mock("@/server/users", () => ({ getCurrentSession: vi.fn() }));
+vi.mock("@/auth/server", () => ({
+  get auth() {
+    return current.auth;
+  },
+}));
 
 const router = createTRPCRouter({
   viewer: publicProcedure.query(({ ctx }) => ctx.userId),
@@ -22,18 +29,12 @@ const router = createTRPCRouter({
 });
 const createCaller = createCallerFactory(router);
 
-async function callerFor(session: ViewerSession | null) {
-  vi.mocked(getCurrentSession).mockResolvedValue(session);
-  return createCaller(await createTRPCContext({ headers: new Headers() }));
-}
-
-async function viewerOf(
+async function callerFor(
   t: ReturnType<typeof createTestAuth>,
   browser: Browser,
 ) {
-  return viewerFromAuthSession(
-    await t.auth.api.getSession({ headers: browser.headers() }),
-  );
+  current.auth = t.auth;
+  return createCaller(await createTRPCContext({ headers: browser.headers() }));
 }
 
 async function signInWithoutSteam(t: ReturnType<typeof createTestAuth>) {
@@ -50,7 +51,7 @@ describe("Steam gate on tRPC procedures", () => {
   it("refuses a protected procedure with STEAM_REQUIRED for a session without Steam", async () => {
     const t = createTestAuth();
     const { browser } = await signInWithoutSteam(t);
-    const caller = await callerFor(await viewerOf(t, browser));
+    const caller = await callerFor(t, browser);
 
     const error = await caller.mine().catch((e: unknown) => e);
 
@@ -64,7 +65,7 @@ describe("Steam gate on tRPC procedures", () => {
   it("lets a session without Steam use public procedures as a signed-out visitor", async () => {
     const t = createTestAuth();
     const { browser } = await signInWithoutSteam(t);
-    const caller = await callerFor(await viewerOf(t, browser));
+    const caller = await callerFor(t, browser);
 
     expect(await caller.viewer()).toBeNull();
   });
@@ -75,7 +76,7 @@ describe("Steam gate on tRPC procedures", () => {
     const start = await browser.post("/steam/link", { callbackURL: "/" });
     const { url } = (await start.json()) as { url: string };
     await browser.get(t.steam.approve(url, "76561198000000001"));
-    const caller = await callerFor(await viewerOf(t, browser));
+    const caller = await callerFor(t, browser);
 
     expect(await caller.mine()).toBe(user.id);
     expect(await caller.viewer()).toBe(user.id);
@@ -85,14 +86,14 @@ describe("Steam gate on tRPC procedures", () => {
     const t = createTestAuth();
     const browser = createBrowser(t.auth);
     await t.signInWithSteam(browser, "76561198000000001");
-    const caller = await callerFor(await viewerOf(t, browser));
+    const caller = await callerFor(t, browser);
 
     expect(await caller.mine()).toBe((await browser.session())?.user.id);
   });
 
   it("refuses a signed-out visitor with UNAUTHORIZED", async () => {
     const t = createTestAuth();
-    const caller = await callerFor(await viewerOf(t, createBrowser(t.auth)));
+    const caller = await callerFor(t, createBrowser(t.auth));
 
     await expect(caller.mine()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     expect(await caller.viewer()).toBeNull();

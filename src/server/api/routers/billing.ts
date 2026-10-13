@@ -1,6 +1,5 @@
 import { db } from "@/db";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { setPaynowCustomerId } from "@/server/users";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, or } from "drizzle-orm";
 import { z } from "zod";
@@ -28,12 +27,6 @@ async function resolvePaynowCustomerId(userId: string): Promise<string> {
     .insert(paynowCustomers)
     .values({ userId, paynowCustomerId })
     .onConflictDoNothing({ target: paynowCustomers.userId });
-
-  try {
-    await setPaynowCustomerId(userId, paynowCustomerId);
-  } catch (error) {
-    console.error(`Failed to sync paynowCustomerId for ${userId}`, error);
-  }
 
   return paynowCustomerId;
 }

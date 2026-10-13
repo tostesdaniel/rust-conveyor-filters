@@ -1,30 +1,19 @@
 import type { BoosterUserSource } from "@/services/server-boosters";
 import type { ClerkClient, User } from "@clerk/backend";
 
-import type { Entitlements, VerifiedType } from "@/types/badges";
-
-// No "server-only" here: the gateway bot imports this outside Next.js.
-
 const USER_PAGE_SIZE = 500;
 
-export function linkedDiscordAccountOf(user: User) {
+function linkedDiscordIdOf(user: User) {
   return (
     user.externalAccounts?.find(
       (account) => account.provider === "oauth_discord",
-    ) ?? null
+    )?.providerUserId ?? null
   );
 }
 
-export function entitlementsOf(user: User): Entitlements {
-  const meta = (user.publicMetadata ?? {}) as UserPublicMetadata;
-  return {
-    verifiedType: (meta.verifiedType as VerifiedType | undefined) ?? null,
-    isSubscriber: !!meta.isSubscriber,
-    isDonator: !!meta.isDonator,
-    isLegacyDonator: !!meta.isLegacyDonator,
-    isServerBooster: !!meta.isServerBooster,
-    isAdFree: !!meta.isAdFree,
-  };
+function isServerBoosterOf(user: User) {
+  return !!(user.publicMetadata as { isServerBooster?: boolean } | null)
+    ?.isServerBooster;
 }
 
 export function clerkBoosterUserSource(clerk: ClerkClient): BoosterUserSource {
@@ -39,9 +28,8 @@ export function clerkBoosterUserSource(clerk: ClerkClient): BoosterUserSource {
         });
 
         for (const user of data) {
-          const discordUserId =
-            linkedDiscordAccountOf(user)?.providerUserId ?? null;
-          const isBooster = entitlementsOf(user).isServerBooster;
+          const discordUserId = linkedDiscordIdOf(user);
+          const isBooster = isServerBoosterOf(user);
           if (discordUserId || isBooster) {
             candidates.push({ clerkUserId: user.id, discordUserId, isBooster });
           }

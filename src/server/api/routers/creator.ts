@@ -37,14 +37,14 @@ export const creatorRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
       }
 
-      const clerkUserId = user.id;
+      const userId = user.id;
       const [stats, hierarchy] = await Promise.all([
-        getCreatorPublicStats(clerkUserId),
-        getPublicFilterHierarchyForAuthor(clerkUserId),
+        getCreatorPublicStats(userId),
+        getPublicFilterHierarchyForAuthor(userId),
       ]);
 
       return {
-        clerkUserId,
+        userId,
         username: user.username,
         displayName: user.displayName,
         imageUrl: user.imageUrl,

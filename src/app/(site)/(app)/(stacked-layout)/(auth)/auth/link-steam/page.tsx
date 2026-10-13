@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { LEGACY_SIGN_IN_PATH } from "@/auth/gate";
 import { steamLinkErrorMessage } from "@/auth/legacy/messages";
-import { isAuthRouteEnabled } from "@/auth/route";
-
-import { deployEnv } from "@/lib/deploy-env";
 
 import { SteamGate } from "./steam-gate";
 
@@ -22,8 +19,6 @@ interface LinkSteamPageProps {
 export default async function LinkSteamPage({
   searchParams,
 }: LinkSteamPageProps) {
-  if (!isAuthRouteEnabled(deployEnv)) notFound();
-
   const { auth } = await import("@/auth/server");
   const session = await auth.api.getSession({
     headers: await headers(),

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
-import { isAuthRouteEnabled } from "@/auth/route";
-
-import { deployEnv } from "@/lib/deploy-env";
 
 import { SteamSignInAgain, WelcomeScreen } from "./welcome-screen";
 
@@ -14,8 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function WelcomePage() {
-  if (!isAuthRouteEnabled(deployEnv)) notFound();
-
   const { auth } = await import("@/auth/server");
   const held = await auth.api.getSteamHeldIdentity({
     headers: await headers(),

@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import { legacySignInErrorMessage } from "@/auth/legacy/messages";
-import { isAuthRouteEnabled } from "@/auth/route";
-
-import { deployEnv } from "@/lib/deploy-env";
 
 import { LegacySignIn } from "./legacy-sign-in";
 
@@ -21,8 +17,6 @@ interface LegacySignInPageProps {
 export default async function LegacySignInPage({
   searchParams,
 }: LegacySignInPageProps) {
-  if (!isAuthRouteEnabled(deployEnv)) notFound();
-
   const { auth } = await import("@/auth/server");
   const held = await auth.api.getSteamHeldIdentity({
     headers: await headers(),

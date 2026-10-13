@@ -1,8 +1,7 @@
-import { createAuthRouteHandlers, isAuthRouteEnabled } from "@/auth/route";
+async function handle(request: Request) {
+  const { auth } = await import("@/auth/server");
+  return auth.handler(request);
+}
 
-import { deployEnv } from "@/lib/deploy-env";
-
-export const { GET, POST } = createAuthRouteHandlers(
-  isAuthRouteEnabled(deployEnv),
-  async () => (await import("@/auth/server")).auth.handler,
-);
+export const GET = handle;
+export const POST = handle;

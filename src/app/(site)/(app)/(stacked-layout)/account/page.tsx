@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { isFreshSession } from "@/auth/account/deletion";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { SIGN_IN_PATH } from "@/auth/gate";
 import { isPlaceholderEmail } from "@/auth/placeholder-email";
-import { isAuthRouteEnabled } from "@/auth/route";
 import { requireUserId } from "@/server/users";
-
-import { deployEnv } from "@/lib/deploy-env";
 
 import { AccountSettings } from "./account-settings";
 import { DeleteAccountCard } from "./delete-account-card";
@@ -25,7 +22,6 @@ interface AccountPageProps {
 }
 
 export default async function AccountPage({ searchParams }: AccountPageProps) {
-  if (!isAuthRouteEnabled(deployEnv)) notFound();
   await requireUserId();
 
   const { auth } = await import("@/auth/server");

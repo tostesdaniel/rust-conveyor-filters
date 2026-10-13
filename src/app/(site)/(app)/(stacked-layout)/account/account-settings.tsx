@@ -47,7 +47,7 @@ interface AccountSettingsProps {
   steam: { name: string; image: string | null };
   discord: { name: string | null } | null;
   canLinkDiscord: boolean;
-  /** A refusal from the Discord link flow, shown once on return. */
+  /** Message for the error the Discord link flow redirected back with. */
   error: string | null;
 }
 

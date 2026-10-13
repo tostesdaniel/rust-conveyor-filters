@@ -197,19 +197,39 @@ export default async function Image({
                   background: "linear-gradient(90deg , #4361ee , #4cc9f0)",
                 }}
               >
-                {/* Satori does not support next/image */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={user.imageUrl}
-                  width={140}
-                  height={140}
-                  alt=''
-                  style={{
-                    borderRadius: 9999,
-                    objectFit: "cover",
-                    border: `2px solid ${og.avatarRing}`,
-                  }}
-                />
+                {user.imageUrl ? (
+                  // Satori does not support next/image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.imageUrl}
+                    width={140}
+                    height={140}
+                    alt=''
+                    style={{
+                      borderRadius: 9999,
+                      objectFit: "cover",
+                      border: `2px solid ${og.avatarRing}`,
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: 140,
+                      height: 140,
+                      borderRadius: 9999,
+                      border: `2px solid ${og.avatarRing}`,
+                      background: og.cardBg,
+                      color: og.title,
+                      fontSize: 64,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {displayName.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
               </div>
             </div>
 

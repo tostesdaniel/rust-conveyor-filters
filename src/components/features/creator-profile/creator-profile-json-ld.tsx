@@ -18,7 +18,7 @@ export function CreatorProfileJsonLd({ user }: CreatorProfileJsonLdProps) {
       "@type": "Person",
       name: user.displayName ?? user.username,
       url: canonical,
-      image: user.imageUrl,
+      image: user.imageUrl ?? undefined,
       identifier: `@${user.username}`,
     },
   };

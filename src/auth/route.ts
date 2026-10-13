@@ -1,5 +1,5 @@
 /** Whether production serves the auth route. */
-export const AUTH_LIVE_IN_PRODUCTION = false;
+export const AUTH_LIVE_IN_PRODUCTION = true;
 
 export function isAuthRouteEnabled(
   deployEnv: string,

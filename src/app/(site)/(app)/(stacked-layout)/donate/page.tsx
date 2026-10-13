@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 
 import { BadgeType } from "@/types/badges";
@@ -8,6 +9,7 @@ import { DonateButton } from "@/components/features/donation/donate-button";
 import { DonateFeature } from "@/components/features/donation/donate-feature";
 import { DonateOtherLinks } from "@/components/features/donation/donate-other-links";
 import { DonateSupporterPerks } from "@/components/features/donation/donate-supporter-perks";
+import { CheckoutReturnRefresh } from "@/components/features/donation/refresh-session-until-ad-free";
 import { Icons } from "@/components/shared/icons";
 import { Typography } from "@/components/shared/typography";
 import { UserBadge } from "@/components/shared/user-badge";
@@ -24,6 +26,9 @@ const { buyMeACoffee, kofi, patreon } = siteConfig.donate;
 export default function DonatePage() {
   return (
     <div className='relative isolate py-16'>
+      <Suspense>
+        <CheckoutReturnRefresh />
+      </Suspense>
       <div className='mx-auto flex max-w-3xl flex-col items-center bg-background/5 px-6 py-16 ring-1 ring-foreground/10 sm:rounded-3xl'>
         <Typography variant='h1' className='text-center sm:text-5xl'>
           Keep {siteConfig.name} Free for Everyone

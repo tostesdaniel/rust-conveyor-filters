@@ -96,7 +96,7 @@ export const accountSettings = () =>
           databaseHooks: {
             account: {
               create: {
-                async before(account, ctx) {
+                async before(account) {
                   const profile = discordProfileFor(account);
                   if (!profile) return;
                   return { data: { ...account, name: profile.name } };

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { isFreshSession } from "@/auth/account/deletion";
 import { discordLinkErrorMessage } from "@/auth/account/messages";
 import { SIGN_IN_PATH } from "@/auth/gate";
 import { isPlaceholderEmail } from "@/auth/placeholder-email";
@@ -10,6 +11,7 @@ import { requireUserId } from "@/server/users";
 import { deployEnv } from "@/lib/deploy-env";
 
 import { AccountSettings } from "./account-settings";
+import { DeleteAccountCard } from "./delete-account-card";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +62,12 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         }
         error={error ? discordLinkErrorMessage(error) : null}
       />
+      <div className='mt-6'>
+        <DeleteAccountCard
+          username={session.user.username ?? ""}
+          freshSession={isFreshSession(session.session.createdAt)}
+        />
+      </div>
     </div>
   );
 }

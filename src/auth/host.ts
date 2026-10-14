@@ -11,6 +11,7 @@ export type HostConfig =
       kind: "admin";
       adminUserIds: string[];
       access: { teamDomain: string; audience: string };
+      skipAccess: boolean;
     };
 
 type Env = Record<string, string | undefined>;
@@ -31,7 +32,13 @@ export function readHostConfig(env: Env): HostConfig {
   if (adminUserIds.length === 0) {
     throw new Error("ADMIN_MODE needs at least one ID in ADMIN_USER_IDS");
   }
-  return { kind: "admin", adminUserIds, access: { teamDomain, audience } };
+  return {
+    kind: "admin",
+    adminUserIds,
+    access: { teamDomain, audience },
+    skipAccess:
+      env.ADMIN_SKIP_ACCESS === "true" && env.NODE_ENV !== "production",
+  };
 }
 
 export function isAdminPath(pathname: string) {
@@ -59,11 +66,13 @@ export function createHostGate(
 
   return async (request) => {
     const { pathname } = new URL(request.url);
-    // The container's own health check comes from inside the container, not through the tunnel.
+    // Health checks come from inside the container without Access headers.
     if (pathname === HEALTH_CHECK_PATH && request.method === "GET") return null;
 
-    const access = await checkAccess(request, accessKeys, expected);
-    if (!access.allowed) return new Response("Forbidden", { status: 403 });
+    if (!config.skipAccess) {
+      const access = await checkAccess(request, accessKeys, expected);
+      if (!access.allowed) return new Response("Forbidden", { status: 403 });
+    }
 
     if (pathname === "/") {
       return new Response(null, {

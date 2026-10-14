@@ -18,6 +18,7 @@ const adminConfig: HostConfig = {
   kind: "admin",
   adminUserIds: ["admin-user"],
   access: { teamDomain: TEAM_DOMAIN, audience: AUDIENCE },
+  skipAccess: false,
 };
 
 let signingKey: CryptoKey;
@@ -64,6 +65,38 @@ describe("reading the host configuration", () => {
       kind: "admin",
       adminUserIds: ["user_a", "user_b"],
       access: { teamDomain: TEAM_DOMAIN, audience: AUDIENCE },
+      skipAccess: false,
+    });
+  });
+
+  describe("skipping the Access check", () => {
+    const adminEnv = {
+      ADMIN_MODE: "true",
+      ADMIN_USER_IDS: "user_a",
+      CF_ACCESS_TEAM_DOMAIN: TEAM_DOMAIN,
+      CF_ACCESS_AUD: AUDIENCE,
+      ADMIN_SKIP_ACCESS: "true",
+    };
+
+    it.each([undefined, "development", "test"])(
+      "is on when asked for with NODE_ENV %s",
+      (nodeEnv) => {
+        expect(readHostConfig({ ...adminEnv, NODE_ENV: nodeEnv })).toMatchObject(
+          { skipAccess: true },
+        );
+      },
+    );
+
+    it("stays off in production", () => {
+      expect(
+        readHostConfig({ ...adminEnv, NODE_ENV: "production" }),
+      ).toMatchObject({ skipAccess: false });
+    });
+
+    it("stays off unless asked for", () => {
+      expect(
+        readHostConfig({ ...adminEnv, ADMIN_SKIP_ACCESS: undefined }),
+      ).toMatchObject({ skipAccess: false });
     });
   });
 
@@ -151,6 +184,14 @@ describe("the admin host", () => {
 
     expect(response?.status).toBe(307);
     expect(response?.headers.get("location")).toBe("/admin");
+  });
+
+  it("lets requests through without a token when the Access check is skipped", async () => {
+    const skipping = createHostGate({ ...adminConfig, skipAccess: true }, keys);
+
+    expect(await skipping(request(`${ADMIN_ORIGIN}/admin`))).toBeNull();
+    const root = await skipping(request(`${ADMIN_ORIGIN}/`));
+    expect(root?.headers.get("location")).toBe("/admin");
   });
 
   it("answers the container health check without a token", async () => {

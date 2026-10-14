@@ -34,6 +34,7 @@ const ADMIN_HOST: HostConfig = {
   kind: "admin",
   adminUserIds: [ADMIN_ID],
   access: { teamDomain: "team.cloudflareaccess.com", audience: "aud" },
+  skipAccess: false,
 };
 
 function adminCaller(db: TestDb, userId: string | null = ADMIN_ID) {

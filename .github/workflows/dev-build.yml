@@ -51,6 +51,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT=${{ vars.NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT }}
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
+            RYBBIT_PROXY_TARGET=${{ vars.RYBBIT_PROXY_TARGET }}
             STEAM_ID=${{ vars.STEAM_ID }}
             NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}
           secrets: |

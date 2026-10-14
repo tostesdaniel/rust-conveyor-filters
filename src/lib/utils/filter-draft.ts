@@ -42,7 +42,6 @@ export function reconcileFilterDraft(
   };
 }
 
-/** The fields a draft overwrites, so a draft can tell if the filter changed. */
 export function filterDraftBase(values: CreateFilterInput): string {
   const base: DraftBase = {
     fields: [
@@ -69,7 +68,7 @@ interface DraftBase {
   items: [number | string, number, number, number][];
 }
 
-/** Ignores rows of items missing from the catalogue, which the saved filter hides. */
+/** Ignores items missing from the catalogue, since the saved filter hides them. */
 export function isFilterDraftStale(
   draftBase: string | undefined,
   base: string,
@@ -113,7 +112,6 @@ export function parseFilterDraftKey(
   return { kind: match[1] as "remix" | "edit", filterId: Number(match[2]) };
 }
 
-/** Where to pick a draft back up. `?draft=restore` restores it on arrival. */
 export function filterDraftHref(target: FilterDraftTarget) {
   if (target.kind === "edit") {
     return `/my-filters/edit/${target.filterId}?draft=restore`;

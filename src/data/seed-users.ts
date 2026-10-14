@@ -22,7 +22,6 @@ export type SeedUserResult = {
   created: boolean;
 };
 
-/** Looks each user up by Username and creates only the missing ones. Never deletes users. */
 export async function findOrCreateSeedUsers(
   db: Database,
   users: SeedUser[],

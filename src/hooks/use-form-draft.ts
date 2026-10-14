@@ -17,19 +17,13 @@ const SAVE_DELAY_MS = 500;
 
 type Status = "loading" | "pending" | "active" | "cleared";
 
-/**
- * Saves unsubmitted changes under `key` and offers them back on the next
- * visit. Pass a null key until the form holds its starting values. `base`
- * is saved with each draft so callers can tell when the source changed.
- * `extra` is saved too, for state kept outside the form; it must be JSON.
- */
+/** Pass a null key until the form holds its starting values. */
 export function useFormDraft<T extends FieldValues, TContext, TOutput>(
   form: UseFormReturn<T, TContext, TOutput>,
   key: string | null,
   { base, extra }: { base?: string; extra?: unknown } = {},
 ) {
-  // Keyed so a new key reads as "loading" on its first render, before the
-  // read effect runs.
+  // Stores key so a new key reads as loading before the effect.
   const [state, setState] = React.useState<{
     key: string;
     status: Status;
@@ -42,8 +36,7 @@ export function useFormDraft<T extends FieldValues, TContext, TOutput>(
   const extraJson = extra === undefined ? undefined : JSON.stringify(extra);
   const savedExtraJson = React.useRef(extraJson);
 
-  // Read once in an effect rather than subscribing, so the server render and
-  // the first client render agree.
+  // Reads in an effect so server and first client render match.
   React.useEffect(() => {
     if (!key) return;
     clearedRef.current = false;
@@ -60,8 +53,7 @@ export function useFormDraft<T extends FieldValues, TContext, TOutput>(
     });
   }, [key]);
 
-  // Only subscribe once the stored draft is settled, so the form's own
-  // startup resets can't overwrite or delete it.
+  // Waits for active status so startup resets can't overwrite the draft.
   React.useEffect(() => {
     if (!key || status !== "active") return;
 

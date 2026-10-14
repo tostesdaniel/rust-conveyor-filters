@@ -126,7 +126,6 @@ export const createFilterSchema = createBaseSchema.superRefine((data, ctx) => {
 export type CreateFilterInput = z.input<typeof createFilterSchema>;
 export type CreateFilter = z.output<typeof createFilterSchema>;
 
-// When sort is set, the server re-sorts the filter's category by it after insert.
 export const createFilterRequestSchema = createFilterSchema.safeExtend({
   sort: z.enum(FILTER_SORT_TYPES).optional(),
 });

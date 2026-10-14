@@ -124,10 +124,6 @@ export function moveFilter(
   return addFilters(removeFilter(data, filterId), [filter], location);
 }
 
-/**
- * Deleting a subcategory moves its filters into the parent category. Deleting
- * a category moves its filters and its subcategories' filters to uncategorized.
- */
 export function deleteCategory(
   data: HierarchyData,
   categoryId: number,

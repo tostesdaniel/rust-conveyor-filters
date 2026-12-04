@@ -97,7 +97,7 @@ const withMDX = createMDX();
 export default withSentryConfig(withMDX(nextConfig), {
   sentryUrl: "https://errors.rustconveyorfilters.com",
   org: "rust-conveyor-filters",
-  project: "rcf-web",
+  project: "web",
   authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
   silent: true,
   telemetry: false,

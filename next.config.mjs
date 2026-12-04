@@ -95,9 +95,16 @@ const nextConfig = {
 const withMDX = createMDX();
 
 export default withSentryConfig(withMDX(nextConfig), {
+  sentryUrl: "https://errors.rustconveyorfilters.com",
+  org: "rust-conveyor-filters",
+  project: "web",
+  authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
   silent: true,
   telemetry: false,
-  sourcemaps: { upload: false },
+  widenClientFileUpload: true,
+  sourcemaps: { delete: true },
+  errorHandler: (err) =>
+    console.warn("[sentry] source map upload failed:", err),
   release: {
     name: process.env.NEXT_PUBLIC_COMMIT_SHA || undefined,
     create: false,

@@ -86,6 +86,7 @@ jobs:
             NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}
           secrets: |
             STEAM_API_KEY=${{ secrets.STEAM_API_KEY }}
+            SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

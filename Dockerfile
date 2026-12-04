@@ -40,7 +40,8 @@ RUN --mount=type=secret,id=STEAM_API_KEY \
     --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     STEAM_API_KEY=$(cat /run/secrets/STEAM_API_KEY) \
     SENTRY_AUTH_TOKEN=$(cat /run/secrets/SENTRY_AUTH_TOKEN 2>/dev/null) \
-    bun run build
+    bun run build && \
+    find .next -name '*.map' -delete
 
 FROM node:24.15.0-slim AS runner
 

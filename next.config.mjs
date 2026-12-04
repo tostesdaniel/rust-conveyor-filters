@@ -102,10 +102,7 @@ export default withSentryConfig(withMDX(nextConfig), {
   silent: true,
   telemetry: false,
   widenClientFileUpload: true,
-  sourcemaps: {
-    delete: true,
-    filesToDeleteAfterUpload: [".next/server/**/*.map"],
-  },
+  sourcemaps: { delete: true },
   errorHandler: (err) =>
     console.warn("[sentry] source map upload failed:", err),
   release: {

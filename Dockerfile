@@ -7,7 +7,9 @@ COPY package.json bun.lock bunfig.toml ./
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun ci --no-save
 
-FROM oven/bun:1.4.2-slim AS builder
+FROM node:24.15.0-slim AS builder
+
+COPY --from=oven/bun:1.4.2-slim /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 
@@ -27,6 +29,10 @@ ARG NEXT_PUBLIC_COMMIT_SHA
 ENV NEXT_PUBLIC_COMMIT_SHA=$NEXT_PUBLIC_COMMIT_SHA
 ARG NEXT_PUBLIC_PAYNOW_ENABLED
 ENV NEXT_PUBLIC_PAYNOW_ENABLED=$NEXT_PUBLIC_PAYNOW_ENABLED
+ARG NEXT_PUBLIC_SENTRY_DSN
+ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
+ARG NEXT_PUBLIC_DEPLOY_ENV
+ENV NEXT_PUBLIC_DEPLOY_ENV=$NEXT_PUBLIC_DEPLOY_ENV
 ARG STEAM_ID
 ENV STEAM_ID=$STEAM_ID
 

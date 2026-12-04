@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const rybbitHost =
   process.env.RYBBIT_PROXY_TARGET || process.env.NEXT_PUBLIC_RYBBIT_HOST;
@@ -93,4 +94,14 @@ const nextConfig = {
 
 const withMDX = createMDX();
 
-export default withMDX(nextConfig);
+export default withSentryConfig(withMDX(nextConfig), {
+  silent: true,
+  telemetry: false,
+  sourcemaps: { upload: false },
+  release: {
+    name: process.env.NEXT_PUBLIC_COMMIT_SHA || undefined,
+    create: false,
+    finalize: false,
+  },
+  suppressOnRouterTransitionStartWarning: true,
+});

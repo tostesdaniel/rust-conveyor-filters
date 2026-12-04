@@ -7,7 +7,9 @@ COPY package.json bun.lock bunfig.toml ./
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun ci --no-save
 
-FROM oven/bun:1.4.2-slim AS builder
+FROM node:24.15.0-slim AS builder
+
+COPY --from=oven/bun:1.4.2-slim /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 

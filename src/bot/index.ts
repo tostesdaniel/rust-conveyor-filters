@@ -1,5 +1,8 @@
+import "./instrument";
+
 import { syncServerBooster } from "@/services/server-boosters";
 import { createClerkClient } from "@clerk/backend";
+import * as Sentry from "@sentry/node";
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
 
 import { DISCORD_GUILD_ID } from "@/config/constants";
@@ -25,6 +28,7 @@ async function onBoostChange(discordUserId: string, isBoosting: boolean) {
   } catch (error) {
     // The site's hourly sync retries this, so a failure here only costs time.
     console.error(`bot: booster sync failed for ${discordUserId}`, error);
+    Sentry.captureException(error, { tags: { discordUserId } });
   }
 }
 
@@ -36,6 +40,11 @@ client.once(Events.ClientReady, async (ready) => {
   console.log(
     `bot: ready as ${ready.user.tag}, cached ${guild.members.cache.size} members`,
   );
+});
+
+client.on(Events.Error, (error) => {
+  console.error("bot: client error", error);
+  Sentry.captureException(error);
 });
 
 client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
@@ -56,8 +65,18 @@ client.on(Events.GuildMemberRemove, (member) => {
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    void client.destroy().finally(() => process.exit(0));
+    void client
+      .destroy()
+      .then(() => Sentry.flush(2000))
+      .finally(() => process.exit(0));
   });
 }
 
-await client.login(discordToken);
+try {
+  await client.login(discordToken);
+} catch (error) {
+  console.error("bot: login failed", error);
+  Sentry.captureException(error);
+  await Sentry.flush(2000);
+  process.exit(1);
+}

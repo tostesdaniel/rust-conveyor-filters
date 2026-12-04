@@ -2,6 +2,7 @@ import "server-only";
 
 import { syncServerBoosters } from "@/services/server-boosters";
 import { clerkClient } from "@clerk/nextjs/server";
+import * as Sentry from "@sentry/nextjs";
 import { Cron } from "croner";
 
 // The source of truth for Server booster ad-free. The gateway bot only makes
@@ -31,6 +32,7 @@ export function startSyncServerBoostersCron(): Cron | null {
         }
       } catch (error) {
         console.error(`[cron:${JOB_NAME}] failed`, error);
+        Sentry.captureException(error, { tags: { cron: JOB_NAME } });
       }
     },
   );

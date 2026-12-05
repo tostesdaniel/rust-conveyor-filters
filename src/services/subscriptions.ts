@@ -232,7 +232,8 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
       await cancelPaynowSubscription(paynowSubscriptionId);
     } catch (error) {
       console.error(
-        `PayNow: failed to cancel ${paynowSubscriptionId} for pending switch`,
+        "PayNow: failed to cancel %s for pending switch",
+        paynowSubscriptionId,
         error,
       );
     }
@@ -355,7 +356,8 @@ async function handleSubscriptionRenewed(rawBody: unknown): Promise<void> {
       await cancelPaynowSubscription(sub.id);
     } catch (error) {
       console.error(
-        `PayNow: failed to cancel ${sub.id} for pending switch`,
+        "PayNow: failed to cancel %s for pending switch",
+        sub.id,
         error,
       );
     }

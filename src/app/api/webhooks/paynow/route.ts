@@ -59,7 +59,8 @@ export async function POST(req: Request) {
     await handlePaynowSubscriptionEvent(normalizedType, envelope);
   } catch (error) {
     console.error(
-      `PayNow webhook handler failed for ${envelope.event_type}`,
+      "PayNow webhook handler failed for %s",
+      envelope.event_type,
       error,
     );
     return new Response("Internal error", { status: 500 });

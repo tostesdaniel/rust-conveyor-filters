@@ -5,6 +5,13 @@ updates:
     target-branch: "dev"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@next/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
     groups:
       react:
         patterns:

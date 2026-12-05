@@ -68,7 +68,7 @@
     "@types/mdx": "^2.0.14",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
-    "ai": "^7.0.93",
+    "ai": "^7.0.187",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",

@@ -36,7 +36,7 @@ export function Logo({
       {...props}
     >
       <LogoMark className={cn("h-[1em]", markClassName)} />
-      <span className='mt-[0.08em] flex flex-col font-brand uppercase'>
+      <span className='mt-[0.08em] flex w-[2.4em] flex-col font-brand whitespace-nowrap uppercase'>
         <span className='text-[0.447em] leading-none font-medium tracking-[0.02em]'>
           Rust Conveyor
         </span>

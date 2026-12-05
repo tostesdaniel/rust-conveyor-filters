@@ -120,7 +120,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^15.5.29",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.0.1",

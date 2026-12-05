@@ -94,7 +94,7 @@
     "react-hook-form": "^7.92.0",
     "react-intersection-observer": "^11.0.1",
     "server-only": "^0.0.1",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "superjson": "^2.2.6",
     "svix": "^2.4.0",

@@ -129,7 +129,7 @@ export async function cancelPaynowSubscription(
   const { storeId } = getPaynowConfig();
   await paynowFetch<void>({
     method: "POST",
-    path: `/v1/stores/${storeId}/subscriptions/${subscriptionId}/cancel`,
+    path: `/v1/stores/${storeId}/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`,
   });
 }
 
@@ -139,6 +139,6 @@ export async function getPaynowSubscription(
   const { storeId } = getPaynowConfig();
   return paynowFetch<SubscriptionResponse>({
     method: "GET",
-    path: `/v1/stores/${storeId}/subscriptions/${subscriptionId}`,
+    path: `/v1/stores/${storeId}/subscriptions/${encodeURIComponent(subscriptionId)}`,
   });
 }

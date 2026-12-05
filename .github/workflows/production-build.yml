@@ -80,10 +80,13 @@ jobs:
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
             RYBBIT_PROXY_TARGET=${{ vars.RYBBIT_PROXY_TARGET }}
             NEXT_PUBLIC_PAYNOW_ENABLED=${{ vars.NEXT_PUBLIC_PAYNOW_ENABLED }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_DEPLOY_ENV=production
             STEAM_ID=${{ vars.STEAM_ID }}
             NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}
           secrets: |
             STEAM_API_KEY=${{ secrets.STEAM_API_KEY }}
+            SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -125,6 +128,8 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-bot:${{ env.IMAGE_TAG }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-bot:${{ github.sha }}
+          build-args: |
+            COMMIT_SHA=${{ github.sha }}
           cache-from: type=gha,scope=bot
           cache-to: type=gha,mode=max,scope=bot
 

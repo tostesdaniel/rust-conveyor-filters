@@ -7,7 +7,9 @@ COPY package.json bun.lock bunfig.toml ./
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun ci --no-save
 
-FROM oven/bun:1.4.2-slim AS builder
+FROM node:24.15.0-slim AS builder
+
+COPY --from=oven/bun:1.4.2-slim /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /app
 
@@ -27,12 +29,19 @@ ARG NEXT_PUBLIC_COMMIT_SHA
 ENV NEXT_PUBLIC_COMMIT_SHA=$NEXT_PUBLIC_COMMIT_SHA
 ARG NEXT_PUBLIC_PAYNOW_ENABLED
 ENV NEXT_PUBLIC_PAYNOW_ENABLED=$NEXT_PUBLIC_PAYNOW_ENABLED
+ARG NEXT_PUBLIC_SENTRY_DSN
+ENV NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
+ARG NEXT_PUBLIC_DEPLOY_ENV
+ENV NEXT_PUBLIC_DEPLOY_ENV=$NEXT_PUBLIC_DEPLOY_ENV
 ARG STEAM_ID
 ENV STEAM_ID=$STEAM_ID
 
 RUN --mount=type=secret,id=STEAM_API_KEY \
+    --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     STEAM_API_KEY=$(cat /run/secrets/STEAM_API_KEY) \
-    bun run build
+    SENTRY_AUTH_TOKEN=$(cat /run/secrets/SENTRY_AUTH_TOKEN 2>/dev/null) \
+    bun run build && \
+    find .next -name '*.map' -delete
 
 FROM node:24.15.0-slim AS runner
 

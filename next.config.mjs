@@ -1,4 +1,5 @@
 import createMDX from "@next/mdx";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const rybbitHost =
   process.env.RYBBIT_PROXY_TARGET || process.env.NEXT_PUBLIC_RYBBIT_HOST;
@@ -93,4 +94,21 @@ const nextConfig = {
 
 const withMDX = createMDX();
 
-export default withMDX(nextConfig);
+export default withSentryConfig(withMDX(nextConfig), {
+  sentryUrl: "https://errors.rustconveyorfilters.com",
+  org: "rust-conveyor-filters",
+  project: "web",
+  authToken: process.env.SENTRY_AUTH_TOKEN || undefined,
+  silent: true,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { delete: true },
+  errorHandler: (err) =>
+    console.warn("[sentry] source map upload failed:", err),
+  release: {
+    name: process.env.NEXT_PUBLIC_COMMIT_SHA || undefined,
+    create: false,
+    finalize: false,
+  },
+  suppressOnRouterTransitionStartWarning: true,
+});

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { revokeExpiredSubscriptions } from "@/services/subscriptions";
+import * as Sentry from "@sentry/nextjs";
 import { Cron } from "croner";
 
 const SCHEDULE = "0 * * * *";
@@ -24,6 +25,7 @@ export function startRevokeExpiredSubscriptionsCron(): Cron {
         }
       } catch (error) {
         console.error(`[cron:${JOB_NAME}] failed`, error);
+        Sentry.captureException(error, { tags: { cron: JOB_NAME } });
       }
     },
   );

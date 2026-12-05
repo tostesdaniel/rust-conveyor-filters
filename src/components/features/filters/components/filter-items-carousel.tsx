@@ -114,12 +114,18 @@ export function FilterItemsCarousel({
       filterItems.length,
     );
     const currentStartIndex = Math.max(currentEndIndex - itemsPerPage + 1, 1);
+    const totalDigits = String(filterItems.length).length;
     return (
       <>
-        Showing <strong>{currentStartIndex}-</strong>
-        <strong>{currentEndIndex}</strong>
+        Showing{" "}
+        <strong
+          className='inline-block text-right tabular-nums'
+          style={{ minWidth: `${totalDigits * 2 + 1}ch` }}
+        >
+          {currentStartIndex}-{currentEndIndex}
+        </strong>
         {" of "}
-        <strong>{filterItems.length}</strong> items
+        <strong className='tabular-nums'>{filterItems.length}</strong> items
       </>
     );
   }, [currentPage, filterItems.length, itemsPerPage]);

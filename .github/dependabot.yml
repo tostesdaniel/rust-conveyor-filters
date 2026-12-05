@@ -45,6 +45,7 @@ updates:
           - "tailwindcss"
           - "@tailwindcss/*"
           - "prettier-plugin-tailwindcss"
+          - "prettier"
       mdx:
         patterns:
           - "@mdx-js/*"

@@ -2,6 +2,7 @@ import { TRPCReactProvider } from "@/trpc/react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
+import { AdFreeHint } from "@/components/features/donation/ad-free-hint";
 import { SessionTick } from "@/components/features/donation/session-tick";
 import { BannerWrapper } from "@/components/layout/banner-wrapper";
 import { SurfaceToolbar } from "@/components/layout/surface-toolbar";
@@ -22,6 +23,7 @@ export default function SiteLayout({ children }: SiteLayoutProps) {
       <TRPCReactProvider>
         <div className='isolate flex min-h-svh flex-col'>{children}</div>
         <SessionTick />
+        <AdFreeHint />
         <BannerWrapper />
         {process.env.NEXT_PUBLIC_SURFACE_TOOLBAR === "true" && (
           <SurfaceToolbar />

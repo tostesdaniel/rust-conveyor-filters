@@ -16,7 +16,11 @@ import { Analytics } from "@/components/features/analytics/analytics";
 import { PathnamePageviews } from "@/components/features/analytics/pathname-pageviews";
 import { SiteJsonLd } from "@/components/shared/site-json-ld";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "optional",
+});
 const teko = Teko({ subsets: ["latin"], variable: "--font-brand" });
 
 export const metadata: Metadata = {

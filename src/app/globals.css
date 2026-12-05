@@ -5,6 +5,44 @@
 
 @custom-variant dark (&:where(.dark *));
 
+/* next/font sizes "Inter Fallback" for the regular weight only; these match the heavier weights. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 500;
+  size-adjust: 107.35%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600;
+  size-adjust: 101.28%;
+  ascent-override: 95.65%;
+  descent-override: 23.82%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700;
+  size-adjust: 102.22%;
+  ascent-override: 94.78%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 800 900;
+  size-adjust: 103.39%;
+  ascent-override: 93.7%;
+  descent-override: 23.33%;
+  line-gap-override: 0%;
+}
+
 :root {
   --new-feature-banner-height: 0px;
 

@@ -18,7 +18,7 @@ export function SidebarDonateCard({ className }: SidebarDonateCardProps) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm",
+        "ad-free-hidden rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm",
         className,
       )}
     >

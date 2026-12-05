@@ -76,7 +76,7 @@ export default function HostingPage() {
           </h1>
           <p
             style={{ "--i": 2 } as CSSProperties}
-            className='reveal-on-load mx-auto mt-6 max-w-[65ch] text-lg text-pretty text-muted-foreground'
+            className='reveal-on-load mx-auto mt-6 max-w-180 text-lg text-pretty text-muted-foreground'
           >
             {c.subhead}
           </p>

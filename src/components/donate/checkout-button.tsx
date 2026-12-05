@@ -13,6 +13,7 @@ type CheckoutButtonProps = {
   className?: string;
   children: React.ReactNode;
   onBeforeCheckout?: () => void;
+  disabled?: boolean;
 };
 
 export function CheckoutButton({
@@ -20,6 +21,7 @@ export function CheckoutButton({
   className,
   children,
   onBeforeCheckout,
+  disabled,
 }: CheckoutButtonProps) {
   const utils = api.useUtils();
   const [isOpening, setIsOpening] = useState(false);
@@ -71,7 +73,7 @@ export function CheckoutButton({
       type='button'
       className={className}
       onClick={handleClick}
-      disabled={loading}
+      disabled={disabled || loading}
     >
       {loading ? <Loader2 className='mr-2 size-4 animate-spin' /> : null}
       {children}

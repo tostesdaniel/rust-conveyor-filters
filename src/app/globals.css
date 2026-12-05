@@ -350,6 +350,29 @@
   margin-inline: calc(50% - 50vw);
 }
 
+/* Reserves auth slot size until Clerk loads. Root layout sets data-auth. */
+.header-auth-placeholder {
+  display: none;
+}
+html[data-auth="in"] .header-auth-placeholder {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+}
+@media (width >= 800px) {
+  html[data-auth="out"] .header-auth-placeholder {
+    display: block;
+    width: 4.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+  }
+}
+
+html[data-ad-free] .ad-free-hidden {
+  display: none !important;
+}
+
 @utility pine-shimmer {
   background-image: linear-gradient(
     100deg,

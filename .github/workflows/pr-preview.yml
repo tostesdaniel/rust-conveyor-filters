@@ -80,6 +80,8 @@ jobs:
         env:
           DOKPLOY_URL: ${{ secrets.DEPLOY_API_URL }}
           DOKPLOY_TOKEN: ${{ secrets.DEPLOY_API_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           DEPLOY_TITLE: "PR #${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
 
   teardown:
@@ -101,3 +103,5 @@ jobs:
         env:
           DOKPLOY_URL: ${{ secrets.DEPLOY_API_URL }}
           DOKPLOY_TOKEN: ${{ secrets.DEPLOY_API_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}

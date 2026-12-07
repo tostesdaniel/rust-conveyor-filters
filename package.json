@@ -43,7 +43,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.64",
+    "@ai-sdk/google": "^4.0.132",
     "@ai-sdk/groq": "^4.0.40",
     "@aws-sdk/client-s3": "^3.1184.0",
     "@base-ui/react": "^1.9.0",

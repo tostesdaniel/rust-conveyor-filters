@@ -18,7 +18,7 @@ import { MAX_FILTER_TAGS } from "./tag-limits";
 
 const PROMPT_VERSION = "v2";
 
-const PRIMARY_MODEL_ID = "gemini-2.5-flash";
+const PRIMARY_MODEL_ID = "gemini-3.5-flash-lite";
 const DEFAULT_GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b";
 
 const SLUG_REGEX = /^[a-z0-9_]+$/;

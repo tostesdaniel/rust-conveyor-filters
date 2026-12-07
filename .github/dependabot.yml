@@ -12,6 +12,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint-config-next"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       react:
         patterns:
@@ -44,8 +46,16 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
-          - "prettier-plugin-tailwindcss"
+      prettier:
+        patterns:
           - "prettier"
+          - "prettier-plugin-*"
+          - "@ianvs/prettier-plugin-sort-imports"
+      eslint:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "eslint-config-prettier"
       mdx:
         patterns:
           - "@mdx-js/*"

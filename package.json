@@ -81,7 +81,7 @@
     "lucide-react": "^1.87.0",
     "match-sorter": "^8.3.2",
     "millify": "^6.1.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.0",
     "nanoid": "^6.0.2",
     "next": "^15.5.29",
     "next-themes": "^0.4.6",
@@ -96,13 +96,13 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "sonner": "^2.0.8",
-    "superjson": "^2.2.6",
+    "superjson": "^2.2.7",
     "svix": "^2.11.2",
     "tailwindcss-animate": "^1.0.7",
     "usehooks-ts": "^3.1.1",
     "vaul": "^1.1.2",
     "zod": "^4.6.7",
-    "zustand": "^5.0.15"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",

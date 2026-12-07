@@ -11,6 +11,7 @@ import {
   HeaderSectionEyebrow,
   HeaderSectionTitle,
 } from "@/components/layout/header-sections";
+import { revealItem, revealViewport } from "@/components/pages/landing/reveal";
 import { ItemIcon } from "@/components/shared/item-icon";
 
 export const STRIP_FEATURED_CONTAINER = "furnace.large";
@@ -39,9 +40,10 @@ export function OutputContainersStrip({
   return (
     <section className='mx-auto max-w-7xl px-6 lg:px-8'>
       <motion.div
-        initial={{ opacity: 0, filter: "blur(10px)" }}
-        whileInView={{ opacity: 1, filter: "blur(0px)" }}
-        viewport={{ once: true }}
+        initial='hidden'
+        whileInView='visible'
+        viewport={revealViewport}
+        variants={revealItem}
         className='flex flex-col gap-10 rounded-2xl border bg-card/40 p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16'
       >
         <div className='max-w-xl'>

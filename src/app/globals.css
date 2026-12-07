@@ -436,8 +436,7 @@ html[data-ad-free] .ad-free-hidden {
   }
 }
 
-/* Honor the OS "reduce motion" setting (WCAG 2.3.3). Calms every
-   non-essential animation — CSS, tailwindcss-animate, and motion. */
+/* Covers CSS only. MotionProvider handles Motion animations. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

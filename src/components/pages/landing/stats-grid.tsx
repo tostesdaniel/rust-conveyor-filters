@@ -2,7 +2,11 @@ import * as motion from "motion/react-client";
 
 import { iconMap, type Stat } from "@/types/stats";
 import { cn } from "@/lib/utils";
-import { StatValueClient } from "@/components/pages/landing/stat-value-client";
+import {
+  revealGroup,
+  revealItem,
+  revealViewport,
+} from "@/components/pages/landing/reveal";
 
 interface StatsGridProps {
   stats: Stat[];
@@ -17,18 +21,10 @@ export function StatsGrid({ className, stats, ...props }: StatsGridProps) {
         "mt-16 grid grid-cols-1 gap-x-8 gap-y-16 text-center lg:grid-cols-3",
         className,
       )}
-      viewport={{ once: true }}
+      viewport={revealViewport}
       initial='hidden'
       whileInView='visible'
-      variants={{
-        visible: {
-          opacity: 1,
-          transition: {
-            staggerChildren: 0.25,
-            delayChildren: 0.25,
-          },
-        },
-      }}
+      variants={revealGroup}
       {...props}
     >
       {stats.map(({ name, value, icon }) => {
@@ -38,15 +34,7 @@ export function StatsGrid({ className, stats, ...props }: StatsGridProps) {
           <motion.div
             key={name}
             className='mx-auto flex max-w-xs flex-col gap-y-4'
-            variants={{
-              hidden: { opacity: 0, y: 20, filter: "blur(4px)" },
-              visible: {
-                opacity: 1,
-                y: 0,
-                filter: "blur(0px)",
-                transition: { duration: 0.5, ease: "easeOut" },
-              },
-            }}
+            variants={revealItem}
           >
             <dt className='text-base/7 text-muted-foreground'>{name}</dt>
             <dd className='order-first text-3xl font-semibold tracking-tight sm:text-5xl'>
@@ -56,7 +44,7 @@ export function StatsGrid({ className, stats, ...props }: StatsGridProps) {
                   aria-hidden='true'
                   role='presentation'
                 />
-                <StatValueClient statValue={value} />
+                <span>{value.toLocaleString("en-US")}</span>
               </span>
             </dd>
           </motion.div>

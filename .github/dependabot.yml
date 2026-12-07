@@ -63,3 +63,20 @@ updates:
         patterns:
           - "@mdx-js/*"
           - "@types/mdx"
+      trpc:
+        patterns:
+          - "@trpc/*"
+      ai-sdk:
+        patterns:
+          - "ai"
+          - "@ai-sdk/*"
+      sentry:
+        patterns:
+          - "@sentry/*"
+      testing:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@vitejs/*"
+          - "@testing-library/*"
+          - "jsdom"

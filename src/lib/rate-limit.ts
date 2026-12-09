@@ -1,7 +1,9 @@
 import "server-only";
 
-import { Ratelimit, type Duration } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import { getRedis } from "@/lib/redis";
+
+type Unit = "ms" | "s" | "m" | "h" | "d";
+export type Duration = `${number}${Unit}` | `${number} ${Unit}`;
 
 export type RateLimitSpec = {
   prefix: string;
@@ -9,41 +11,39 @@ export type RateLimitSpec = {
   window: Duration;
 };
 
-function getRatelimitRedis(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return new Redis({ url, token });
+const UNIT_MS: Record<Unit, number> = {
+  ms: 1,
+  s: 1000,
+  m: 60_000,
+  h: 3_600_000,
+  d: 86_400_000,
+};
+
+export function durationToMs(duration: Duration): number {
+  const match = /^(\d+)\s?(ms|s|m|h|d)$/.exec(duration);
+  if (!match) throw new Error(`Invalid duration: ${duration}`);
+  return Number(match[1]) * UNIT_MS[match[2] as Unit];
 }
 
-const limiters = new Map<string, Ratelimit>();
-
-function getLimiter(spec: RateLimitSpec): Ratelimit | null {
-  const cached = limiters.get(spec.prefix);
-  if (cached) return cached;
-
-  const redis = getRatelimitRedis();
-  if (!redis) return null;
-
-  const limiter = new Ratelimit({
-    redis,
-    limiter: Ratelimit.fixedWindow(spec.tokens, spec.window),
-    prefix: spec.prefix,
-  });
-  limiters.set(spec.prefix, limiter);
-  return limiter;
-}
-
+/** Fixed-window limit. Allows the request when Redis is missing or failing. */
 export async function checkRateLimit(
   spec: RateLimitSpec,
   identifier: string,
 ): Promise<boolean> {
-  const limiter = getLimiter(spec);
-  if (!limiter) return true;
+  const redis = getRedis();
+  if (!redis) return true;
+
+  const windowMs = durationToMs(spec.window);
+  const bucket = Math.floor(Date.now() / windowMs);
+  const key = `${spec.prefix}:${identifier}:${bucket}`;
 
   try {
-    const { success } = await limiter.limit(identifier);
-    return success;
+    const [count] = await redis
+      .multi()
+      .incr(key)
+      .pExpire(key, windowMs, "NX")
+      .exec();
+    return Number(count) <= spec.tokens;
   } catch (error) {
     console.error(`[rate-limit] ${spec.prefix} check failed, allowing`, error);
     return true;

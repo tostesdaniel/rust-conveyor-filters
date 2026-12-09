@@ -34,9 +34,6 @@ updates:
       embla-carousel:
         patterns:
           - "embla-carousel-*"
-      upstash:
-        patterns:
-          - "@upstash/*"
       react-hook-form:
         patterns:
           - "react-hook-form"

@@ -43,7 +43,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.132",
+    "@ai-sdk/google": "^4.0.133",
     "@ai-sdk/groq": "^4.0.91",
     "@aws-sdk/client-s3": "^3.1184.0",
     "@base-ui/react": "^1.9.0",
@@ -66,7 +66,7 @@
     "@trpc/react-query": "^11.28.5",
     "@trpc/server": "^11.36.4",
     "@types/mdx": "^2.0.14",
-    "ai": "^7.1.0",
+    "ai": "^7.1.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",

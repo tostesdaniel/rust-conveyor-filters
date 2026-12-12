@@ -24,9 +24,9 @@
         "@sentry/nextjs": "^11.23.0",
         "@sentry/node": "11.23.0",
         "@tanstack/react-query": "^5.108.6",
-        "@trpc/client": "^11.36.7",
+        "@trpc/client": "^11.36.8",
         "@trpc/react-query": "^11.28.5",
-        "@trpc/server": "^11.36.7",
+        "@trpc/server": "^11.36.8",
         "@types/mdx": "^2.0.14",
         "ai": "^7.1.3",
         "class-variance-authority": "^0.7.1",
@@ -903,11 +903,11 @@
 
     "@testing-library/react": ["@testing-library/react@16.3.3", "", { "dependencies": { "@babel/runtime": "^7.12.5" }, "peerDependencies": { "@testing-library/dom": "^10.0.0", "@types/react": "^18.0.0 || ^19.0.0", "@types/react-dom": "^18.0.0 || ^19.0.0", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-Uo193NgQbPMz6lrrhtRQQFcMC6Re/ELLFbbuVL30WDlZxlpZf9/lMHTAVxPRLw1q1iu9OJmR1c2BLiENRstdBg=="],
 
-    "@trpc/client": ["@trpc/client@11.36.7", "", { "peerDependencies": { "@trpc/server": "11.36.7", "typescript": ">=5.7.2" } }, "sha512-G/IJfUthFbbVvWd3oCBnP1iIi52eMDn6HIJqg2kT29YjsNRZnDMbaZtAXG4Ox5ZT5No7PNPgLmgTsZWyBXN3+g=="],
+    "@trpc/client": ["@trpc/client@11.36.8", "", { "peerDependencies": { "@trpc/server": "11.36.8", "typescript": ">=5.7.2" } }, "sha512-xooXQIPUEyhha7OteFue2dlAFgNyFOCa3bLAqXLmntmRy+RrGpnlf+65q6nNpmOTnwfS+Gp9IsSBCAHLmIz5DQ=="],
 
     "@trpc/react-query": ["@trpc/react-query@11.28.5", "", { "peerDependencies": { "@tanstack/react-query": "^5.80.3", "@trpc/client": "11.28.5", "@trpc/server": "11.28.5", "react": ">=18.2.0", "typescript": ">=5.7.2" } }, "sha512-ddf/Pu+TQU+CbTUaNr3aK1fCx8bcfWGw0TW9M36mni1fHWDQlrdaScMYzSbw/jBqMutOm0kzMsqvChTvILjKdg=="],
 
-    "@trpc/server": ["@trpc/server@11.36.7", "", { "peerDependencies": { "@types/aws-lambda": "*", "@types/express": "*", "@types/ws": "*", "fastify": "*", "next": "*", "typescript": ">=5.7.2" }, "optionalPeers": ["@types/aws-lambda", "@types/express", "@types/ws", "fastify", "next"] }, "sha512-9DTctn7OzuW7JG42JSLs/9GJmUZsKcDLS6UIlY9wu8086KzlWo+qfWw4MmauNPFn+uIFnTa9Y6V8+T/VXARJvg=="],
+    "@trpc/server": ["@trpc/server@11.36.8", "", { "peerDependencies": { "@types/aws-lambda": "*", "@types/express": "*", "@types/ws": "*", "fastify": "*", "next": "*", "typescript": ">=5.7.2" }, "optionalPeers": ["@types/aws-lambda", "@types/express", "@types/ws", "fastify", "next"] }, "sha512-oX/hSySrSHEZUmywu4o5Y79v2SKvJ/jOQtTsAfoc2Pg1hAwpLG1FzLHGytfo9mmgaOjjLOv4J9s00HVuTI2vAg=="],
 
     "@ts-morph/common": ["@ts-morph/common@0.29.1", "", { "dependencies": { "minimatch": "^11.0.1", "path-browserify": "^1.0.1", "tinyglobby": "^0.2.14" } }, "sha512-P6hGYQ+taPsxmoY4svs0uFNiaLdOPDE+F5FqTBwoA76x8HmEggQXbEhSo78ZsyrGzUxbQfdr/5P7lHYUHF0r2Q=="],
 

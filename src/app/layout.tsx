@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Teko } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
@@ -11,10 +11,12 @@ import { ThemeProvider } from "@/components/shared/theme-provider";
 import "./globals.css";
 
 import { siteConfig } from "@/config/site";
+import { THEME_COLORS } from "@/config/theme-colors";
 import { Nitro } from "@/lib/nitro";
 import { Analytics } from "@/components/features/analytics/analytics";
 import { PathnamePageviews } from "@/components/features/analytics/pathname-pageviews";
 import { SiteJsonLd } from "@/components/shared/site-json-ld";
+import { ThemeColorSync } from "@/components/shared/theme-color-sync";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -83,6 +85,11 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -95,6 +102,16 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `(function(d,c){d.dataset.auth=/(?:^|;\\s*)__client_uat(?:_[^=]*)?=[1-9]/.test(c)?"in":"out";d.toggleAttribute("data-ad-free",/(?:^|;\\s*)ad_free=1/.test(c))})(document.documentElement,document.cookie)`,
           }}
+        />
+        <meta
+          name='theme-color'
+          media='(prefers-color-scheme: light)'
+          content={THEME_COLORS.light}
+        />
+        <meta
+          name='theme-color'
+          media='(prefers-color-scheme: dark)'
+          content={THEME_COLORS.dark}
         />
         <SiteJsonLd />
         <Analytics />
@@ -114,6 +131,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <ThemeColorSync />
           <TooltipProvider>
             <NuqsAdapter>{children}</NuqsAdapter>
             <Toaster richColors />

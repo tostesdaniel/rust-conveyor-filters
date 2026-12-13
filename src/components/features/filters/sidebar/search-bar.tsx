@@ -49,7 +49,8 @@ export function SearchBar() {
             className='px-7'
             value={search}
             onChange={(e) => setSearchParams({ search: e.target.value })}
-            disabled={isLoading}
+            aria-busy={isLoading}
+            enterKeyHint='search'
           />
           <TooltipTrigger className='absolute top-1/2 right-2 size-4 -translate-y-1/2'>
             <InfoIcon className='size-4 text-muted-foreground' />

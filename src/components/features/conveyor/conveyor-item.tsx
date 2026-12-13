@@ -68,7 +68,7 @@ export function ConveyorItem({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "relative -m-1.5 cursor-grab rounded-lg p-1.5 transition-colors outline-none select-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "relative -m-1.5 cursor-grab rounded-lg p-1.5 transition-colors outline-none select-none [-webkit-touch-callout:none] hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         isDragging &&
           "z-10 cursor-grabbing bg-primary/5 outline-2 -outline-offset-2 outline-primary/50 outline-dashed hover:bg-primary/5",
       )}
@@ -91,7 +91,7 @@ export function ConveyorItem({
               type='button'
               variant='destructive'
               size='icon'
-              className='mt-2 size-5'
+              className='relative mt-2 size-5 after:absolute after:-inset-3'
               onClick={handleRemove}
             >
               <XIcon className='size-4' />

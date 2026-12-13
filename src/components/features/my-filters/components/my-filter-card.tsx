@@ -129,12 +129,12 @@ export function MyFilterCard({
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
-          className='group absolute top-1/2 left-px z-10 flex h-10 w-11 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center focus-visible:outline-none active:cursor-grabbing'
+          className='group absolute top-1/2 left-px z-10 flex h-10 w-11 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none items-center justify-center focus-visible:outline-none active:cursor-grabbing'
           aria-label='Drag filter'
         >
-          <div className='flex h-9 w-1 items-center justify-center rounded-full bg-foreground/70 ring-1 ring-card backdrop-blur-sm transition-all duration-150 group-hover:h-10 group-hover:w-5 group-hover:rounded-md group-hover:bg-foreground group-hover:backdrop-blur-none group-focus-visible:h-10 group-focus-visible:w-5 group-focus-visible:rounded-md group-focus-visible:bg-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2'>
+          <div className='flex h-9 w-1 items-center justify-center rounded-full bg-foreground/70 ring-1 ring-card backdrop-blur-sm transition-all duration-150 group-hover:h-10 group-hover:w-5 group-hover:rounded-md group-hover:bg-foreground group-hover:backdrop-blur-none group-focus-visible:h-10 group-focus-visible:w-5 group-focus-visible:rounded-md group-focus-visible:bg-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 pointer-coarse:h-10 pointer-coarse:w-5 pointer-coarse:rounded-md pointer-coarse:bg-foreground'>
             <GripVertical
-              className='size-4 text-card opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100'
+              className='size-4 text-card opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100'
               aria-hidden='true'
             />
           </div>

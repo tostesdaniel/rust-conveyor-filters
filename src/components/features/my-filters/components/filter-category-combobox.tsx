@@ -125,7 +125,7 @@ export function FilterCategoryCombobox({ field }: FilterCategoryComboboxProps) {
                         type='button'
                         variant='ghost'
                         size='icon'
-                        className='size-6 opacity-0 transition-opacity group-hover:opacity-100'
+                        className='size-6 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100'
                         onClick={(e) => e.stopPropagation()}
                       >
                         <PlusIcon className='size-4' />

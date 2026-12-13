@@ -21,6 +21,7 @@ export function FilterImage({ imagePath, version }: FilterImageProps) {
       width={36}
       height={36}
       unoptimized
+      className='shrink-0'
     />
   );
 }

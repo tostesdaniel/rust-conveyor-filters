@@ -40,7 +40,7 @@ export function FiltersTreeSkeleton() {
           </div>
 
           {/* Subcategory */}
-          <div className='ml-6 border-l border-border py-6 pl-6'>
+          <div className='ml-2 border-l border-border py-6 pl-3 sm:ml-6 sm:pl-6'>
             <CategoryHeadingSkeleton />
             <div className='mt-6 grid grid-cols-1 gap-5 min-[680px]:grid-cols-2 sm:gap-6 lg:grid-cols-3'>
               {[...Array(2)].map((_, i) => (
@@ -63,7 +63,7 @@ export default function MyFiltersLoading() {
       </div>
 
       <Tabs defaultValue='your-filters' className='mt-4'>
-        <TabsList>
+        <TabsList className='max-[400px]:**:data-[slot=tabs-trigger]:px-1.5 max-[400px]:**:data-[slot=tabs-trigger]:text-xs'>
           <TabsTrigger disabled value='your-filters'>
             Your Filters
           </TabsTrigger>

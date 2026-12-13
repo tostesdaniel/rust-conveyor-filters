@@ -1,4 +1,9 @@
-import { format, formatDistanceToNowStrict } from "date-fns";
+import { formatNumber } from "@/utils/format";
+import {
+  differenceInMinutes,
+  format,
+  formatDistanceToNowStrict,
+} from "date-fns";
 import { ArrowBigUpDashIcon, ClockFadingIcon, GitForkIcon } from "lucide-react";
 
 import type { PublicFilterListDTO } from "@/types/filter";
@@ -11,6 +16,11 @@ import {
 } from "@/components/ui/tooltip";
 import { ExportConveyorFilter } from "@/components/features/conveyor/export-conveyor-filter";
 import ViewFilter from "@/components/features/filters/components/view-filter";
+
+function formatUpdatedAt(updatedAt: PublicFilterListDTO["updatedAt"]) {
+  if (differenceInMinutes(Date.now(), updatedAt) < 1) return "just now";
+  return formatDistanceToNowStrict(updatedAt, { addSuffix: true });
+}
 
 export function FilterCardFooter({ filter }: { filter: PublicFilterListDTO }) {
   return (
@@ -36,7 +46,7 @@ export function FilterCardFooter({ filter }: { filter: PublicFilterListDTO }) {
             <span className='text-xs font-medium tracking-wide text-muted-foreground/75 uppercase'>
               Updated:
             </span>
-            <span>{formatDistanceToNowStrict(filter.updatedAt)} ago</span>
+            <span>{formatUpdatedAt(filter.updatedAt)}</span>
           </TooltipTrigger>
           <TooltipContent>{format(filter.updatedAt, "PPpp")}</TooltipContent>
         </Tooltip>
@@ -73,12 +83,14 @@ export function FilterCardFooter({ filter }: { filter: PublicFilterListDTO }) {
               <span className='text-xs font-medium tracking-wide text-muted-foreground/75 uppercase'>
                 Remixes:
               </span>
-              <span className='tabular-nums'>{filter.remixCount}</span>
+              <span className='tabular-nums'>
+                {formatNumber(filter.remixCount)}
+              </span>
             </TooltipTrigger>
             <TooltipContent>
               {filter.remixCount === 1
                 ? "1 person remixed this filter"
-                : `${filter.remixCount} people remixed this filter`}
+                : `${formatNumber(filter.remixCount)} people remixed this filter`}
             </TooltipContent>
           </Tooltip>
         )}

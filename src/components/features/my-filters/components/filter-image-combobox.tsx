@@ -62,7 +62,7 @@ const FilterImageCombobox = React.memo(
 
     if (isDesktop) {
       return (
-        <div className='flex items-center gap-x-3'>
+        <div className='flex min-w-0 items-center gap-x-3'>
           <FilterImage imagePath={selectedImage} version={selectedVersion} />
           <Popover open={open} onOpenChange={setOpen}>
             <FormControl>
@@ -74,15 +74,17 @@ const FilterImageCombobox = React.memo(
                     aria-expanded={open}
                     aria-controls={listboxId}
                     className={cn(
-                      "w-[300px] justify-between",
+                      "w-full max-w-[300px] min-w-0 shrink justify-between",
                       !field.value && "text-muted-foreground",
                     )}
                   />
                 }
               >
-                {field.value
-                  ? items.find((item) => item.imagePath === field.value)?.name
-                  : "Select item"}
+                <span className='truncate'>
+                  {field.value
+                    ? items.find((item) => item.imagePath === field.value)?.name
+                    : "Select item"}
+                </span>
                 <ChevronsUpDown className='opacity-50' />
               </PopoverTrigger>
             </FormControl>
@@ -101,7 +103,7 @@ const FilterImageCombobox = React.memo(
 
     return (
       <Drawer open={open} onOpenChange={setOpen}>
-        <div className='flex items-center gap-x-3'>
+        <div className='flex min-w-0 items-center gap-x-3'>
           <FilterImage imagePath={selectedImage} version={selectedVersion} />
           <DrawerTrigger
             render={
@@ -111,15 +113,17 @@ const FilterImageCombobox = React.memo(
                 aria-expanded={open}
                 aria-controls={listboxId}
                 className={cn(
-                  "w-[300px] justify-between",
+                  "w-full max-w-[300px] min-w-0 shrink justify-between",
                   !field.value && "text-muted-foreground",
                 )}
               />
             }
           >
-            {field.value
-              ? items.find((item) => item.imagePath === field.value)?.name
-              : "Select item"}
+            <span className='truncate'>
+              {field.value
+                ? items.find((item) => item.imagePath === field.value)?.name
+                : "Select item"}
+            </span>
             <ChevronsUpDown className='opacity-50' />
           </DrawerTrigger>
         </div>

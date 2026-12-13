@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { categoryMapping } from "@/utils/category-mapping";
+import { formatNumber } from "@/utils/format";
 import { trackEvent } from "@/utils/rybbit";
 import { EyeIcon } from "lucide-react";
 
@@ -115,8 +116,10 @@ export default function ViewFilter({
         <DialogTrigger render={<TriggerButton variant={variant} />} />
         <DialogContent className='sm:max-w-2xl'>
           <DialogHeader>
-            <DialogTitle>{filter.name}</DialogTitle>
-            <DialogDescription>{filter.description}</DialogDescription>
+            <DialogTitle className='wrap-anywhere'>{filter.name}</DialogTitle>
+            <DialogDescription className='wrap-anywhere'>
+              {filter.description}
+            </DialogDescription>
           </DialogHeader>
           <ScrollArea
             className='h-[360px]'
@@ -145,12 +148,14 @@ export default function ViewFilter({
       <DrawerTrigger render={<TriggerButton variant={variant} />} />
       <DrawerContent>
         <DrawerHeader className='pb-4 text-left'>
-          <DrawerTitle>{filter.name}</DrawerTitle>
-          <DrawerDescription>{filter.description}</DrawerDescription>
+          <DrawerTitle className='wrap-anywhere'>{filter.name}</DrawerTitle>
+          <DrawerDescription className='wrap-anywhere'>
+            {filter.description}
+          </DrawerDescription>
         </DrawerHeader>
         <ScrollArea
-          className='h-[360px]'
-          viewportClassName='snap-y snap-mandatory scroll-pt-0.5'
+          className='flex h-[360px] min-h-0 flex-col'
+          viewportClassName='h-auto min-h-0 flex-1 snap-y snap-mandatory scroll-pt-0.5'
         >
           <div className='px-4 py-0.5'>
             <ul className='grid grid-cols-3 gap-x-4 gap-y-6 min-[414px]:grid-cols-4 min-[520px]:grid-cols-5'>
@@ -212,22 +217,22 @@ const FilterItem = ({ filterItem }: { filterItem: FilterItemDTO }) => {
         </Tooltip>
       </TooltipProvider>
       <div className='mt-1 text-xs font-medium text-muted-foreground'>
-        <div className='flex max-w-20 justify-between'>
-          <span className='flex-1'>Max:</span>{" "}
-          <p className='font-semibold tracking-tighter text-primary tabular-nums'>
-            {filterItem.max === 0 ? "-" : filterItem.max}
+        <div className='flex max-w-20 flex-wrap justify-between'>
+          <span>Max:</span>{" "}
+          <p className='ml-auto font-semibold tracking-tighter text-primary tabular-nums'>
+            {filterItem.max === 0 ? "-" : formatNumber(filterItem.max)}
           </p>
         </div>
-        <div className='flex max-w-20 justify-between'>
-          <span className='flex-1'>Buffer:</span>{" "}
-          <p className='font-semibold tracking-tighter text-primary tabular-nums'>
-            {filterItem.buffer === 0 ? "-" : filterItem.buffer}
+        <div className='flex max-w-20 flex-wrap justify-between'>
+          <span>Buffer:</span>{" "}
+          <p className='ml-auto font-semibold tracking-tighter text-primary tabular-nums'>
+            {filterItem.buffer === 0 ? "-" : formatNumber(filterItem.buffer)}
           </p>
         </div>
-        <div className='flex max-w-20 justify-between'>
-          <span className='flex-1'>Min:</span>{" "}
-          <p className='font-semibold tracking-tighter text-primary tabular-nums'>
-            {filterItem.min === 0 ? "-" : filterItem.min}
+        <div className='flex max-w-20 flex-wrap justify-between'>
+          <span>Min:</span>{" "}
+          <p className='ml-auto font-semibold tracking-tighter text-primary tabular-nums'>
+            {filterItem.min === 0 ? "-" : formatNumber(filterItem.min)}
           </p>
         </div>
       </div>

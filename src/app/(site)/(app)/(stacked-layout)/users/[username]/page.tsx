@@ -6,6 +6,7 @@ import {
 } from "@/data/creator-public";
 import { api, HydrateClient } from "@/trpc/server";
 import { clerkUserToAuthorDisplay } from "@/utils/enrich-filter";
+import { formatCount } from "@/utils/format";
 
 import { siteConfig } from "@/config/site";
 import { findClerkUserByUsername } from "@/lib/public-creator";
@@ -15,8 +16,6 @@ import {
 } from "@/components/features/creator-profile/creator-library-summary";
 import { CreatorProfileJsonLd } from "@/components/features/creator-profile/creator-profile-json-ld";
 import { CreatorProfileView } from "@/components/features/creator-profile/creator-profile-view";
-
-const nf = new Intl.NumberFormat("en-US");
 
 type CreatorProfilePageProps = {
   params: Promise<{ username: string }>;
@@ -42,7 +41,7 @@ export async function generateMetadata({
 
   let description = `Browse public conveyor filters by ${display} (@${user.username}).`;
   if (stats.publicFilterCount > 0) {
-    description += ` ${nf.format(stats.publicFilterCount)} public filters, ${nf.format(stats.totalViews)} views.`;
+    description += ` ${formatCount(stats.publicFilterCount, "public filter", "public filters")}, ${formatCount(stats.totalViews, "view", "views")}.`;
     if (synopsis) {
       description += ` ${synopsis}`;
     }

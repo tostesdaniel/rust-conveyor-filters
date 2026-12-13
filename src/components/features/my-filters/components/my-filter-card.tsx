@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { invalidateMyFilters } from "@/trpc/invalidate";
 import { api } from "@/trpc/react";
+import { formatCount } from "@/utils/format";
 import { trackEvent } from "@/utils/rybbit";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -46,6 +47,7 @@ import ViewFilter from "@/components/features/filters/components/view-filter";
 import { OutputContainerIcon } from "@/components/features/filters/filter-card/output-container-icon";
 import { CategoryDropdownCheckbox } from "@/components/features/my-filters/categories/category-dropdown-checkbox";
 import { ClearFilterCategory } from "@/components/features/my-filters/categories/clear-filter-category";
+import { ClampedFilterName } from "@/components/features/my-filters/components/clamped-filter-name";
 import { filterDraggableId } from "@/components/features/my-filters/hooks/use-sortable-hierarchy";
 import { DeleteSharedFilterDialog } from "@/components/features/my-filters/shared-filters/delete-shared-filter-dialog";
 import { PrivateShareDropdownItem } from "@/components/features/my-filters/shared-filters/private-share-dropdown-item";
@@ -121,7 +123,7 @@ export function MyFilterCard({
       ref={setNodeRef}
       data-filter-id={filter.id}
       style={style}
-      className='relative col-span-1 flex min-w-[300px] overflow-visible rounded-md shadow-xs'
+      className='relative col-span-1 flex min-w-0 overflow-visible rounded-md shadow-xs'
     >
       {isOwner && (
         <button
@@ -151,27 +153,30 @@ export function MyFilterCard({
         />
       </div>
       <div className='flex flex-1 items-center justify-between overflow-hidden rounded-r-md border-2 border-l-0 border-card-foreground/70'>
-        <div className='flex-1 overflow-hidden px-4 py-2 text-sm'>
-          {isFilterShared ? (
-            <p className='overflow-hidden font-medium text-ellipsis text-foreground/85 transition-colors hover:text-foreground'>
-              {filter.name}
-            </p>
-          ) : (
-            <Link
-              href={`/my-filters/edit/${filter.id}`}
-              className='block overflow-hidden font-medium text-ellipsis text-foreground/85 transition-colors hover:text-foreground'
-              onClick={() => {
-                trackEvent("my_filter_edit_clicked", {
-                  filterId: filter.id,
-                  source: "name",
-                });
-              }}
-            >
-              {filter.name}
-            </Link>
-          )}
+        <div className='min-w-0 flex-1 overflow-hidden px-3 py-2 text-sm sm:px-4'>
+          <ClampedFilterName
+            name={filter.name}
+            render={
+              isFilterShared ? (
+                <p className='font-medium text-foreground/85 transition-colors hover:text-foreground' />
+              ) : (
+                <Link
+                  href={`/my-filters/edit/${filter.id}`}
+                  className='block font-medium text-foreground/85 transition-colors hover:text-foreground'
+                  onClick={() => {
+                    trackEvent("my_filter_edit_clicked", {
+                      filterId: filter.id,
+                      source: "name",
+                    });
+                  }}
+                />
+              )
+            }
+          />
           <div className='flex items-center gap-1.5'>
-            <p className='text-muted-foreground'>{`${filter.filterItems.length} items`}</p>
+            <p className='text-muted-foreground'>
+              {formatCount(filter.filterItems.length, "item", "items")}
+            </p>
             <OutputContainerIcon container={filter.outputContainer} />
           </div>
           {showSharedSourceNote && (
@@ -180,7 +185,7 @@ export function MyFilterCard({
             </p>
           )}
         </div>
-        <div className='flex items-center gap-x-2 pr-2'>
+        <div className='flex shrink-0 items-center gap-x-2 pr-2'>
           <div className='flex items-center gap-x-4'>
             {isFilterShared && <ViewFilter filter={filter} variant='icon' />}
             <ExportConveyorFilter

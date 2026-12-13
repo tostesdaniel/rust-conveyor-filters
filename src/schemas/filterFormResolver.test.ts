@@ -1,10 +1,9 @@
+import {
+  createFilterSchema,
+  type CreateFilterInput,
+} from "@/schemas/filterFormSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { describe, expect, it } from "vitest";
-
-import {
-  type CreateFilterInput,
-  createFilterSchema,
-} from "@/schemas/filterFormSchema";
 
 // A wrong path renders the message under no input at all, which is mostly what
 // these guard.
@@ -55,10 +54,18 @@ describe("createFilterSchema through zodResolver", () => {
     expect(result.errors.items?.message).toBe("You must have at least 1 item");
   });
 
+  it.each([
+    [1.5, "Must be a whole number"],
+    [-1, "Must be 0 or more"],
+    [3e9, "Too large"],
+  ])("reports an amount of %d under its own input", async (max, message) => {
+    const [row] = valid().items;
+    const result = await resolve(valid({ items: [{ ...row, max }] }));
+    expect(result.errors.items?.[0]?.max?.message).toBe(message);
+  });
+
   it("lands the public-filter name check on the name field", async () => {
-    const result = await resolve(
-      valid({ isPublic: true, name: "Мой фильтр" }),
-    );
+    const result = await resolve(valid({ isPublic: true, name: "Мой фильтр" }));
     expect(result.errors.name?.message).toMatch(/English letters only/);
   });
 

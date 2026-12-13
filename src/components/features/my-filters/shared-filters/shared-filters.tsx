@@ -89,7 +89,7 @@ export function SharedFilters() {
                 {subCategories.map(({ id, name, filters }) => (
                   <div
                     key={`${senderUsername}'s-subcategory-${id}`}
-                    className='ml-6 border-l border-border py-6 pl-6'
+                    className='ml-2 border-l border-border py-6 pl-3 sm:ml-6 sm:pl-6'
                   >
                     <CategoryHeading title={name} filters={filters} />
                     <FilterGrid filters={filters} />

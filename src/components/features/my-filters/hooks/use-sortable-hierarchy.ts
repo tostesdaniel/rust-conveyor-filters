@@ -8,7 +8,6 @@ import {
   KeyboardSensor,
   PointerSensor,
   pointerWithin,
-  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -115,9 +114,6 @@ export function useSortableHierarchy() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 200, tolerance: 5 },
-    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -475,7 +471,21 @@ export function useSortableHierarchy() {
     if (uncategorizedQuery.data) setLocalUncategorized(uncategorizedQuery.data);
   }
 
+  const failedQueries = [hierarchyQuery, uncategorizedQuery].filter(
+    (query) => query.isError && !query.data,
+  );
+  const hasData = !!hierarchyQuery.data && !!uncategorizedQuery.data;
+  const isLocalEmpty =
+    localCategories.length === 0 && localUncategorized.length === 0;
+  const isServerEmpty =
+    !hierarchyQuery.data?.length && !uncategorizedQuery.data?.length;
+
   return {
+    isError: failedQueries.length > 0,
+    isPending: !hasData || (isLocalEmpty && !isServerEmpty),
+    retry: () => {
+      for (const query of failedQueries) void query.refetch();
+    },
     categories: localCategories,
     uncategorizedFilters: localUncategorized,
     uncategorizedPosition:

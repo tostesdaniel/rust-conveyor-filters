@@ -44,22 +44,24 @@ export function CategoryHeading({
 
   return (
     <div className='border-b border-border pb-5 sm:flex sm:items-center sm:justify-between'>
-      <div className='flex items-center gap-1.5'>
+      <div className='flex min-w-0 items-center gap-1.5'>
         {dragHandleRef && (
           <button
             type='button'
             ref={dragHandleRef}
             {...dragHandleProps}
-            className='cursor-grab rounded p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing'
+            className='relative shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground after:absolute after:-inset-2.5 hover:text-foreground active:cursor-grabbing'
             aria-label={`Drag ${title}`}
           >
             <GripVertical className='size-4' aria-hidden='true' />
           </button>
         )}
-        <h2 className='text-base leading-6 font-semibold'>{title}</h2>
+        <h2 className='min-w-0 text-base leading-6 font-semibold wrap-anywhere'>
+          {title}
+        </h2>
       </div>
       {withAction && (
-        <div className='mt-3 flex items-center gap-x-2 sm:mt-0 sm:ml-4'>
+        <div className='mt-3 flex shrink-0 items-center gap-x-2 sm:mt-0 sm:ml-4'>
           <CreateCategoryDialog parentId={null}>
             <Button type='button' variant='ghost'>
               <PlusIcon />
@@ -78,7 +80,7 @@ export function CategoryHeading({
         </div>
       )}
       {!withAction && categoryId && (
-        <div className='flex items-center gap-2'>
+        <div className='flex shrink-0 items-center gap-2'>
           {canCreateSubcategory && !isSubCategory && (
             <CreateCategoryDialog parentId={categoryId}>
               <Button type='button' variant='ghost'>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { EngagementPill } from "@/components/features/donation/engagement-pill";
 import { DesktopNav } from "@/components/layout/desktop-nav";
 import { HeaderAuth } from "@/components/layout/header-auth";
@@ -35,20 +35,19 @@ export function Header() {
         </div>
         <DesktopNav className='hidden lg:ml-6 lg:flex lg:gap-x-8' />
         <div className='flex flex-1 items-center justify-end gap-2'>
-          <EngagementPill className='hidden min-[800px]:inline-flex' />
+          <EngagementPill className='hidden min-[800px]:max-lg:inline-flex xl:inline-flex' />
           <div className='flex items-center gap-0.5'>
             <nav className='flex items-center gap-0.5'>
               <RepoStarsButton />
-              <Button variant='ghost' size='icon' className='size-9'>
-                <a
-                  href={siteConfig.links.discord}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                >
-                  <Icons.Discord />
-                  <span className='sr-only'>Discord</span>
-                </a>
-              </Button>
+              <a
+                href={siteConfig.links.discord}
+                target='_blank'
+                rel='noopener noreferrer'
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
+              >
+                <Icons.Discord />
+                <span className='sr-only'>Discord</span>
+              </a>
             </nav>
             <ModeToggle />
           </div>

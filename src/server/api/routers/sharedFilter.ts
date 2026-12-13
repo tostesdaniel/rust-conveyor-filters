@@ -53,16 +53,13 @@ export const sharedFilterRouter = createTRPCRouter({
     const senderIds = [...new Set(sharedFiltersResult.map((f) => f.senderId))];
     const senderUsernames = await Promise.all(
       senderIds.map(async (senderId) => {
-        const { username } = await client.users.getUser(senderId);
-        return { senderId, username };
+        const sender = await client.users.getUser(senderId).catch(() => null);
+        return { senderId, username: sender?.username };
       }),
     );
 
     const senderMap = Object.fromEntries(
-      senderUsernames.map(({ senderId, username }) => [
-        senderId,
-        username as string,
-      ]),
+      senderUsernames.map(({ senderId, username }) => [senderId, username]),
     );
 
     const structuredData = sharedFiltersResult.reduce(

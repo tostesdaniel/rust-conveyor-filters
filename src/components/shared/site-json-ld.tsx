@@ -1,5 +1,6 @@
 import type { Graph, SearchAction } from "schema-dts";
 
+import { urlKeys } from "@/config/search-params";
 import { siteConfig } from "@/config/site";
 import { JsonLd } from "@/components/shared/json-ld";
 
@@ -35,7 +36,7 @@ export function SiteJsonLd() {
           "@type": "SearchAction",
           target: {
             "@type": "EntryPoint",
-            urlTemplate: `${siteConfig.url}/filters?q={search_term_string}`,
+            urlTemplate: `${siteConfig.url}/filters?${urlKeys.search}={search_term_string}`,
           },
           "query-input": "required name=search_term_string",
         } as SearchAction,

@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useCallback, useState, useTransition } from "react";
+import React, { useCallback, useState } from "react";
 import { searchItems } from "@/utils/item-search";
 import { trackEvent } from "@/utils/rybbit";
 import { CirclePlusIcon, XIcon } from "lucide-react";
-import { throttle } from "nuqs";
 import { toast } from "sonner";
 
+import { MAX_BROWSE_ITEMS } from "@/config/search-params";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { useGetItems } from "@/hooks/use-get-items";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useSearchParams } from "@/hooks/useSearchParams";
 import { cn } from "@/lib/utils";
 import { items } from "@/db/schema";
 import { Button } from "@/components/ui/button";
@@ -49,22 +49,14 @@ import { ItemIcon } from "@/components/shared/item-icon";
 
 export function ItemsSelection() {
   const { data: itemsData, isLoading: itemsLoading } = useGetItems();
-  const [{ items }, setSearchParams] = useSearchParams();
-  const [isLoading, startTransition] = useTransition();
+  const [{ items }, setSearchParams] = useFilterSearchParams();
 
   const handleRemoveItem = useCallback(
     (item: string) => {
       trackEvent("browse_item_removed", { item });
       const newItems =
         items && items.length > 1 ? items.filter((i) => i !== item) : null;
-      setSearchParams(
-        { items: newItems },
-        {
-          startTransition,
-          shallow: false,
-          limitUrlUpdates: throttle(500),
-        },
-      );
+      void setSearchParams({ items: newItems });
     },
     [items, setSearchParams],
   );
@@ -110,15 +102,8 @@ export function ItemsSelection() {
                       className='h-8'
                       render={
                         <div
-                          className={cn(
-                            "group relative pr-7",
-                            isLoading && "pointer-events-none opacity-50",
-                          )}
-                          onClick={() => {
-                            if (!isLoading) {
-                              handleRemoveItem(item);
-                            }
-                          }}
+                          className='group relative pr-7'
+                          onClick={() => handleRemoveItem(item)}
                         />
                       }
                     >
@@ -127,15 +112,12 @@ export function ItemsSelection() {
                         variant='destructive'
                         size='icon'
                         className='absolute top-[9px] right-1.5 size-3.5 shadow-none group-hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40'
-                        disabled={isLoading}
                       >
                         <XIcon
                           className='size-3'
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (!isLoading) {
-                              handleRemoveItem(item);
-                            }
+                            handleRemoveItem(item);
                           }}
                         />
                       </Button>
@@ -158,8 +140,7 @@ function ItemsCombobox({
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const { data: itemsData } = useGetItems();
-  const [{ items }, setSearchParams] = useSearchParams();
-  const [isLoading, startTransition] = useTransition();
+  const [{ items }, setSearchParams] = useFilterSearchParams();
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
   const handleSelectItem = useCallback(
@@ -171,7 +152,7 @@ function ItemsCombobox({
       category: string;
       imagePath: string;
     }) => {
-      if (items && items.length >= 5) {
+      if (items && items.length >= MAX_BROWSE_ITEMS) {
         return toast.warning("Item limit reached", {
           description: "You can only select up to 5 items at a time.",
         });
@@ -179,16 +160,8 @@ function ItemsCombobox({
 
       trackEvent("browse_item_added", { item: item.name });
       setInputValue("");
-      setSearchParams(
-        { items: [...(items || []), item.name] },
-        {
-          startTransition,
-          shallow: false,
-          limitUrlUpdates: throttle(500),
-        },
-      ).then(() => {
-        setOpen(false);
-      });
+      void setSearchParams({ items: [...(items || []), item.name] });
+      setOpen(false);
     },
     [items, setSearchParams],
   );
@@ -209,7 +182,6 @@ function ItemsCombobox({
         "w-full justify-start gap-2 px-2 font-normal text-muted-foreground",
         className,
       )}
-      disabled={isLoading}
       {...props}
     />
   );
@@ -220,7 +192,6 @@ function ItemsCombobox({
         value={inputValue}
         onValueChange={setInputValue}
         placeholder='Select items...'
-        disabled={isLoading}
       />
 
       <CommandList>
@@ -231,7 +202,6 @@ function ItemsCombobox({
                 key={item.itemId}
                 className='cursor-pointer'
                 onSelect={() => handleSelectItem(item)}
-                disabled={isLoading}
               >
                 <Item item={item} />
               </CommandItem>

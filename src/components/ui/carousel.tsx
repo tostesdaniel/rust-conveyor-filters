@@ -138,7 +138,10 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden"
+      className={cn(
+        "touch-pinch-zoom overflow-hidden",
+        orientation === "horizontal" ? "touch-pan-y" : "touch-pan-x"
+      )}
       data-slot="carousel-content"
     >
       <div

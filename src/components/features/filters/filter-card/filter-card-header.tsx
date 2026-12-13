@@ -12,14 +12,21 @@ import { ShareButton } from "@/components/features/filters/filter-card/share-but
 export function FilterCardHeader({ filter }: { filter: PublicFilterListDTO }) {
   return (
     <CardHeader className='grid-cols-1 content-start'>
-      <div className='flex items-center justify-between gap-2'>
-        <div className='flex min-w-0 items-center gap-2'>
-          <OutputContainerIcon container={filter.outputContainer} size={28} />
-          <CardTitle className='min-w-0 text-2xl wrap-break-word'>
+      <div className='flex flex-wrap justify-between gap-x-2 @md/card-header:flex-nowrap'>
+        <div className='flex min-w-0 items-start gap-2'>
+          {filter.outputContainer && (
+            <div className='mt-1 shrink-0'>
+              <OutputContainerIcon
+                container={filter.outputContainer}
+                size={28}
+              />
+            </div>
+          )}
+          <CardTitle className='min-w-0 text-2xl wrap-anywhere'>
             {filter.name}
           </CardTitle>
         </div>
-        <div className='-mr-3 flex items-center gap-1 self-start'>
+        <div className='-mr-3 ml-auto flex items-center gap-1 self-start'>
           <ShareButton filterId={filter.id} />
           <RemixButton filterId={filter.id} iconOnly />
           <BookmarkToggle filterId={filter.id} />

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "@/trpc/react";
+import { toItemAmount } from "@/utils/parse-amount";
 import { Upload } from "lucide-react";
 import { type FieldValues, type UseFieldArrayReplace } from "react-hook-form";
 import { z } from "zod";
@@ -106,17 +107,17 @@ export function ImportButton({ onImport, ...props }: ImportButtonProps) {
             category: matchedItem.category,
             imagePath: matchedItem.imagePath,
             iconVersion: matchedItem.iconVersion,
-            max: item.MaxAmountInOutput,
-            buffer: item.BufferAmount,
-            min: item.MinAmountInInput,
+            max: toItemAmount(item.MaxAmountInOutput),
+            buffer: toItemAmount(item.BufferAmount),
+            min: toItemAmount(item.MinAmountInInput),
           };
         } else if (matchedCategory) {
           return {
             categoryId: matchedCategory.id,
             name: matchedCategory.name,
-            max: item.MaxAmountInOutput,
-            buffer: item.BufferAmount,
-            min: item.MinAmountInInput,
+            max: toItemAmount(item.MaxAmountInOutput),
+            buffer: toItemAmount(item.BufferAmount),
+            min: toItemAmount(item.MinAmountInInput),
           };
         }
         return null;

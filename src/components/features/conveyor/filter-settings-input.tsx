@@ -64,7 +64,7 @@ export function FilterSettingsInput({
   return (
     <FormItem>
       <div className='mt-2 flex rounded-md'>
-        <FormLabel className='inline-flex h-9 w-16 flex-none items-center rounded-l-md border border-r-0 border-input px-3 text-muted-foreground'>
+        <FormLabel className='inline-flex h-9 w-16 flex-none items-center rounded-l-md border border-r-0 border-input px-3 text-muted-foreground pointer-coarse:w-15 pointer-coarse:px-2'>
           {label}
         </FormLabel>
         <div className='relative min-w-0 flex-1'>
@@ -74,6 +74,8 @@ export function FilterSettingsInput({
                 type='text'
                 id={id}
                 placeholder='0'
+                autoComplete='off'
+                autoCapitalize='none'
                 className={cn(
                   "rounded-none border-r-0 pl-7 text-end focus-visible:ring-2 focus-visible:ring-offset-0 focus-visible:ring-inset",
                   warned && "text-yellow-600 dark:text-yellow-400",
@@ -91,7 +93,7 @@ export function FilterSettingsInput({
             type='button'
             size='icon'
             aria-label={`Increment ${label}`}
-            className='size-4.5 rounded-none rounded-tr-md border-0'
+            className='size-4.5 rounded-none rounded-tr-md border-0 pointer-coarse:w-7'
             onClick={() => handleValueChange(index, "increment", property)}
           >
             <ChevronUp className='size-4' />
@@ -100,7 +102,7 @@ export function FilterSettingsInput({
             type='button'
             size='icon'
             aria-label={`Decrement ${label}`}
-            className='size-4.5 rounded-none rounded-br-md border-0'
+            className='size-4.5 rounded-none rounded-br-md border-0 pointer-coarse:w-7'
             onClick={() => handleValueChange(index, "decrement", property)}
           >
             <ChevronDown className='size-4' />

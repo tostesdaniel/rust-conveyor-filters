@@ -50,7 +50,7 @@ export function CategoryHeading({
             type='button'
             ref={dragHandleRef}
             {...dragHandleProps}
-            className='cursor-grab rounded p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing'
+            className='relative cursor-grab touch-none rounded p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing after:absolute after:-inset-2.5'
             aria-label={`Drag ${title}`}
           >
             <GripVertical className='size-4' aria-hidden='true' />

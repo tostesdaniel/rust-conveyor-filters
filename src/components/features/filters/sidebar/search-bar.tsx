@@ -47,6 +47,7 @@ export function SearchBar() {
             value={search}
             onChange={(e) => void setSearchParams({ search: e.target.value })}
             maxLength={MAX_SEARCH_LENGTH}
+            enterKeyHint='search'
           />
           <TooltipTrigger className='absolute top-1/2 right-2 size-4 -translate-y-1/2'>
             <InfoIcon className='size-4 text-muted-foreground' />

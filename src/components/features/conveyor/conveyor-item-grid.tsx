@@ -8,7 +8,7 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -37,8 +37,8 @@ function startsOnItem(target: EventTarget | null) {
   return !(target instanceof Element && target.closest(CONTROLS));
 }
 
-class ItemPointerSensor extends PointerSensor {
-  static activators = PointerSensor.activators.map((activator) => ({
+class ItemMouseSensor extends MouseSensor {
+  static activators = MouseSensor.activators.map((activator) => ({
     ...activator,
     handler: (...args: Parameters<typeof activator.handler>) =>
       startsOnItem(args[0].nativeEvent.target) && activator.handler(...args),
@@ -82,7 +82,7 @@ export function ConveyorItemGrid({
   const dndId = useId();
   const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
   const sensors = useSensors(
-    useSensor(ItemPointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(ItemMouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(ItemTouchSensor, {
       activationConstraint: { delay: 200, tolerance: 5 },
     }),

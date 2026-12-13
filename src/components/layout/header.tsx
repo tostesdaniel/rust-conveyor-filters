@@ -35,7 +35,7 @@ export function Header() {
         </div>
         <DesktopNav className='hidden lg:ml-6 lg:flex lg:gap-x-8' />
         <div className='flex flex-1 items-center justify-end gap-2'>
-          <EngagementPill className='hidden min-[800px]:inline-flex' />
+          <EngagementPill className='hidden min-[800px]:max-lg:inline-flex xl:inline-flex' />
           <div className='flex items-center gap-0.5'>
             <nav className='flex items-center gap-0.5'>
               <RepoStarsButton />

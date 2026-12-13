@@ -65,5 +65,5 @@ export function librarySynopsisLine(
       : `Spans ${nf.format(n)} public categories.`;
   }
 
-  return `${nf.format(categoryCountWithFilters)} categories and ${nf.format(uncategorizedCount)} uncategorized.`;
+  return `${nf.format(categoryCountWithFilters)} ${categoryCountWithFilters === 1 ? "category" : "categories"} and ${nf.format(uncategorizedCount)} uncategorized.`;
 }

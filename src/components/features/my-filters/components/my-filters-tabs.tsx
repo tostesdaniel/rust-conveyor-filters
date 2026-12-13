@@ -17,8 +17,8 @@ export function MyFiltersTabs() {
         trackEvent("my_filters_tab_changed", { tab: value });
       }}
     >
-      <div className='inline-flex flex-col items-end gap-2 min-[412px]:items-start min-[600px]:flex-row sm:items-center sm:justify-between'>
-        <TabsList>
+      <div className='flex flex-col items-start gap-2 min-[600px]:flex-row sm:items-center'>
+        <TabsList className='max-[400px]:**:data-[slot=tabs-trigger]:px-1.5 max-[400px]:**:data-[slot=tabs-trigger]:text-xs'>
           <TabsTrigger value='your-filters'>Your Filters</TabsTrigger>
           <TabsTrigger value='saved-filters'>Saved Filters</TabsTrigger>
           <TabsTrigger value='shared-filters'>Shared With You</TabsTrigger>

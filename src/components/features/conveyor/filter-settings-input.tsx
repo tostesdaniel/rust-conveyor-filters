@@ -1,10 +1,20 @@
+import { useState } from "react";
+import { parseAmount } from "@/utils/parse-amount";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 
-import { FilterSettingsFieldDescription } from "@/config/constants";
+import {
+  FilterSettingsFieldDescription,
+  MAX_ITEM_AMOUNT,
+} from "@/config/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { FormControl, FormItem, FormLabel } from "@/components/ui/form";
+import {
+  FormControl,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { FilterSettingsTooltip } from "@/components/features/conveyor/filter-settings-tooltip";
 import {
@@ -18,6 +28,8 @@ interface FilterSettingsInputProps {
   index: number;
   property: "max" | "min" | "buffer";
   messages?: readonly RowMessage[];
+  value: number;
+  onBlur: () => void;
 }
 
 function getTooltipText(property: "max" | "min" | "buffer") {
@@ -36,9 +48,12 @@ export function FilterSettingsInput({
   index,
   property,
   messages = [],
+  value,
+  onBlur,
   ...field
 }: FilterSettingsInputProps) {
   const { setValue, getValues } = useFormContext();
+  const [typedText, setTypedText] = useState<string | null>(null);
   const warned = messages.some((message) => message.tone === "warning");
 
   const handleValueChange = (
@@ -49,16 +64,23 @@ export function FilterSettingsInput({
     const currentValue = parseInt(getValues(`items.${index}.${property}`), 10);
     const validValue = isNaN(currentValue) ? 0 : currentValue;
     const change = action === "increment" ? 1 : -1;
-    const newValue = Math.max(0, validValue + change);
+    const newValue = Math.min(
+      Math.max(0, validValue + change),
+      MAX_ITEM_AMOUNT,
+    );
 
+    setTypedText(null);
     setValue(`items.${index}.${property}`, newValue, { shouldDirty: true });
   };
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = event.target.value;
-    const numericValue = isNaN(Number(inputValue)) ? 0 : Number(inputValue);
+    const text = event.target.value;
+    const amount = parseAmount(text);
+    if (amount === null) return;
 
-    setValue(`items.${index}.${property}`, numericValue, { shouldDirty: true });
+    const showAmount = /[km]\s*$/i.test(text) || amount === MAX_ITEM_AMOUNT;
+    setTypedText(showAmount ? null : text);
+    setValue(`items.${index}.${property}`, amount, { shouldDirty: true });
   };
 
   return (
@@ -81,6 +103,11 @@ export function FilterSettingsInput({
                   warned && "text-yellow-600 dark:text-yellow-400",
                 )}
                 {...field}
+                value={typedText ?? value}
+                onBlur={() => {
+                  setTypedText(null);
+                  onBlur();
+                }}
                 onFocus={handleInputFocus}
                 onChange={handleInputChange}
               />
@@ -109,6 +136,7 @@ export function FilterSettingsInput({
           </Button>
         </div>
       </div>
+      <FormMessage />
     </FormItem>
   );
 }

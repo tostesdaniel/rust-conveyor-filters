@@ -1,11 +1,17 @@
+"use client";
+
+import { useState } from "react";
 import type {
   CreatorPublicCategory,
   CreatorPublicHierarchy,
 } from "@/data/creator-public";
 
 import type { PublicFilterListDTO } from "@/types/filter";
+import { Button } from "@/components/ui/button";
 import { FilterCard } from "@/components/features/filters/filter-card/filter-card";
 import { Typography } from "@/components/shared/typography";
+
+const FILTERS_PER_STEP = 12;
 
 function CategorySectionTitle({
   title,
@@ -18,8 +24,8 @@ function CategorySectionTitle({
     <h2
       className={
         nested
-          ? "text-sm leading-6 font-semibold text-muted-foreground"
-          : "text-lg leading-7 font-semibold tracking-tight sm:text-xl"
+          ? "text-sm leading-6 font-semibold wrap-anywhere text-muted-foreground"
+          : "text-lg leading-7 font-semibold tracking-tight wrap-anywhere sm:text-xl"
       }
     >
       {title}
@@ -28,17 +34,33 @@ function CategorySectionTitle({
 }
 
 function FilterGrid({ filters }: { filters: PublicFilterListDTO[] }) {
+  const [visibleCount, setVisibleCount] = useState(FILTERS_PER_STEP);
+  const hiddenCount = filters.length - visibleCount;
+
   return (
-    <ul className='mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2'>
-      {filters.map((filter) => (
-        <li
-          key={filter.id}
-          className='row-span-3 grid grid-cols-1 grid-rows-subgrid'
-        >
-          <FilterCard filter={filter} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className='mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2'>
+        {filters.slice(0, visibleCount).map((filter) => (
+          <li
+            key={filter.id}
+            className='row-span-3 grid grid-cols-1 grid-rows-subgrid'
+          >
+            <FilterCard filter={filter} />
+          </li>
+        ))}
+      </ul>
+      {hiddenCount > 0 && (
+        <div className='mt-6 text-center'>
+          <Button
+            type='button'
+            variant='outline'
+            onClick={() => setVisibleCount((count) => count + FILTERS_PER_STEP)}
+          >
+            Show more ({hiddenCount} left)
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
 

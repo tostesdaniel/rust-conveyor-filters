@@ -5,7 +5,7 @@ import {
 } from "@/schemas/filterFormSchema";
 import { describe, expect, it } from "vitest";
 
-import { MAX_FILTER_ITEMS } from "@/config/constants";
+import { MAX_FILTER_ITEMS, MAX_ITEM_AMOUNT } from "@/config/constants";
 
 function item(itemId: number, extra: Record<string, unknown> = {}) {
   return {
@@ -45,6 +45,25 @@ describe("createFilterSchema", () => {
     const result = createFilterSchema.safeParse(validFilter());
     expect(result.success).toBe(true);
   });
+
+  it("trims the name before checking its length", () => {
+    expect(
+      createFilterSchema.parse(validFilter({ name: "  Ore  " })).name,
+    ).toBe("Ore");
+    expect(
+      createFilterSchema.safeParse(validFilter({ name: "     " })).success,
+    ).toBe(false);
+  });
+
+  it.each([-1, 1.5, MAX_ITEM_AMOUNT + 1])(
+    "rejects %d as an item amount",
+    (amount) => {
+      const items = [item(1, { max: amount })];
+      expect(createFilterSchema.safeParse(validFilter({ items })).success).toBe(
+        false,
+      );
+    },
+  );
 
   it("fills in the defaults the form reads back", () => {
     const result = createFilterSchema.parse(validFilter());

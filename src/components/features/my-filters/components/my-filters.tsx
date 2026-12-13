@@ -1,5 +1,6 @@
 "use client";
 
+import { formatCount } from "@/utils/format";
 import {
   DndContext,
   DragOverlay,
@@ -30,9 +31,14 @@ import {
 } from "@/components/features/my-filters/hooks/use-sortable-hierarchy";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ItemIcon } from "@/components/shared/item-icon";
+import { LoadError } from "@/components/shared/load-error";
+import { FiltersTreeSkeleton } from "@/app/(site)/(app)/(stacked-layout)/my-filters/loading";
 
 export function MyFilters() {
   const {
+    isError,
+    isPending,
+    retry,
     categories,
     uncategorizedFilters,
     uncategorizedPosition,
@@ -45,6 +51,14 @@ export function MyFilters() {
     onDragCancel,
   } = useSortableHierarchy();
   useScrollToReturnedFilter();
+
+  if (isError) {
+    return <LoadError title="Couldn't load your filters" onRetry={retry} />;
+  }
+
+  if (isPending) {
+    return <FiltersTreeSkeleton />;
+  }
 
   const hasFilters = uncategorizedFilters.length > 0 || categories.length > 0;
 
@@ -107,7 +121,7 @@ export function MyFilters() {
           <div className='rounded-md bg-card px-4 py-2 opacity-90 shadow-lg'>
             <div className='flex items-center gap-1.5'>
               <GripVertical className='size-4 text-muted-foreground' />
-              <span className='text-base leading-6 font-semibold'>
+              <span className='min-w-0 text-base leading-6 font-semibold wrap-anywhere'>
                 {activeItem.category.name}
               </span>
             </div>
@@ -116,7 +130,7 @@ export function MyFilters() {
           <div className='rounded-md bg-card px-4 py-2 opacity-90 shadow-lg'>
             <div className='flex items-center gap-1.5'>
               <GripVertical className='size-4 text-muted-foreground' />
-              <span className='text-base leading-6 font-semibold'>
+              <span className='min-w-0 text-base leading-6 font-semibold wrap-anywhere'>
                 {activeItem.subcategory.name}
               </span>
             </div>
@@ -218,7 +232,7 @@ function SortableSubCategorySection({
     <div
       ref={setNodeRef}
       style={style}
-      className='ml-6 border-l border-border py-6 pl-6'
+      className='ml-2 border-l border-border py-6 pl-3 sm:ml-6 sm:pl-6'
     >
       <CategoryHeading
         title={subCategory.name}
@@ -244,7 +258,7 @@ interface FilterBucketProps {
 
 function FilterCardOverlay({ filter }: { filter: OwnerFilterDTO }) {
   return (
-    <div className='flex min-w-[300px] overflow-hidden rounded-md opacity-90 shadow-lg'>
+    <div className='flex overflow-hidden rounded-md opacity-90 shadow-lg'>
       <div className='flex w-16 shrink-0 items-center justify-center rounded-l-md border-2 border-foreground/70 bg-card p-1.5'>
         <ItemIcon
           imagePath={filter.imagePath}
@@ -257,10 +271,15 @@ function FilterCardOverlay({ filter }: { filter: OwnerFilterDTO }) {
       </div>
       <div className='flex flex-1 items-center overflow-hidden rounded-r-md border-2 border-l-0 border-card-foreground/70 bg-background px-4 py-2 text-sm'>
         <div className='overflow-hidden'>
-          <p className='overflow-hidden font-medium text-ellipsis'>
+          <p
+            dir='auto'
+            className='line-clamp-2 text-left font-medium wrap-anywhere'
+          >
             {filter.name}
           </p>
-          <p className='text-muted-foreground'>{`${filter.filterItems.length} items`}</p>
+          <p className='text-muted-foreground'>
+            {formatCount(filter.filterItems.length, "item", "items")}
+          </p>
         </div>
       </div>
     </div>
@@ -276,7 +295,7 @@ function FilterBucket({ droppableId, filters }: FilterBucketProps) {
       {filters.length > 0 ? (
         <ul
           ref={setNodeRef}
-          className='mt-6 grid grid-cols-1 gap-5 pl-4 min-[680px]:grid-cols-2 sm:gap-6 lg:grid-cols-3'
+          className='mt-6 grid grid-cols-1 gap-5 pl-2 min-[680px]:grid-cols-2 min-[680px]:pl-4 sm:gap-6 lg:grid-cols-3'
         >
           {filters.map((filter) => (
             <FilterCard key={filter.id} filter={filter} />

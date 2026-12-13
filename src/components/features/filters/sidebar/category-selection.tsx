@@ -4,7 +4,8 @@ import { trackEvent } from "@/utils/rybbit";
 import { toast } from "sonner";
 
 import { ITEM_CATEGORIES } from "@/config/constants";
-import { useSearchParams } from "@/hooks/useSearchParams";
+import { MAX_BROWSE_CATEGORIES } from "@/config/search-params";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/components/ui/sidebar";
 
 export function CategorySelection() {
-  const [{ categories }, setSearchParams] = useSearchParams();
+  const [{ categories }, setSearchParams] = useFilterSearchParams();
 
   const handleCategoryClick = (category: (typeof ITEM_CATEGORIES)[number]) => {
     const currentCategories = categories || [];
@@ -29,13 +30,12 @@ export function CategorySelection() {
         category,
         selected: "false",
       });
-      setSearchParams({
-        categories: currentCategories.filter((c) => c !== category),
-      });
+      const next = currentCategories.filter((c) => c !== category);
+      void setSearchParams({ categories: next.length ? next : null });
       return;
     }
 
-    if (currentCategories.length >= 5) {
+    if (currentCategories.length >= MAX_BROWSE_CATEGORIES) {
       toast.warning("Category limit reached", {
         description: "You can only select up to 5 categories at a time.",
       });

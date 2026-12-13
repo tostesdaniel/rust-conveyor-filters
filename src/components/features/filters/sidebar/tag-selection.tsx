@@ -6,8 +6,8 @@ import { trackEvent } from "@/utils/rybbit";
 import { ChevronsUpDownIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { useSearchParams } from "@/hooks/useSearchParams";
 import { MAX_FILTER_TAGS } from "@/lib/ai/tag-limits";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { navSheetDrawerLayer } from "@/components/features/filters/sidebar/nav-sheet-drawer";
 
 export function TagSelection() {
-  const [{ tags }, setSearchParams] = useSearchParams();
+  const [{ tags }, setSearchParams] = useFilterSearchParams();
   const [open, setOpen] = useState(false);
   const listboxId = useId();
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -72,7 +72,8 @@ export function TagSelection() {
 
     if (isSelected) {
       trackEvent("browse_tag_toggled", { tag: slug, selected: "false" });
-      setSearchParams({ tags: current.filter((t) => t !== slug) });
+      const next = current.filter((t) => t !== slug);
+      void setSearchParams({ tags: next.length ? next : null });
       return;
     }
 

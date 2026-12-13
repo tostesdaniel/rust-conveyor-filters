@@ -8,11 +8,12 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useSearchParams } from "next/navigation";
 import { trackEvent } from "@/utils/rybbit";
+import { useQueryStates } from "nuqs";
 import { toast } from "sonner";
 
 import type { PublicFilterListDTO } from "@/types/filter";
+import { shareSearchParams } from "@/config/search-params";
 import { useGetPublicFilter } from "@/hooks/use-get-public-filter";
 import { SharedFilterDialog } from "@/components/features/filters/components/shared-filter-dialog";
 
@@ -36,12 +37,11 @@ export function FilterShareProvider({
   const [sharedFilter, setSharedFilter] = useState<SharedFilterInfo | null>(
     null,
   );
-  const searchParams = useSearchParams();
-  const sharedFilterId = searchParams.get("share");
-  const sharedBy = searchParams.get("by");
+  const [{ share: sharedFilterId, by: sharedBy }, setShareParams] =
+    useQueryStates(shareSearchParams);
 
   const { data: filter, error } = useGetPublicFilter(
-    sharedFilterId ? parseInt(sharedFilterId) : undefined,
+    sharedFilterId ?? undefined,
   );
 
   useEffect(() => {
@@ -78,7 +78,8 @@ export function FilterShareProvider({
 
   const closeFilter = useCallback(() => {
     setSharedFilter(null);
-  }, []);
+    void setShareParams(null);
+  }, [setShareParams]);
 
   const contextValue = useMemo(
     () => ({ openFilter, closeFilter }),
@@ -91,7 +92,7 @@ export function FilterShareProvider({
       {sharedFilter && (
         <SharedFilterDialog
           filter={sharedFilter.filter}
-          sharedBy={sharedBy}
+          sharedBy={sharedFilter.sharedBy}
           open={!!sharedFilter}
           onOpenChange={(open) => !open && closeFilter()}
         />

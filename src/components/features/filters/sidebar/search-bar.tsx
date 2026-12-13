@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef } from "react";
 import { trackEvent } from "@/utils/rybbit";
 import { InfoIcon, SearchIcon } from "lucide-react";
-import { debounce } from "nuqs";
+import { useDebounceValue } from "usehooks-ts";
 
-import { useSearchParams } from "@/hooks/useSearchParams";
+import { MAX_SEARCH_LENGTH } from "@/config/search-params";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { Label } from "@/components/ui/label";
 import { SidebarInput } from "@/components/ui/sidebar";
 import {
@@ -15,25 +16,21 @@ import {
 } from "@/components/ui/tooltip";
 
 export function SearchBar() {
-  const [isLoading, startTransition] = useTransition();
-  const [{ search }, setSearchParams] = useSearchParams({
-    limitUrlUpdates: debounce(1000),
-    startTransition,
-    shallow: false,
-  });
+  const [{ search }, setSearchParams] = useFilterSearchParams();
+  const [settledSearch] = useDebounceValue(search, 1000);
 
-  const previousSearchRef = useRef<string | undefined>(search);
+  const previousSearchRef = useRef<string | undefined>(settledSearch);
 
   useEffect(() => {
-    if (search !== previousSearchRef.current && search !== undefined) {
-      const query = search.trim().toLowerCase();
+    if (settledSearch !== previousSearchRef.current) {
+      const query = settledSearch.trim().toLowerCase();
       if (query.length > 0) {
         // Free text from strangers; Rybbit drops the whole event past 2 KB.
         trackEvent("browse_searched", { query: query.slice(0, 100) });
       }
-      previousSearchRef.current = search;
+      previousSearchRef.current = settledSearch;
     }
-  }, [search]);
+  }, [settledSearch]);
 
   return (
     <Tooltip>
@@ -48,8 +45,8 @@ export function SearchBar() {
             placeholder='Search filters...'
             className='px-7'
             value={search}
-            onChange={(e) => setSearchParams({ search: e.target.value })}
-            disabled={isLoading}
+            onChange={(e) => void setSearchParams({ search: e.target.value })}
+            maxLength={MAX_SEARCH_LENGTH}
           />
           <TooltipTrigger className='absolute top-1/2 right-2 size-4 -translate-y-1/2'>
             <InfoIcon className='size-4 text-muted-foreground' />

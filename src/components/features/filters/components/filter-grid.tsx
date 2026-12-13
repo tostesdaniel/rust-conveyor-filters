@@ -3,11 +3,12 @@
 import * as React from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useDebounceValue } from "usehooks-ts";
 
 import { pineConfig } from "@/config/pine";
 import { planWovenGrid } from "@/config/pine-weave";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { useFilters } from "@/hooks/use-filters";
-import { useSearchParams } from "@/hooks/useSearchParams";
 import { FilterCard } from "@/components/features/filters/filter-card/filter-card";
 import { FilterCardSkeleton } from "@/components/features/filters/filter-card/filter-card-skeleton";
 import { PineBand } from "@/components/pine/pine-band";
@@ -22,7 +23,9 @@ export function FilterGrid() {
     threshold: 0.5,
   });
   const [{ sort, search, categories, items, tags, container }] =
-    useSearchParams();
+    useFilterSearchParams();
+  const [debouncedSearch] = useDebounceValue(search, 400);
+  const querySearch = search === "" ? "" : debouncedSearch;
 
   const {
     data,
@@ -33,7 +36,7 @@ export function FilterGrid() {
     isFetchingNextPage,
     isLoading,
     isPlaceholderData,
-  } = useFilters(sort, search, categories, items, tags, container);
+  } = useFilters(sort, querySearch, categories, items, tags, container);
 
   const lastSort = React.useRef(sort);
   React.useEffect(() => {

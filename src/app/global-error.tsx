@@ -20,7 +20,7 @@ export default function GlobalError({
         style={{
           fontFamily: "system-ui, sans-serif",
           display: "flex",
-          minHeight: "100vh",
+          minHeight: "100svh",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",

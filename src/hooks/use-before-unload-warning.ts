@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-/** Asks the browser to confirm before closing or reloading the tab. */
 export function useBeforeUnloadWarning(enabled: boolean) {
   React.useEffect(() => {
     if (!enabled) return;

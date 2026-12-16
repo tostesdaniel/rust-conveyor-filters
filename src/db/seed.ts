@@ -2,8 +2,8 @@ import * as fs from "fs";
 import path from "path";
 import { SEED_TAGS } from "@/scripts/ai-tags/taxonomy";
 import type { ItemSnapshot } from "@/scripts/items/snapshot";
+import { findOrCreateSeedUsers } from "@/data/seed-users";
 import { generateShareToken } from "@/utils/share-token";
-import { clerkClient } from "@clerk/nextjs/server";
 import { eq, sql } from "drizzle-orm";
 
 import { db } from "./client";
@@ -50,12 +50,6 @@ const seed = async () => {
   if (!process.env.DATABASE_URL) {
     throw new SeedError("DATABASE_URL is not set");
   }
-  if (
-    !process.env.CLERK_SECRET_KEY ||
-    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-  ) {
-    throw new SeedError("Clerk secrets are not set");
-  }
 
   const accounts = loadSeedAccounts();
   const itemCategories = loadJson<Category[]>("seed-data/categories.json");
@@ -73,7 +67,7 @@ const seed = async () => {
   const startTime = Date.now();
 
   try {
-    const userIds = await findOrCreateClerkUsers(accounts);
+    const userIds = await findOrCreateUsers(accounts);
 
     console.log("\n📦 Clearing database...");
     await clearDatabase();
@@ -100,6 +94,8 @@ const seed = async () => {
   }
 };
 
+const KEPT_TABLES = new Set(["user", "session", "account", "verification"]);
+
 const clearDatabase = async () => {
   try {
     await db.transaction(async (tx) => {
@@ -110,6 +106,7 @@ const clearDatabase = async () => {
       `);
 
       for (const { tablename } of tables.rows) {
+        if (KEPT_TABLES.has(tablename as string)) continue;
         await tx.execute(
           sql`TRUNCATE TABLE ${sql.identifier(tablename as string)} CASCADE;`,
         );
@@ -132,39 +129,24 @@ const clearDatabase = async () => {
   }
 };
 
-const findOrCreateClerkUsers = async (accounts: SeedAccount[]) => {
+const findOrCreateUsers = async (accounts: SeedAccount[]) => {
   try {
-    console.log("\n📦 Setting up Clerk users...");
-    const clerk = await clerkClient();
-    const userIds: UserIds = new Map();
-    const rows = [];
-
-    for (const { account } of accounts) {
-      const existing = await clerk.users.getUserList({
-        username: [account.username],
-      });
-      let user = existing.data[0];
-      const created = !user;
-      if (!user) {
-        user = await clerk.users.createUser({
-          emailAddress: [account.email],
-          username: account.username,
-          firstName: account.firstName,
-          password: account.password,
-          skipPasswordChecks: true,
-          publicMetadata: account.verifiedType
-            ? { verifiedType: account.verifiedType }
-            : {},
-        });
-      }
-      userIds.set(account.username, user.id);
-      rows.push({ username: account.username, id: user.id, created });
-    }
-
+    console.log("\n📦 Setting up users...");
+    const rows = await findOrCreateSeedUsers(
+      db,
+      accounts.map(({ account }) => ({
+        username: account.username,
+        email: account.email,
+        displayName: account.firstName,
+        password: account.password,
+        verifiedType: account.verifiedType,
+      })),
+    );
     console.table(rows);
+    const userIds: UserIds = new Map(rows.map((row) => [row.username, row.id]));
     return userIds;
   } catch (error) {
-    throw new SeedError("Failed to set up Clerk users", error);
+    throw new SeedError("Failed to set up users", error);
   }
 };
 

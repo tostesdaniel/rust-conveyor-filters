@@ -1,15 +1,12 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { setDonatorStatus } from "@/services/badges";
 import {
   getTransactionId,
   verifyBMCWebhook,
   type BuyMeACoffeeWebhookPayload,
 } from "@/services/donations/bmc";
-import { clerkClient } from "@clerk/nextjs/server";
-
-import { donations } from "@/db/schema";
+import { recordDonation } from "@/services/donations/donors";
 
 export async function POST(request: Request) {
   try {
@@ -31,29 +28,15 @@ export async function POST(request: Request) {
       });
     }
 
-    let userId = undefined;
     const { data } = body;
-    if (data.supporter_email) {
-      const client = await clerkClient();
-      const users = await client.users.getUserList({
-        emailAddress: [data.supporter_email],
-      });
-      if (users.data[0]) userId = users.data[0].id;
-    }
-
-    await db.insert(donations).values({
-      userId,
-      email: data.supporter_email,
+    await recordDonation(db, {
+      email: data.supporter_email || null,
       platform: "buyMeACoffee",
       amount: data.amount.toString(),
       currency: data.currency,
       type: data.object === "payment" ? "Donation" : "Subscription",
       transactionId: getTransactionId(data),
     });
-
-    if (userId) {
-      await setDonatorStatus(userId, true);
-    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

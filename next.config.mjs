@@ -14,10 +14,11 @@ const RYBBIT_PROXY_PATHS = [
   "site/tracking-config/:siteId",
 ];
 
-const clerk = [
-  "https://*.clerk.accounts.dev",
-  "https://clerk.rustconveyorfilters.com",
-  "https://challenges.cloudflare.com",
+const avatarHosts = [
+  "avatars.steamstatic.com",
+  "avatars.akamai.steamstatic.com",
+  "avatars.cloudflare.steamstatic.com",
+  "cdn.discordapp.com",
 ];
 
 const googleAnalytics = [
@@ -28,13 +29,13 @@ const googleAnalytics = [
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${[...clerk, ...googleAnalytics, "https://s.nitropay.com"].join(" ")}`,
+  `script-src 'self' 'unsafe-inline' ${[...googleAnalytics, "https://s.nitropay.com"].join(" ")}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://cdn.rustconveyorfilters.com https://images.steamusercontent.com https://img.clerk.com ${googleAnalytics.join(" ")}`,
+  `img-src 'self' data: blob: https://cdn.rustconveyorfilters.com https://images.steamusercontent.com ${[...avatarHosts.map((host) => `https://${host}`), ...googleAnalytics].join(" ")}`,
   "font-src 'self' data:",
-  `connect-src 'self' ${[...clerk, ...googleAnalytics].join(" ")}`,
+  `connect-src 'self' ${googleAnalytics.join(" ")}`,
   "worker-src 'self' blob:",
-  `frame-src 'self' ${clerk.join(" ")}`,
+  "frame-src 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
   "base-uri 'self'",
@@ -49,7 +50,7 @@ const nextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.rustconveyorfilters.com" },
       { protocol: "https", hostname: "images.steamusercontent.com" },
-      { protocol: "https", hostname: "img.clerk.com" },
+      ...avatarHosts.map((hostname) => ({ protocol: "https", hostname })),
     ],
     localPatterns: [{ pathname: "/items/**" }, { pathname: "/**", search: "" }],
     minimumCacheTTL: 2678400, // 31 days
@@ -75,9 +76,7 @@ const nextConfig = {
             value: "camera=(), microphone=(), geolocation=(), payment=()",
           },
           { key: "X-DNS-Prefetch-Control", value: "on" },
-          // No report-uri, so violations only reach the browser console. Watch
-          // one there before enforcing: NitroPay fans out to ad origins that
-          // cannot be listed from source, and a wrong Clerk host kills sign-in.
+          // Report-only until NitroPay ad origins are checked in the browser console.
           { key: "Content-Security-Policy-Report-Only", value: csp },
         ],
       },

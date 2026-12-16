@@ -1,3 +1,4 @@
+import { readHostConfig } from "@/auth/host";
 import { db } from "@/db";
 import { syncItemSnapshot } from "@/db/item-sync";
 import { runMigrations } from "@/db/migrate";
@@ -44,7 +45,8 @@ try {
   Sentry.captureException(err, { tags: { boot: "item-announcement" } });
 }
 
-if (deployEnv !== "preview") {
+// Admin host shares the database, so only the public host runs crons.
+if (deployEnv !== "preview" && readHostConfig(process.env).kind === "public") {
   startRevokeExpiredSubscriptionsCron();
   startSyncServerBoostersCron();
   startAiCategorizeCron();

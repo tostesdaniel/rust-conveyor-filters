@@ -4,12 +4,11 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
+import { getUserByUsername } from "@/services/users";
 import { api, HydrateClient } from "@/trpc/server";
-import { clerkUserToAuthorDisplay } from "@/utils/enrich-filter";
 import { formatCount } from "@/utils/format";
 
 import { siteConfig } from "@/config/site";
-import { findClerkUserByUsername } from "@/lib/public-creator";
 import {
   librarySynopsisLine,
   summarizeCreatorLibrary,
@@ -26,12 +25,12 @@ export async function generateMetadata({
 }: CreatorProfilePageProps): Promise<Metadata> {
   const { username } = await params;
   const decoded = decodeURIComponent(username);
-  const user = await findClerkUserByUsername(decoded);
-  if (!user?.username) {
+  const user = await getUserByUsername(decoded);
+  if (!user) {
     return { title: "User not found" };
   }
 
-  const display = clerkUserToAuthorDisplay(user) ?? user.username;
+  const display = user.displayName ?? user.username;
   const [stats, hierarchy] = await Promise.all([
     getCreatorPublicStats(user.id),
     getPublicFilterHierarchyForAuthor(user.id),
@@ -88,8 +87,8 @@ export default async function CreatorPublicProfilePage({
 }: CreatorProfilePageProps) {
   const { username } = await params;
   const decoded = decodeURIComponent(username);
-  const user = await findClerkUserByUsername(decoded);
-  if (!user?.username) {
+  const user = await getUserByUsername(decoded);
+  if (!user) {
     notFound();
   }
 
@@ -97,11 +96,9 @@ export default async function CreatorPublicProfilePage({
     username: user.username,
   });
 
-  const displayName = clerkUserToAuthorDisplay(user);
-
   return (
     <>
-      <CreatorProfileJsonLd user={user} displayName={displayName} />
+      <CreatorProfileJsonLd user={user} />
       <HydrateClient>
         <CreatorProfileView username={user.username} />
       </HydrateClient>

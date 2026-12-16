@@ -11,27 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { rollPineBucket } from "@/components/features/filters/sidebar/pine-bucket";
 import { SidebarDonateCard } from "@/components/features/filters/sidebar/sidebar-donate-card";
 
-/**
- * One sidebar slot, seen on every `/filters` visit, that surfaces the Pine
- * partner card to two audiences and the donate card to everyone else:
- *
- * - **Ad-free supporters** always see Pine. Their donate card and Nitro ads
- *   are both suppressed, so the slot is free.
- * - **Non-ad-free visitors** see Pine for a stable, per-visit `sidebarPineShare`
- *   of the time and the donate card otherwise. This widens the path to
- *   `/hosting`, which is otherwise only reachable via the footer and
- *   unreachable on the infinite `/filters` grid.
- *
- * The donate card is the SSR-safe default so the common path paints with no
- * delay. Both the ad-free check (`useUser()` is `null` until Clerk loads) and
- * the per-visit roll resolve client-side, so a visitor promoted to Pine
- * crossfades donate to Pine on resolve (opacity-only, no transform, so it
- * stays safe under prefers-reduced-motion). The roll is cached per page load
- * in `rollPineBucket`, so it never flickers mid-visit.
- *
- * The slot links internally to `/hosting`, touching no Nitro components or
- * adblock state.
- */
+/** Donate card renders first so server and client markup match. */
 export function SidebarPromoCard({ className }: { className?: string }) {
   const isAdFree = useIsAdFree();
 

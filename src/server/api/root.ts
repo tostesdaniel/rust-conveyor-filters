@@ -1,5 +1,7 @@
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
+import { accountRouter } from "./routers/account";
+import { adminRouter } from "./routers/admin";
 import { billingRouter } from "./routers/billing";
 import { bookmarkRouter } from "./routers/bookmark";
 import { categoryRouter } from "./routers/category";
@@ -29,6 +31,8 @@ export const appRouter = createTRPCRouter({
   billing: billingRouter,
   tag: tagRouter,
   userPreferences: userPreferencesRouter,
+  admin: adminRouter,
+  account: accountRouter,
 });
 
 // export type definition of API

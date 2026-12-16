@@ -12,7 +12,6 @@ import {
 import { invalidateMyFilters } from "@/trpc/invalidate";
 import { api } from "@/trpc/react";
 import { trackEvent } from "@/utils/rybbit";
-import { useAuth } from "@clerk/nextjs";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { skipToken } from "@tanstack/react-query";
 import { AnimatePresence } from "motion/react";
@@ -39,6 +38,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useCurrentUser } from "@/components/auth/session";
 import { ConveyorCard } from "@/components/features/conveyor/conveyor-card";
 import { OutputContainerField } from "@/components/features/conveyor/output-container-field";
 import {
@@ -65,7 +65,7 @@ export default function NewFilterForm({
   restoreDraft?: boolean;
 }) {
   const router = useRouter();
-  const { userId } = useAuth();
+  const userId = useCurrentUser().user?.id;
   const { data: items } = useGetItems();
   const { data: _categories } = useGetCategories();
 

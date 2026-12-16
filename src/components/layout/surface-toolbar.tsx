@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useClerk, useUser } from "@clerk/nextjs";
 import { ChevronLeftIcon, ChevronRightIcon, RotateCcwIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import {
+  useCurrentUser,
+  useOpenAccountSettings,
+} from "@/components/auth/session";
 import {
   hideBoostPrompt,
   showBoostPrompt,
@@ -52,12 +55,11 @@ export function SurfaceToolbar() {
   // mustn't close whatever replaced it.
   const presentation = useRef(0);
 
-  const { openUserProfile } = useClerk();
-  const { isSignedIn } = useUser();
-  // Read through a ref so present stays stable, or the mount effect re-shows
-  // the prompt once Clerk finishes loading.
-  const clerk = useRef({ openUserProfile, isSignedIn });
-  clerk.current = { openUserProfile, isSignedIn };
+  const openAccountSettings = useOpenAccountSettings();
+  const { isSignedIn } = useCurrentUser();
+  // A ref keeps present stable, so the mount effect doesn't re-show the prompt.
+  const session = useRef({ openAccountSettings, isSignedIn });
+  session.current = { openAccountSettings, isSignedIn };
 
   const present = useCallback((next: number) => {
     const { key } = ENTRIES[next];
@@ -70,8 +72,8 @@ export function SurfaceToolbar() {
       showBoostPrompt({
         variant: key === "boost-linked" ? "linked" : "unlinked",
         onCta: () => {
-          if (key === "boost-unlinked" && clerk.current.isSignedIn) {
-            clerk.current.openUserProfile();
+          if (key === "boost-unlinked" && session.current.isSignedIn) {
+            session.current.openAccountSettings();
           }
           close();
         },

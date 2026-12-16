@@ -2,13 +2,13 @@
 
 import { useState, type ComponentProps } from "react";
 import { trackEvent } from "@/utils/rybbit";
-import { useUser } from "@clerk/nextjs";
 import { type VariantProps } from "class-variance-authority";
-import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { useCurrentUser } from "@/components/auth/session";
 import { DonateAlert } from "@/components/features/donation/donate-alert";
+import { DonateEmailDialog } from "@/components/features/donation/donate-email-dialog";
 
 interface DonateButtonProps
   extends ComponentProps<"a">,
@@ -35,55 +35,26 @@ export function DonateButton({
   size,
   ...props
 }: DonateButtonProps) {
-  const { user } = useUser();
-  const [showAlert, setShowAlert] = useState(false);
+  const { user } = useCurrentUser();
+  const [dialog, setDialog] = useState<"reminder" | "email" | null>(null);
+  const matchedByEmail = platform !== "patreon";
 
-  const handleClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     trackEvent("donate_button_clicked", { platform });
-    if (!user) {
-      const REDIRECT_DELAY = 3000;
-      const toastId = toast.info("You must be signed in to donate", {
-        description: "Redirecting in 3s...",
-        duration: REDIRECT_DELAY,
-        richColors: true,
-      });
-
-      let secondsLeft = 3;
-      const interval = setInterval(() => {
-        secondsLeft -= 1;
-        toast.info("You must be signed in to donate", {
-          id: toastId,
-          description: `Redirecting in ${secondsLeft}s...`,
-          duration: 1000,
-          richColors: true,
-        });
-      }, 1000);
-
-      setTimeout(async () => {
-        clearInterval(interval);
-        window.location.href = "/auth/sign-in";
-      }, REDIRECT_DELAY);
-      return;
-    }
-
-    setShowAlert(true);
+    if (!user || !matchedByEmail) return;
+    event.preventDefault();
+    setDialog(user.email ? "reminder" : "email");
   };
 
-  const handleDonate = () => {
-    window.open(href, "_blank", "noopener,noreferrer");
-  };
-
-  const getUserEmailString = () => {
-    const userEmail = user?.primaryEmailAddress?.emailAddress;
-    if (!userEmail) return "the same email you used to sign up";
-    return userEmail;
-  };
+  const setOpen = (kind: "reminder" | "email") => (open: boolean) =>
+    setDialog(open ? kind : null);
 
   return (
     <>
       <a
         href={href}
+        target='_blank'
+        rel='noopener noreferrer'
         onClick={handleClick}
         className={cn(buttonVariants({ variant, size }), className)}
         {...props}
@@ -92,12 +63,20 @@ export function DonateButton({
         {children}
       </a>
 
-      <DonateAlert
-        isOpen={showAlert}
-        onOpenChange={setShowAlert}
-        email={getUserEmailString()}
+      {user?.email && (
+        <DonateAlert
+          isOpen={dialog === "reminder"}
+          onOpenChange={setOpen("reminder")}
+          email={user.email}
+          platform={platformNames[platform]}
+          onConfirm={() => window.open(href, "_blank", "noopener,noreferrer")}
+        />
+      )}
+      <DonateEmailDialog
+        open={dialog === "email"}
+        onOpenChange={setOpen("email")}
+        href={href}
         platform={platformNames[platform]}
-        onConfirm={handleDonate}
       />
     </>
   );

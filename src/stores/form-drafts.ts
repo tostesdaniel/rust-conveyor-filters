@@ -8,7 +8,6 @@ export interface FormDraft<T = unknown> {
   savedAt: number;
   /** What the form started from when the draft was saved. */
   base?: string;
-  /** Form state that lives outside the form values. */
   extra?: unknown;
 }
 

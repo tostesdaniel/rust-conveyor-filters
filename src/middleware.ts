@@ -1,11 +1,11 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { createHostGate, readHostConfig } from "@/auth/host";
 
-export default clerkMiddleware();
+let gate: ReturnType<typeof createHostGate> | undefined;
 
-export const config = {
-  matcher: [
-    "/((?!_next|monitoring(?:/|$)|[^?]*\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-    "/__clerk/(.*)",
-  ],
-};
+export default async function middleware(request: NextRequest) {
+  gate ??= createHostGate(readHostConfig(process.env));
+  return (await gate(request)) ?? NextResponse.next();
+}
+
+// No matcher: the admin host checks Access on every request, static files included.

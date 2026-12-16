@@ -5,7 +5,6 @@ import type {
   CreateFilter,
   CreateFilterInput,
 } from "@/schemas/filterFormSchema";
-import { useUser } from "@clerk/nextjs";
 import { SplitIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
@@ -29,13 +28,9 @@ import {
   splitFormRows,
   type FormRow,
 } from "@/lib/output-containers/plan-form-rows";
-import {
-  hasSeenTour,
-  maxChanges,
-  ovenSampleShortnames,
-  withSeenTour,
-} from "@/lib/tours";
+import { maxChanges, ovenSampleShortnames } from "@/lib/tours";
 import { Button } from "@/components/ui/button";
+import { useCurrentUser, useMarkTourSeen } from "@/components/auth/session";
 import { ContainerIcon } from "@/components/features/conveyor/output-container-field";
 import {
   useOnContainerPick,
@@ -267,18 +262,13 @@ function useTourOven() {
 }
 
 export function FilterFormTour({ children }: { children: React.ReactNode }) {
-  const { user } = useUser();
+  const markTourSeen = useMarkTourSeen();
   const { resolvedTheme } = useTheme();
   const reduceMotion = useReducedMotion();
   const [oven, setOven] = React.useState<OutputContainerShortname | null>(null);
 
   const markSeen = (tour: string | null) => {
-    if (!user || !tour) return;
-    void user
-      .update({ unsafeMetadata: withSeenTour(user.unsafeMetadata, tour) })
-      .catch((error: unknown) => {
-        console.error("Failed to save tour progress:", error);
-      });
+    if (tour) markTourSeen(tour);
   };
 
   return (
@@ -308,13 +298,13 @@ export function FilterFormTour({ children }: { children: React.ReactNode }) {
 }
 
 function TourAutoStart() {
-  const { isLoaded, user } = useUser();
+  const { isLoaded, user } = useCurrentUser();
   const { startNextStep } = useNextStep();
   const startedRef = React.useRef(false);
 
   React.useEffect(() => {
     if (!isLoaded || !user || startedRef.current) return;
-    if (hasSeenTour(user.unsafeMetadata, CONTAINER_TOUR)) return;
+    if (user.seenTours.includes(CONTAINER_TOUR)) return;
 
     // The form mounts hidden behind the loading skeleton, so wait for layout.
     const poll = setInterval(() => {
@@ -355,7 +345,7 @@ export function FilterFormTourDemo() {
   >();
   const split = useOutputContainerSplit();
   const catalogue = useCatalogue();
-  const { user } = useUser();
+  const { user } = useCurrentUser();
   const { oven, setOven } = useTourOven();
   const container = useWatch({ control, name: "outputContainer" });
   const session = React.useRef<{ saved: SplitSnapshot; shown: string } | null>(
@@ -376,7 +366,7 @@ export function FilterFormTourDemo() {
     clearTimeout(pendingStart.current);
     if (!isOven(shortname)) return;
     if (!user || isNextStepVisible) return;
-    if (hasSeenTour(user.unsafeMetadata, PERFECT_SMELTING_TOUR)) return;
+    if (user.seenTours.includes(PERFECT_SMELTING_TOUR)) return;
     setOven(shortname);
     pendingStart.current = setTimeout(
       () => startNextStep(PERFECT_SMELTING_TOUR),

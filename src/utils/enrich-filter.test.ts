@@ -1,38 +1,89 @@
-import { clerkUserToBadges } from "@/utils/enrich-filter";
-import type { User } from "@clerk/nextjs/server";
-import { describe, expect, it, vi } from "vitest";
+import { getAuthorsByIds, type AuthorSummary } from "@/services/users";
+import { enrichWithAuthor } from "@/utils/enrich-filter";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BadgeType } from "@/types/badges";
+import type { ConveyorFilter } from "@/types/filter";
 
-vi.mock("@clerk/nextjs/server", () => ({ clerkClient: vi.fn() }));
+vi.mock("@/services/users", () => ({ getAuthorsByIds: vi.fn() }));
 
-const userWith = (publicMetadata: UserPublicMetadata) =>
-  ({ publicMetadata }) as unknown as User;
+const filterBy = (id: number, authorId: string) =>
+  ({ id, authorId }) as unknown as ConveyorFilter;
 
-describe("clerkUserToBadges", () => {
-  it("gives a Server booster the Server Booster badge", () => {
-    expect(clerkUserToBadges(userWith({ isServerBooster: true }))).toEqual([
-      BadgeType.SERVER_BOOSTER,
+const author = (summary: Partial<AuthorSummary> & { id: string }) => ({
+  username: null,
+  displayName: null,
+  badges: [],
+  ...summary,
+});
+
+describe("enrichWithAuthor", () => {
+  beforeEach(() => {
+    vi.mocked(getAuthorsByIds).mockReset();
+  });
+
+  it("adds each author's Display name, Username and badges", async () => {
+    vi.mocked(getAuthorsByIds).mockResolvedValue(
+      new Map([
+        [
+          "user_a",
+          author({
+            id: "user_a",
+            username: "alice",
+            displayName: "Alice#1",
+            badges: [BadgeType.SUPPORTER],
+          }),
+        ],
+      ]),
+    );
+
+    const [enriched] = await enrichWithAuthor([filterBy(1, "user_a")]);
+
+    expect(enriched).toMatchObject({
+      id: 1,
+      author: "Alice#1",
+      creatorUsername: "alice",
+      badges: [BadgeType.SUPPORTER],
+    });
+  });
+
+  it("asks for each author once", async () => {
+    vi.mocked(getAuthorsByIds).mockResolvedValue(new Map());
+
+    await enrichWithAuthor([
+      filterBy(1, "user_a"),
+      filterBy(2, "user_a"),
+      filterBy(3, "user_b"),
     ]);
+
+    expect(getAuthorsByIds).toHaveBeenCalledWith(["user_a", "user_b"]);
   });
 
-  it("stacks Server Booster with Supporter", () => {
-    expect(
-      clerkUserToBadges(
-        userWith({ isServerBooster: true, isSubscriber: true }),
-      ),
-    ).toEqual([BadgeType.SUPPORTER, BadgeType.SERVER_BOOSTER]);
+  it("leaves the author empty when the user is missing", async () => {
+    vi.mocked(getAuthorsByIds).mockResolvedValue(new Map());
+
+    const [enriched] = await enrichWithAuthor([filterBy(1, "user_gone")]);
+
+    expect(enriched).toMatchObject({
+      author: null,
+      creatorUsername: null,
+      badges: [],
+    });
   });
 
-  it("stacks Server Booster with Donator", () => {
-    expect(
-      clerkUserToBadges(userWith({ isServerBooster: true, isDonator: true })),
-    ).toEqual([BadgeType.DONATOR, BadgeType.SERVER_BOOSTER]);
-  });
+  it("still returns the filters when the user lookup fails", async () => {
+    vi.mocked(getAuthorsByIds).mockRejectedValue(new Error("down"));
 
-  it("keeps only Supporter for a subscriber who also donated", () => {
-    expect(
-      clerkUserToBadges(userWith({ isSubscriber: true, isDonator: true })),
-    ).toEqual([BadgeType.SUPPORTER]);
+    const enriched = await enrichWithAuthor([filterBy(1, "user_a")]);
+
+    expect(enriched).toEqual([
+      {
+        id: 1,
+        authorId: "user_a",
+        author: null,
+        creatorUsername: null,
+        badges: [],
+      },
+    ]);
   });
 });

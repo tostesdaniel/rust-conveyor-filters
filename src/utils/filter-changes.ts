@@ -20,7 +20,6 @@ const sameRow = (a: FilterItemValues, b: FilterItemValues) =>
     ? a.categoryId === b.categoryId
     : a.itemId !== null && a.itemId === b.itemId;
 
-/** Incoming rows whose max, buffer, min or position differ from the stored row. */
 export function changedItemRows<T extends FilterItemValues>(
   existing: FilterItemValues[],
   incoming: T[],
@@ -37,10 +36,6 @@ export function changedItemRows<T extends FilterItemValues>(
   });
 }
 
-/**
- * Whether an edit changes what a viewer sees or what the game filter does.
- * Moving between folders and unpublishing do not count; publishing does.
- */
 export function isContentChange(
   current: FilterContent,
   next: Partial<FilterContent>,

@@ -4,7 +4,6 @@ import { Filter, FilterItem, Item, type Category } from "@/db/schema";
 export interface ConveyorFilterWithAuthor extends ConveyorFilter {
   author: string | null;
   badges: BadgeType[];
-  /** Clerk username for `/users/[username]` profile links */
   creatorUsername: string | null;
 }
 

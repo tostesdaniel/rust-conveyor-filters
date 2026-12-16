@@ -13,7 +13,7 @@ import { UserBadge } from "@/components/shared/user-badge";
 type CreatorProfileHeroProps = {
   displayName: string | null;
   username: string;
-  imageUrl: string;
+  imageUrl: string | null;
   joinLabel: string;
   badges: BadgeType[];
   hierarchy: CreatorPublicHierarchy;
@@ -25,6 +25,9 @@ type CreatorProfileHeroProps = {
 };
 
 const nf = new Intl.NumberFormat("en-US");
+
+const AVATAR_CLASS =
+  "size-27 rounded-full border border-border/80 bg-muted object-cover ring-2 ring-background/90 sm:size-28 lg:size-31";
 
 export const LANDING_GRADIENT_FRAME =
   "bg-linear-to-r from-[#4361ee]/15 to-[#4cc9f0]/15";
@@ -123,13 +126,26 @@ export function CreatorProfileHero({
                   "shadow-[0_12px_32px_-14px_rgba(67,97,238,0.22)]",
                 )}
               >
-                <Image
-                  src={imageUrl}
-                  alt={avatarAlt}
-                  width={112}
-                  height={112}
-                  className='size-27 rounded-full border border-border/80 bg-muted object-cover ring-2 ring-background/90 sm:size-28 lg:size-31'
-                />
+                {imageUrl ? (
+                  <Image
+                    src={imageUrl}
+                    alt={avatarAlt}
+                    width={112}
+                    height={112}
+                    className={AVATAR_CLASS}
+                  />
+                ) : (
+                  <div
+                    role='img'
+                    aria-label={avatarAlt}
+                    className={cn(
+                      AVATAR_CLASS,
+                      "flex items-center justify-center text-4xl font-semibold text-muted-foreground",
+                    )}
+                  >
+                    {title.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
               </div>
             </div>
 

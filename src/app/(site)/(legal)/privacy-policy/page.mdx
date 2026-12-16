@@ -2,11 +2,15 @@ import { Typography } from "@/components/shared/typography";
 
 # Privacy Policy
 
-Last updated on September 24, 2026
+Last updated on October 14, 2026
 
 ## 1. Information We Collect
 
-We collect information that you provide to us directly, such as when you create an account, create filters, or contact us for support. This includes your name and email address.
+We collect information that you provide to us directly, such as when you create an account, create filters, or contact us for support. This includes your Username and, if you give us one, your email address.
+
+When you sign in through Steam, we store your SteamID, your Steam persona name and the address of your Steam avatar. We read them from Steam only when you sign in through Steam, and refresh them then. We never see your Steam password. If you delete your account, we delete this Steam data with it.
+
+If you linked a Discord account, we store its Discord ID, its name and its avatar address, so we can give you the supporter role and the Server Booster badge.
 
 We also collect certain information automatically when you visit our site, including your IP address, browser type, operating system, referring URLs, and pages viewed. This information is used for analytics and to improve our service.
 
@@ -24,7 +28,9 @@ We use the information we collect to:
 
 We do not sell your personal information to third parties. We may share your information with trusted third-party service providers who assist us in operating our website and serving advertisements, subject to confidentiality agreements. These include:
 
-- **Clerk** – authentication and identity management
+- **Steam (Valve)** – sign-in. Steam tells us your SteamID, and its Web API gives us your persona name and avatar.
+- **Discord and Google** – sign-in for accounts made before Steam sign-in, and Discord account linking
+- **Resend** – sends the sign-in and verification codes we email you
 - **Cloudflare** – security and performance (CDN)
 - **NitroPay (by Overwolf)** – advertising services. NitroPay may collect and process personal data to serve targeted advertisements. For more information, see [NitroPay's Privacy Policy](https://nitropay.com/privacy).
 
@@ -57,8 +63,8 @@ To submit a CCPA request or for any questions about your California privacy righ
 
 We use cookies to enhance your experience on our site. Cookies are small data files stored on your device. We use the following types of cookies:
 
-- **Strictly Necessary Cookies**: Essential for the operation of our service, including authentication cookies set by [Clerk](https://clerk.com/).
-  - **First Party Cookies**: `_session`, `_client_uat`
+- **Strictly Necessary Cookies**: Essential for the operation of our service, including the cookies that keep you signed in.
+  - **First Party Cookies**: `better-auth.session_token`, `better-auth.session_data`, and short-lived cookies used while you sign in
   - **Third Party Cookies**: `__cf_bm` and `cf_clearance` (set by Cloudflare when its bot protection checks a visit)
 
 - **Advertising Cookies**: Set by NitroPay and its advertising partners to deliver targeted ads and measure ad performance. These cookies may track your browsing behavior across websites. EU users will be prompted for consent before these cookies are set.

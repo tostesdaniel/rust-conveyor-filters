@@ -11,9 +11,9 @@ import {
 } from "@/data/filters";
 import { getItemIcons } from "@/data/items";
 import { db } from "@/db";
+import { getUsernamesByIds } from "@/services/users";
 import { enrichWithAuthor } from "@/utils/enrich-filter";
 import { toPublicFilterDTO } from "@/utils/filter-mappers";
-import { clerkClient, type User } from "@clerk/nextjs/server";
 import { and, eq, isNull, max, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -242,14 +242,6 @@ export type PublicCreatorSitemapEntry = {
   lastModified: Date;
 };
 
-// Clerk's getUserList caps at 500 ids per request; stay well under it.
-const CLERK_USER_CHUNK = 100;
-
-/**
- * List every creator that has at least one public filter, resolved to their
- * current Clerk username, with the most recent public-filter update time as
- * `lastModified`. Used to populate `/users/[username]` entries in the sitemap.
- */
 export async function getPublicCreatorSitemapEntries(): Promise<
   PublicCreatorSitemapEntry[]
 > {
@@ -266,39 +258,12 @@ export async function getPublicCreatorSitemapEntries(): Promise<
     return [];
   }
 
-  const lastModifiedById = new Map(
-    authors.map((a) => [a.authorId, a.lastModified ?? new Date()]),
-  );
-  const authorIds = authors.map((a) => a.authorId);
+  const usernames = await getUsernamesByIds(authors.map((a) => a.authorId));
 
-  const client = await clerkClient();
-  const entries: PublicCreatorSitemapEntry[] = [];
-
-  for (let i = 0; i < authorIds.length; i += CLERK_USER_CHUNK) {
-    const chunk = authorIds.slice(i, i + CLERK_USER_CHUNK);
-    let users: User[] = [];
-    try {
-      const res = await client.users.getUserList({
-        userId: chunk,
-        limit: CLERK_USER_CHUNK,
-      });
-      users = res.data;
-    } catch {
-      // Skip this chunk on transient Clerk errors rather than failing the
-      // whole sitemap build.
-      continue;
-    }
-
-    for (const user of users) {
-      if (!user.username) {
-        continue;
-      }
-      entries.push({
-        username: user.username,
-        lastModified: lastModifiedById.get(user.id) ?? new Date(),
-      });
-    }
-  }
-
-  return entries;
+  return authors.flatMap((a) => {
+    const username = usernames.get(a.authorId);
+    return username
+      ? [{ username, lastModified: a.lastModified ?? new Date() }]
+      : [];
+  });
 }

@@ -1,7 +1,8 @@
 import "server-only";
 
+import { databaseBoosterUserSource } from "@/data/boosters";
+import { db } from "@/db";
 import { syncServerBoosters } from "@/services/server-boosters";
-import { clerkClient } from "@clerk/nextjs/server";
 import * as Sentry from "@sentry/nextjs";
 import { Cron } from "croner";
 
@@ -26,7 +27,10 @@ export function startSyncServerBoostersCron(): Cron | null {
     { name: JOB_NAME, protect: true, timezone: "UTC" },
     async () => {
       try {
-        const changes = await syncServerBoosters(await clerkClient(), token);
+        const changes = await syncServerBoosters(
+          databaseBoosterUserSource(db),
+          token,
+        );
         if (changes.length > 0) {
           console.log(`[cron:${JOB_NAME}] updated ${changes.length} user(s)`);
         }

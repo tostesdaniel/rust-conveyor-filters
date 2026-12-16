@@ -2,15 +2,11 @@ import {
   getCreatorPublicStats,
   getPublicFilterHierarchyForAuthor,
 } from "@/data/creator-public";
-import {
-  clerkUserToAuthorDisplay,
-  clerkUserToBadges,
-} from "@/utils/enrich-filter";
+import { getUserByUsername } from "@/services/users";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { getClientIp } from "@/lib/client-ip";
-import { findClerkUserByUsername } from "@/lib/public-creator";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 import { createTRPCRouter, publicProcedure } from "../trpc";
@@ -36,24 +32,24 @@ export const creatorRouter = createTRPCRouter({
         });
       }
 
-      const user = await findClerkUserByUsername(input.username);
-      if (!user?.username) {
+      const user = await getUserByUsername(input.username);
+      if (!user) {
         throw new TRPCError({ code: "NOT_FOUND", message: "User not found" });
       }
 
-      const clerkUserId = user.id;
+      const userId = user.id;
       const [stats, hierarchy] = await Promise.all([
-        getCreatorPublicStats(clerkUserId),
-        getPublicFilterHierarchyForAuthor(clerkUserId),
+        getCreatorPublicStats(userId),
+        getPublicFilterHierarchyForAuthor(userId),
       ]);
 
       return {
-        clerkUserId,
+        userId,
         username: user.username,
-        displayName: clerkUserToAuthorDisplay(user),
+        displayName: user.displayName,
         imageUrl: user.imageUrl,
         createdAt: user.createdAt,
-        badges: clerkUserToBadges(user),
+        badges: user.badges,
         stats,
         hierarchy,
       };

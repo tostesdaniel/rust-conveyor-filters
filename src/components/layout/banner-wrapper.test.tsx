@@ -10,13 +10,13 @@ const BOOST_TITLE = "Boost the server, lose the ads";
 const LINKED_BODY =
   "Boosting our Discord keeps the Rust Conveyor Filters community going. While your boost lasts, the site is ad-free for you and your profile shows the Server Booster badge. It switches on within a minute.";
 const UNLINKED_BODY =
-  "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Manage account in your profile menu.";
+  "Boost our Discord and the site goes ad-free for you, with the Server Booster badge on your profile. Connect Discord first so we can see your boost. It's under Account settings in your user menu.";
 
 // resetModules re-runs the mock factories, so they return hoisted fns the
 // tests can keep a handle on.
 const mocks = vi.hoisted(() => ({
-  useUser: vi.fn(),
-  openUserProfile: vi.fn(),
+  useCurrentUser: vi.fn(),
+  openAccountSettings: vi.fn(),
   usePathname: vi.fn(),
   useIsAdFree: vi.fn(),
   useAdblockDetected: vi.fn(),
@@ -24,9 +24,9 @@ const mocks = vi.hoisted(() => ({
   trackEvent: vi.fn(),
 }));
 
-vi.mock("@clerk/nextjs", () => ({
-  useUser: mocks.useUser,
-  useClerk: () => ({ openUserProfile: mocks.openUserProfile }),
+vi.mock("@/components/auth/session", () => ({
+  useCurrentUser: mocks.useCurrentUser,
+  useOpenAccountSettings: () => mocks.openAccountSettings,
 }));
 vi.mock("next/navigation", () => ({ usePathname: mocks.usePathname }));
 vi.mock("@/hooks/use-is-ad-free", () => ({ useIsAdFree: mocks.useIsAdFree }));
@@ -42,19 +42,17 @@ type Audience = "anonymous" | "linked" | "unlinked";
 
 function setAudience(audience: Audience) {
   if (audience === "anonymous") {
-    mocks.useUser.mockReturnValue({
+    mocks.useCurrentUser.mockReturnValue({
       isLoaded: true,
       isSignedIn: false,
       user: null,
     });
     return;
   }
-  mocks.useUser.mockReturnValue({
+  mocks.useCurrentUser.mockReturnValue({
     isLoaded: true,
     isSignedIn: true,
-    user: {
-      externalAccounts: audience === "linked" ? [{ provider: "discord" }] : [],
-    },
+    user: { hasDiscord: audience === "linked" },
   });
 }
 
@@ -314,7 +312,7 @@ describe("BannerWrapper boost prompt", () => {
         screen.queryByRole("link", { name: "Boost on Discord" }),
       ).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Connect Discord" }));
-      expect(mocks.openUserProfile).toHaveBeenCalledOnce();
+      expect(mocks.openAccountSettings).toHaveBeenCalledOnce();
     });
 
     it("announces itself as a polite status with a labelled close button", async () => {

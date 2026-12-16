@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link, { LinkProps } from "next/link";
 import { usePathname } from "next/navigation";
-import { Show, SignInButton } from "@clerk/nextjs";
 import {
   BoxIcon,
   Filter,
@@ -24,6 +23,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { SignInButton } from "@/components/auth/auth-buttons";
+import { SignedOut } from "@/components/auth/session";
 import { EngagementPill } from "@/components/features/donation/engagement-pill";
 import { MobileFiltersSidebar } from "@/components/features/filters/sidebar/mobile-filters-sidebar";
 import { SITE_NAV_ITEMS, type Navigation } from "@/components/layout/header";
@@ -41,12 +42,10 @@ const NAV_ICON_MAP = {
 } as const satisfies Record<string, LucideIcon>;
 
 const createMobileNavItems = (): readonly MobileNavigation[] =>
-  SITE_NAV_ITEMS.map(
-    (item): MobileNavigation => ({
-      ...item,
-      icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
-    }),
-  );
+  SITE_NAV_ITEMS.map((item): MobileNavigation => ({
+    ...item,
+    icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
+  }));
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -118,22 +117,17 @@ export function MobileNav() {
             )}
           </ul>
           <div className='mt-auto flex flex-col gap-3 pt-4'>
-            <Show when='signed-out'>
+            <SignedOut>
               <div
                 className='min-[800px]:hidden'
                 onClick={() => setOpen(false)}
               >
                 <Button
                   className='w-full'
-                  render={
-                    <SignInButton
-                      fallbackRedirectUrl='/my-filters'
-                      signUpFallbackRedirectUrl='/my-filters'
-                    />
-                  }
+                  render={<SignInButton redirectUrl='/my-filters' />}
                 />
               </div>
-            </Show>
+            </SignedOut>
             <EngagementPill className='w-full justify-center' />
           </div>
         </nav>

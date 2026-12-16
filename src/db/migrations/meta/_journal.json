@@ -15,6 +15,41 @@
       "when": 1791371426361,
       "tag": "0001_filter_item_position",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791729651309,
+      "tag": "0002_better_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791730341391,
+      "tag": "0003_paynow_user_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1791748726306,
+      "tag": "0004_admin_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791751205343,
+      "tag": "0005_user_seen_tours",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791851456746,
+      "tag": "0006_account_name",
+      "breakpoints": true
     }
   ]
 }

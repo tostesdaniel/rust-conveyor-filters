@@ -16,7 +16,6 @@ const HIERARCHY_MUTATION_KEYS = [
   getMutationKey(api.category.delete),
 ];
 
-/** Optimistic writes to the category hierarchy and uncategorized filter caches. */
 export function useHierarchyCache() {
   const utils = api.useUtils();
   const queryClient = useQueryClient();
@@ -42,7 +41,6 @@ export function useHierarchyCache() {
       0,
     ) > 1;
 
-  /** Applies the change and returns the previous data for `rollback`. */
   const update = async (change: (data: HierarchyData) => HierarchyData) => {
     await cancel();
     const previous: HierarchyData = {

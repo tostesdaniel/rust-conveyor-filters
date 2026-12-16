@@ -1,6 +1,7 @@
 export const siteConfig = {
   name: "Rust Conveyor Filters",
   url: "https://rustconveyorfilters.com",
+  adminUrl: "https://admin.rustconveyorfilters.com",
   ogImage: "https://rustconveyorfilters.com/og.jpg",
   description:
     "Generate Rust conveyor filters with ease. Create, edit, and share your filters with others.",

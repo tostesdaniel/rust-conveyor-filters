@@ -100,7 +100,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(d,c){d.dataset.auth=/(?:^|;\\s*)__client_uat(?:_[^=]*)?=[1-9]/.test(c)?"in":"out";d.toggleAttribute("data-ad-free",/(?:^|;\\s*)ad_free=1/.test(c))})(document.documentElement,document.cookie)`,
+            __html: `(function(d,c){d.dataset.auth=/(?:^|;\\s*)signed_in=1/.test(c)?"in":"out";d.toggleAttribute("data-ad-free",/(?:^|;\\s*)ad_free=1/.test(c))})(document.documentElement,document.cookie)`,
           }}
         />
         <meta

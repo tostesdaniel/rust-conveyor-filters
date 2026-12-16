@@ -7,6 +7,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { RefreshSessionUntilAdFree } from "@/components/features/donation/refresh-session-until-ad-free";
 
 type CheckoutButtonProps = {
   interval: "monthly" | "yearly";
@@ -25,6 +26,7 @@ export function CheckoutButton({
 }: CheckoutButtonProps) {
   const utils = api.useUtils();
   const [isOpening, setIsOpening] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const listenersBound = useRef(false);
 
   const createCheckout = api.billing.createCheckout.useMutation({
@@ -37,6 +39,7 @@ export function CheckoutButton({
           PayNowJS.checkout.on("completed", async () => {
             trackEvent("checkout_completed", { interval });
             toast.success("Thanks for supporting the site!");
+            setCompleted(true);
             await utils.billing.getMySubscription.invalidate();
             PayNowJS.checkout.close();
           });
@@ -69,14 +72,17 @@ export function CheckoutButton({
   const loading = isOpening || createCheckout.isPending;
 
   return (
-    <Button
-      type='button'
-      className={className}
-      onClick={handleClick}
-      disabled={disabled || loading}
-    >
-      {loading ? <Loader2 className='mr-2 size-4 animate-spin' /> : null}
-      {children}
-    </Button>
+    <>
+      <Button
+        type='button'
+        className={className}
+        onClick={handleClick}
+        disabled={disabled || loading}
+      >
+        {loading ? <Loader2 className='mr-2 size-4 animate-spin' /> : null}
+        {children}
+      </Button>
+      {completed && <RefreshSessionUntilAdFree />}
+    </>
   );
 }

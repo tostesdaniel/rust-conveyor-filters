@@ -14,6 +14,9 @@ import {
 } from "@/components/pages/landing/output-containers-strip";
 import { Testimonials } from "@/components/pages/landing/testimonials";
 
+// Hero stats count rows in the database, which the image build can't reach.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };

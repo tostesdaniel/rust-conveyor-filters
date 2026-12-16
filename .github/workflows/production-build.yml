@@ -76,10 +76,9 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
           build-args: |
-            NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT=${{ vars.NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT }}
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
             RYBBIT_PROXY_TARGET=${{ vars.RYBBIT_PROXY_TARGET }}
-            NEXT_PUBLIC_PAYNOW_ENABLED=${{ vars.NEXT_PUBLIC_PAYNOW_ENABLED }}
             NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
             NEXT_PUBLIC_DEPLOY_ENV=production
             STEAM_ID=${{ vars.STEAM_ID }}

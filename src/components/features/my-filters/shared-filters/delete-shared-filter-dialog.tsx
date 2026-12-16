@@ -29,7 +29,7 @@ const formSchema = z.object({
 
 type SharedFilterGroups = RouterOutputs["sharedFilter"]["getAll"];
 
-// The server leaves out senders and categories with no filters, so drop them here too.
+// Drops empty senders and categories to match the server response.
 function removeSharedFilter(groups: SharedFilterGroups, filterId: number) {
   const keep = (filter: { id: number }) => filter.id !== filterId;
   return groups

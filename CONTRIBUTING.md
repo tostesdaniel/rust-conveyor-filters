@@ -19,8 +19,8 @@ Postgres on your machine.
 1. Clone the repo and open it in VS Code.
 2. Choose **Reopen in Container** when prompted (or run
    **Dev Containers: Reopen in Container** from the command palette).
-3. Dependencies, `.env`, and the database schema are set up for you. Fill in
-   Clerk below, then `bun run db:seed`.
+3. Dependencies, `.env`, and the database schema are set up for you. Run
+   `bun run db:seed` for sample filters.
 
 Postgres runs as a compose service, so `db:start` / `db:stop` aren't used in
 there. `DATABASE_URL` is set on the container and wins over `.env`.
@@ -104,15 +104,12 @@ means the agent isn't forwarding, see above. To reset the database,
 
 ### Required Services
 
-**Clerk Authentication (Required).** Auth middleware runs on nearly every route,
-so the app returns a 500 until these keys are real - it isn't an optional
-service you can leave blank.
-
-- Create an account at [Clerk](https://dashboard.clerk.com/sign-up)
-- Set up a new application:
-  - For the Application name I suggest **Dev - Rust Conveyor Filters**
-  - For the Sign in options, toggle **Username** and **Discord** and keep the rest as-is.
-  - Go in **Configure** tab, scroll until **API keys**, then copy the publishable key and secret key to your `.env` file
+**Sign-in (Required).** Sign-in runs in the app with better-auth. Set
+`BETTER_AUTH_SECRET` to a random string (`openssl rand -base64 32`) and
+`BETTER_AUTH_URL` to the origin you serve the site from. Steam sign-in needs no
+keys; with `STEAM_API_KEY` set, new accounts also get their Steam name and
+avatar. Emailed codes are printed to the server console unless
+`RESEND_API_KEY` is set.
 
 **Database (Required).** Any Postgres 16. The dev container runs one for you;
 locally, `bun run db:start` runs one in Docker. Nothing in the app is tied to a
@@ -127,6 +124,15 @@ The following services are optional for development. The application will either
 - **Donation Integration**: For donation verification (meant for production)
 - **Steam API**: For profile data (mocks responses that need API keys)
 - **AI categorization**: Groq / Google Generative AI keys; the worker no-ops without them
+
+### Discord gateway bot
+
+`src/bot/` is a separate process, built from `Dockerfile.bot` and deployed as
+its own service. It watches the Discord server for boosts and sets the Server
+booster flag on the user whose linked Discord account boosted. It needs two
+environment variables: `DISCORD_TOKEN` and `DATABASE_URL`, pointing at the
+same database as the site. Run it locally with `bun run src/bot/index.ts`.
+The site's hourly booster sync catches anything the bot misses while it's down.
 
 ## Project Structure
 
@@ -207,6 +213,10 @@ Note: Some files might be in temporary locations and could be moved to more appr
    npm run lint
    ```
 
+   Database tests use `TEST_DATABASE_URL` (see `.env.example`). They create
+   and migrate that database, roll back every test, and are skipped when
+   Postgres isn't running.
+
 5. **Create a pull request**
    - Provide a clear description of your changes
    - Reference any related issues
@@ -237,20 +247,22 @@ someone else's code on every contributor's machine.
 `bun run db:seed` fills your database with the items, the filter tags and five
 accounts:
 
-| Username              | Email                  | Password           | Filters                                            |
-| --------------------- | ---------------------- | ------------------ | -------------------------------------------------- |
-| `rustconveyorfilters` | <rcf@rcf.com>          | `rcf@rcf`          | The filters the official account publishes         |
-| `developer`           | <dev@rcf.com>          | `developer@rcf`    | Mostly private, including forks of two RCF filters |
-| `barrellover`         | <barrellover@rcf.com>  | `barrellover@rcf`  | One barrel per item group, public                  |
-| `smeltlord`           | <smeltlord@rcf.com>    | `smeltlord@rcf`    | Furnace and farm automation, public                |
-| `lockeraddict`        | <lockeraddict@rcf.com> | `lockeraddict@rcf` | Kit lockers, public                                |
+| Username              | Filters                                            |
+| --------------------- | -------------------------------------------------- |
+| `rustconveyorfilters` | The filters the official account publishes         |
+| `developer`           | Mostly private, including forks of two RCF filters |
+| `barrellover`         | One barrel per item group, public                  |
+| `smeltlord`           | Furnace and farm automation, public                |
+| `lockeraddict`        | Kit lockers, public                                |
 
 `rustconveyorfilters` and `developer` share filters with each other, and
 `lockeraddict` shares one with `developer`, so **Shared with me** has content.
 
-The seed looks each account up in your Clerk instance by username and creates
-it only when it is missing. It never deletes Clerk users. It does **truncate
-every table** in the database before inserting.
+The seed looks each account up in the `user` table by Username and creates it
+only when it is missing. Seed accounts have no password and nobody signs in as
+them; they are there to own filters. The seed never deletes users and keeps the
+`user`, `session`, `account` and `verification` tables, but it does
+**truncate every other table** before inserting.
 
 Each account lives in `src/db/seed-data/accounts/<username>.json`, with items
 named by shortname. `src/db/seed-accounts.test.ts` fails when a seed file names

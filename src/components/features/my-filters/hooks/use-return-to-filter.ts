@@ -4,7 +4,7 @@ const MAX_WAIT_MS = 10_000;
 
 let pending: { filterId: number; at: number } | null = null;
 
-/** Call right before navigating back to /my-filters to bring this filter's card into view. */
+/** Call before navigating to /my-filters to scroll to this filter. */
 export function returnToFilter(filterId: number) {
   pending = { filterId, at: Date.now() };
 }

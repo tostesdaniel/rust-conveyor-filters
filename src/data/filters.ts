@@ -6,15 +6,12 @@ import {
 } from "@/data/filter-items-query";
 import { getItemIcons } from "@/data/items";
 import { db } from "@/db";
+import { getAuthorsByIds } from "@/services/users";
 import type { CursorData } from "@/utils/cursor";
 import { encodeCursor } from "@/utils/cursor";
-import {
-  clerkUserToAuthorDisplay,
-  enrichWithAuthor,
-} from "@/utils/enrich-filter";
+import { enrichWithAuthor } from "@/utils/enrich-filter";
 import { toOwnerFilterDTO, toPublicFilterDTO } from "@/utils/filter-mappers";
 import { createTsQuery } from "@/utils/text-search";
-import { clerkClient } from "@clerk/nextjs/server";
 import {
   and,
   asc,
@@ -339,21 +336,20 @@ export async function loadForkAttributions(
   });
   if (sources.length === 0) return result;
 
-  const client = await clerkClient();
-  const authorIds = [...new Set(sources.map((s) => s.authorId))];
-  const usersResponse = await client.users.getUserList({ userId: authorIds });
-  const userMap = new Map(usersResponse.data.map((u) => [u.id, u]));
+  const authors = await getAuthorsByIds([
+    ...new Set(sources.map((s) => s.authorId)),
+  ]);
 
   const sourceMap = new Map<number, ForkAttribution>(
     sources.map((s) => {
-      const user = userMap.get(s.authorId);
+      const author = authors.get(s.authorId);
       return [
         s.id,
         {
           id: s.id,
           name: s.name,
-          author: user ? clerkUserToAuthorDisplay(user) : null,
-          creatorUsername: user?.username ?? null,
+          author: author?.displayName ?? null,
+          creatorUsername: author?.username ?? null,
         },
       ];
     }),

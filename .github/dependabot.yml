@@ -25,9 +25,6 @@ updates:
           - "next"
           - "@next/*"
           - "eslint-config-next"
-      clerk:
-        patterns:
-          - "@clerk/*"
       tanstack:
         patterns:
           - "@tanstack/*"

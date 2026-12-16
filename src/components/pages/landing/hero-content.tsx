@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ItemIconRow } from "@/data/items";
-import { Show, SignUpButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SignUpButton } from "@/components/auth/auth-buttons";
+import { SignedIn, SignedOut } from "@/components/auth/session";
 import { DonateCTA } from "@/components/features/donation/donate-cta";
 import { ItemIcon } from "@/components/shared/item-icon";
 import { Typography } from "@/components/shared/typography";
@@ -101,16 +102,16 @@ export function HeroContent({ furnace }: { furnace?: ItemIconRow }) {
           reclaim your time!
         </p>
         <div className='mt-10 flex items-center gap-x-6'>
-          <Show when='signed-in'>
+          <SignedIn>
             <Link href='/my-filters' className={buttonVariants()}>
               Go to My Filters
             </Link>
-          </Show>
-          <Show when='signed-out'>
+          </SignedIn>
+          <SignedOut>
             <Button type='button' render={<SignUpButton />}>
               Get Started Now
             </Button>
-          </Show>
+          </SignedOut>
           <Link
             href='/filters'
             className={cn(buttonVariants({ variant: "link" }), "group")}

@@ -1,6 +1,5 @@
 import { db } from "@/db";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { clerkClient } from "@clerk/nextjs/server";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gt, or } from "drizzle-orm";
 import { z } from "zod";
@@ -16,30 +15,18 @@ import { paynowCustomers, subscriptions } from "@/db/schema";
 
 const intervalSchema = z.enum(["monthly", "yearly"]);
 
-async function resolvePaynowCustomerId(clerkUserId: string): Promise<string> {
+async function resolvePaynowCustomerId(userId: string): Promise<string> {
   const existing = await db.query.paynowCustomers.findFirst({
-    where: eq(paynowCustomers.clerkUserId, clerkUserId),
+    where: eq(paynowCustomers.userId, userId),
   });
   if (existing) return existing.paynowCustomerId;
 
-  const paynowCustomerId = await findOrCreatePaynowCustomer(clerkUserId);
+  const paynowCustomerId = await findOrCreatePaynowCustomer(userId);
 
   await db
     .insert(paynowCustomers)
-    .values({ clerkUserId, paynowCustomerId })
-    .onConflictDoNothing({ target: paynowCustomers.clerkUserId });
-
-  try {
-    const client = await clerkClient();
-    await client.users.updateUserMetadata(clerkUserId, {
-      publicMetadata: { paynowCustomerId },
-    });
-  } catch (error) {
-    console.error(
-      `Failed to sync paynowCustomerId to Clerk for ${clerkUserId}`,
-      error,
-    );
-  }
+    .values({ userId, paynowCustomerId })
+    .onConflictDoNothing({ target: paynowCustomers.userId });
 
   return paynowCustomerId;
 }
@@ -54,7 +41,7 @@ export const billingRouter = createTRPCRouter({
       const checkout = await createPaynowCheckout({
         customerId: paynowCustomerId,
         productId,
-        metadata: { clerkUserId: ctx.userId, interval: input.interval },
+        metadata: { userId: ctx.userId, interval: input.interval },
         returnUrl: `${siteConfig.url}/donate?checkout=success`,
         cancelUrl: `${siteConfig.url}/donate?checkout=canceled`,
       });
@@ -72,7 +59,7 @@ export const billingRouter = createTRPCRouter({
       .from(subscriptions)
       .where(
         and(
-          eq(subscriptions.clerkUserId, ctx.userId),
+          eq(subscriptions.userId, ctx.userId),
           or(
             eq(subscriptions.status, "active"),
             and(
@@ -92,7 +79,7 @@ export const billingRouter = createTRPCRouter({
   cancelSubscription: protectedProcedure.mutation(async ({ ctx }) => {
     const active = await db.query.subscriptions.findFirst({
       where: and(
-        eq(subscriptions.clerkUserId, ctx.userId),
+        eq(subscriptions.userId, ctx.userId),
         eq(subscriptions.status, "active"),
       ),
     });
@@ -114,7 +101,7 @@ export const billingRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const active = await db.query.subscriptions.findFirst({
         where: and(
-          eq(subscriptions.clerkUserId, ctx.userId),
+          eq(subscriptions.userId, ctx.userId),
           eq(subscriptions.status, "active"),
         ),
       });

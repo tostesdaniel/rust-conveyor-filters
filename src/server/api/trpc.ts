@@ -1,6 +1,9 @@
+import { STEAM_REQUIRED, type ViewerSession } from "@/auth/gate";
+import { readHostConfig, type HostConfig } from "@/auth/host";
 import { db } from "@/db";
+import type { Database } from "@/db/types";
+import { getCurrentSession } from "@/server/users";
 import { checkUserOwnsFilter } from "@/services/filters";
-import { auth } from "@clerk/nextjs/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z, ZodError } from "zod";
@@ -17,13 +20,24 @@ import { z, ZodError } from "zod";
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
-  const { userId } = await auth();
+export const createTRPCContext = async (opts: {
+  headers: Headers;
+}): Promise<{
+  db: Database;
+  session: ViewerSession | null;
+  userId: string | null;
+  headers: Headers;
+  host: HostConfig;
+}> => {
+  const host = readHostConfig(process.env);
+  const session = await getCurrentSession(opts.headers);
 
   return {
     db,
-    userId,
+    session,
+    userId: session && !session.needsSteam ? session.userId : null,
     headers: opts.headers,
+    host,
   };
 };
 
@@ -78,24 +92,28 @@ export const createTRPCRouter = t.router;
  */
 export const publicProcedure = t.procedure;
 
-/**
- * Protected (authenticated) procedure
- *
- * If you want a query or mutation to ONLY be accessible to logged in users, use this. It verifies
- * the session is valid and guarantees `ctx.userId` is not null.
- *
- * @see https://trpc.io/docs/procedures
- */
 export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
-  if (!ctx.userId) {
+  if (!ctx.session) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
+  }
+  if (ctx.session.needsSteam) {
+    throw new TRPCError({ code: "FORBIDDEN", message: STEAM_REQUIRED });
   }
   return next({
     ctx: {
-      // infers the `userId` as non-nullable
-      userId: ctx.userId,
+      userId: ctx.session.userId,
     },
   });
+});
+
+export const adminProcedure = t.procedure.use(({ ctx, next }) => {
+  if (ctx.host.kind !== "admin") {
+    throw new TRPCError({ code: "NOT_FOUND" });
+  }
+  if (!ctx.userId || !ctx.host.adminUserIds.includes(ctx.userId)) {
+    throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  return next({ ctx: { adminUserId: ctx.userId } });
 });
 
 /**

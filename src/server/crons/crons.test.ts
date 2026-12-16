@@ -22,7 +22,7 @@ vi.mock("croner", () => ({
     }
   },
 }));
-vi.mock("@clerk/nextjs/server", () => ({ clerkClient: async () => ({}) }));
+vi.mock("@/db", () => ({ db: {} }));
 vi.mock("@/services/ai-categorize", () => ({
   processPendingBatch: mocks.processPendingBatch,
 }));
@@ -61,9 +61,8 @@ describe("cron failures", () => {
 
   it("reports revoke-expired-subscriptions errors tagged with the cron name", async () => {
     mocks.revokeExpiredSubscriptions.mockRejectedValue(error);
-    const { startRevokeExpiredSubscriptionsCron } = await import(
-      "./revoke-expired-subscriptions"
-    );
+    const { startRevokeExpiredSubscriptionsCron } =
+      await import("./revoke-expired-subscriptions");
     startRevokeExpiredSubscriptionsCron();
     await mocks.tick!();
     expect(mocks.captureException).toHaveBeenCalledWith(error, {
@@ -73,9 +72,8 @@ describe("cron failures", () => {
 
   it("reports sync-server-boosters errors tagged with the cron name", async () => {
     mocks.syncServerBoosters.mockRejectedValue(error);
-    const { startSyncServerBoostersCron } = await import(
-      "./sync-server-boosters"
-    );
+    const { startSyncServerBoostersCron } =
+      await import("./sync-server-boosters");
     startSyncServerBoostersCron();
     await mocks.tick!();
     expect(mocks.captureException).toHaveBeenCalledWith(error, {

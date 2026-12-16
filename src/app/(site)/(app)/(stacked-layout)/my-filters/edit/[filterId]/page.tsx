@@ -1,8 +1,8 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { requireUserId } from "@/server/users";
 import { api, HydrateClient } from "@/trpc/server";
-import { auth } from "@clerk/nextjs/server";
 import { TRPCError } from "@trpc/server";
 
 import { FilterFormTour } from "@/components/features/my-filters/filter-form-tour";
@@ -34,7 +34,7 @@ const getEditableFilter = cache(async (filterId: number) => {
 export async function generateMetadata(props: {
   params: Promise<{ filterId: string }>;
 }): Promise<Metadata> {
-  await auth.protect();
+  await requireUserId();
 
   const params = await props.params;
   const filterId = parseFilterId(params.filterId);
@@ -56,7 +56,7 @@ export default async function EditFilterPage(props: {
   params: Promise<{ filterId: string }>;
   searchParams: Promise<{ draft?: string }>;
 }) {
-  await auth.protect();
+  await requireUserId();
 
   const params = await props.params;
   const filterId = parseFilterId(params.filterId);

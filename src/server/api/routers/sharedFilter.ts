@@ -14,7 +14,7 @@ import {
 } from "@/data/filter-items-query";
 import { createForkedFilter } from "@/data/filters";
 import { db } from "@/db";
-import { clerkClient } from "@clerk/nextjs/server";
+import { getUsernamesByIds } from "@/services/users";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { z } from "zod";
@@ -46,26 +46,15 @@ export const sharedFilterRouter = createTRPCRouter({
       return [];
     }
 
-    const [sharedFiltersResult, client] = await Promise.all([
-      findSharedFilters(userShareToken.id),
-      clerkClient(),
-    ]);
-    const senderIds = [...new Set(sharedFiltersResult.map((f) => f.senderId))];
-    const senderUsernames = await Promise.all(
-      senderIds.map(async (senderId) => {
-        const sender = await client.users.getUser(senderId).catch(() => null);
-        return { senderId, username: sender?.username };
-      }),
-    );
-
-    const senderMap = Object.fromEntries(
-      senderUsernames.map(({ senderId, username }) => [senderId, username]),
+    const sharedFiltersResult = await findSharedFilters(userShareToken.id);
+    const senderUsernames = await getUsernamesByIds(
+      sharedFiltersResult.map((f) => f.senderId),
     );
 
     const structuredData = sharedFiltersResult.reduce(
       (acc, sharedFilter) => {
         const { senderId, filter } = sharedFilter;
-        const senderUsername = senderMap[senderId] ?? "Unknown User";
+        const senderUsername = senderUsernames.get(senderId) ?? "Unknown User";
 
         if (!filter) {
           return acc;

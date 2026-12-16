@@ -5,21 +5,11 @@ import {
   type FormRow,
 } from "@/lib/output-containers/plan-form-rows";
 
-export function hasSeenTour(
-  metadata: UserUnsafeMetadata | undefined,
-  tour: string,
-): boolean {
-  return metadata?.seenTours?.includes(tour) ?? false;
-}
-
-// Clerk's frontend user.update() replaces unsafeMetadata instead of merging it.
 export function withSeenTour(
-  metadata: UserUnsafeMetadata | undefined,
+  seenTours: readonly string[],
   tour: string,
-): UserUnsafeMetadata {
-  const seenTours = metadata?.seenTours ?? [];
-  if (seenTours.includes(tour)) return { ...metadata };
-  return { ...metadata, seenTours: [...seenTours, tour] };
+): string[] {
+  return seenTours.includes(tour) ? [...seenTours] : [...seenTours, tour];
 }
 
 /** Smelt items for an oven demo, one per input slot so none share a slot. */

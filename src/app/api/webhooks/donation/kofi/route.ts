@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { setDonatorStatus } from "@/services/badges";
+import { recordDonation } from "@/services/donations/donors";
 import {
   verifyKofiWebhook,
   type KoFiWebhookPayload,
 } from "@/services/donations/kofi";
-import { clerkClient } from "@clerk/nextjs/server";
-
-import { donations } from "@/db/schema";
 
 export async function POST(request: Request) {
   try {
@@ -32,29 +29,14 @@ export async function POST(request: Request) {
       );
     }
 
-    let userId = undefined;
-    if (body.email) {
-      const client = await clerkClient();
-      const users = await client.users.getUserList({
-        emailAddress: [body.email],
-      });
-      if (users.data[0]) userId = users.data[0].id;
-    }
-
-    await db.insert(donations).values({
-      userId,
-      email: body.email,
+    await recordDonation(db, {
+      email: body.email || null,
       platform: "kofi",
       type: body.type,
       amount: body.amount,
       currency: body.currency,
       transactionId: body.kofi_transaction_id,
     });
-
-    // If we found a userId, update their badge
-    if (userId) {
-      await setDonatorStatus(userId, true);
-    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 import { api } from "@/trpc/react";
 import { trackEvent } from "@/utils/rybbit";
-import { useUser } from "@clerk/nextjs";
 import { BookmarkIcon, Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +13,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useCurrentUser } from "@/components/auth/session";
 
 interface BookmarkToggleProps extends React.ComponentProps<typeof Toggle> {
   filterId: number;
@@ -25,7 +25,7 @@ export function BookmarkToggle({
   initialBookmarked = false,
   ...props
 }: BookmarkToggleProps) {
-  const { isLoaded, isSignedIn } = useUser();
+  const { isLoaded, isSignedIn } = useCurrentUser();
 
   const { data: bookmarkedFilters, isLoading } = api.bookmark.getAll.useQuery(
     undefined,

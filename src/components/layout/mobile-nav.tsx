@@ -42,12 +42,10 @@ const NAV_ICON_MAP = {
 } as const satisfies Record<string, LucideIcon>;
 
 const createMobileNavItems = (): readonly MobileNavigation[] =>
-  SITE_NAV_ITEMS.map(
-    (item): MobileNavigation => ({
-      ...item,
-      icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
-    }),
-  );
+  SITE_NAV_ITEMS.map((item): MobileNavigation => ({
+    ...item,
+    icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
+  }));
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);

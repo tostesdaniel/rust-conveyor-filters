@@ -13,8 +13,7 @@ function setHintCookie(name: string, on: boolean) {
     : `${name}=; path=/; max-age=0; samesite=lax`;
 }
 
-// The root layout reads these cookies before first paint to size the header
-// auth slot and hide ad-free promos. They grant nothing.
+// The root layout reads these cookies before first paint.
 export function SessionHints() {
   const { isLoaded, isSignedIn } = useCurrentUser();
   const isAdFree = useIsAdFree();

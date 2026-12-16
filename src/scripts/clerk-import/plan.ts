@@ -105,7 +105,7 @@ export function planUserImport(record: ClerkUserRecord): UserImportPlan {
       name: discord?.username || record.username || FALLBACK_DISPLAY_NAME,
       email: primaryEmail?.email_address ?? placeholderEmail(record.id),
       emailVerified: primaryEmail?.verification?.status === "verified",
-      image: discord?.image_url || null,
+      image: discordAvatarOf(discord?.image_url),
       username: record.username,
       banned: record.banned,
       createdAt: new Date(record.created_at),
@@ -132,6 +132,25 @@ export function planUserImport(record: ClerkUserRecord): UserImportPlan {
     ),
     isPaynowCustomer: typeof meta.paynowCustomerId === "string",
   };
+}
+
+// img.clerk.com links die with the Clerk instance, so keep the Discord URL inside.
+function discordAvatarOf(imageUrl: string | undefined): string | null {
+  if (!imageUrl) return null;
+  const prefix = "https://img.clerk.com/";
+  let source: unknown = imageUrl;
+  if (imageUrl.startsWith(prefix)) {
+    try {
+      const payload = Buffer.from(imageUrl.slice(prefix.length), "base64url");
+      source = JSON.parse(payload.toString("utf8")).src;
+    } catch {
+      return null;
+    }
+  }
+  return typeof source === "string" &&
+    source.startsWith("https://cdn.discordapp.com/")
+    ? source
+    : null;
 }
 
 function seenToursOf(metadata: Record<string, unknown> | null | undefined) {

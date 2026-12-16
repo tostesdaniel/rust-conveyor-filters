@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   clerkDiscordUser,
   clerkGoogleUser,
+  clerkProxied,
   clerkUser,
   discordAccount,
   googleAccount,
@@ -37,6 +38,18 @@ describe("planUserImport", () => {
         name: "discordplayer",
       },
     ]);
+  });
+
+  it.each([
+    "https://img.clerk.com/not-a-proxy-link",
+    clerkProxied("https://example.com/avatar.png"),
+    "",
+  ])("drops an avatar that isn't hosted by Discord: %s", (image_url) => {
+    const plan = planUserImport(
+      clerkDiscordUser({ external_accounts: [discordAccount({ image_url })] }),
+    );
+
+    expect(plan.user.image).toBeNull();
   });
 
   it("imports a Google-only user under their Username, without their Google name or photo", () => {

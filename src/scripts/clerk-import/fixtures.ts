@@ -28,6 +28,11 @@ export function clerkUser(
   };
 }
 
+export function clerkProxied(src: string) {
+  const payload = JSON.stringify({ type: "proxy", src, s: "signature" });
+  return `https://img.clerk.com/${Buffer.from(payload).toString("base64url")}`;
+}
+
 export function discordAccount(
   overrides: Partial<ClerkExternalAccount> = {},
 ): ClerkExternalAccount {
@@ -38,7 +43,9 @@ export function discordAccount(
     email_address: "player@example.com",
     first_name: "Discord Global Name",
     last_name: "",
-    image_url: "https://cdn.discordapp.com/avatars/180000000000000001/abc.png",
+    image_url: clerkProxied(
+      "https://cdn.discordapp.com/avatars/180000000000000001/abc.png",
+    ),
     verification: { status: "verified" },
     ...overrides,
   };

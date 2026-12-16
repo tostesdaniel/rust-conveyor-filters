@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CheckoutButton } from "@/components/donate/checkout-button";
 import { ManageSubscription } from "@/components/donate/manage-subscription";
 
@@ -61,15 +60,6 @@ export function PricingCards() {
   );
   const { data: subscription, isLoading } =
     api.billing.getMySubscription.useQuery();
-
-  if (isLoading) {
-    return (
-      <div className='grid w-full gap-4 sm:grid-cols-2'>
-        <Skeleton className='h-64 w-full' />
-        <Skeleton className='h-64 w-full' />
-      </div>
-    );
-  }
 
   if (subscription) {
     return <ManageSubscription subscription={subscription} />;
@@ -136,6 +126,7 @@ export function PricingCards() {
                 <CheckoutButton
                   interval={plan.interval}
                   className='w-full'
+                  disabled={isLoading}
                   onBeforeCheckout={() => setActiveInterval(plan.interval)}
                 >
                   Subscribe {plan.interval}

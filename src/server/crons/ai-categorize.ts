@@ -1,6 +1,7 @@
 import "server-only";
 
 import { processPendingBatch } from "@/services/ai-categorize";
+import * as Sentry from "@sentry/nextjs";
 import { Cron } from "croner";
 
 /**
@@ -43,6 +44,7 @@ export function startAiCategorizeCron(): Cron {
         }
       } catch (error) {
         console.error(`[cron:${JOB_NAME}] failed`, error);
+        Sentry.captureException(error, { tags: { cron: JOB_NAME } });
       }
     },
   );

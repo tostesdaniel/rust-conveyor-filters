@@ -11,7 +11,7 @@ export function DonateCTA() {
   if (isAdFree) return null;
 
   return (
-    <div className='flex items-center gap-x-2 rounded-lg border bg-card p-4'>
+    <div className='ad-free-hidden flex items-center gap-x-2 rounded-lg border bg-card p-4'>
       <div className='flex-1'>
         <p className='font-semibold'>Support the Project</p>
         <p className='mt-1 text-sm text-muted-foreground'>

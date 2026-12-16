@@ -22,7 +22,7 @@ export function EngagementPill({ className }: EngagementPillProps) {
       className={cn(
         buttonVariants({ variant: "outline", size: "sm" }),
         cn(
-          "h-8 gap-1.5 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary hover:bg-primary/10 hover:text-primary",
+          "ad-free-hidden h-8 gap-1.5 rounded-full border-primary/30 bg-primary/5 px-3 text-xs font-medium text-primary hover:bg-primary/10 hover:text-primary",
           className,
         ),
       )}

@@ -5,7 +5,7 @@ import { getDisplayName } from "@/services/users";
 
 import { DISCORD_GUILD_ID } from "@/config/constants";
 import { siteConfig } from "@/config/site";
-import { getRedisClient } from "@/lib/redis";
+import { getRedis } from "@/lib/redis";
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
 const USER_COUNT_CHANNEL_ID = process.env.DISCORD_USER_COUNT_CHANNEL_ID;
@@ -77,12 +77,13 @@ export async function updateUserCountChannel() {
   }
 
   try {
-    const redis = await getRedisClient();
-    const lastUpdate = await redis.get<number>(USER_COUNT_THROTTLE_KEY);
-    const now = Date.now();
-
-    if (lastUpdate && now - lastUpdate < USER_COUNT_THROTTLE_MS) {
-      return;
+    const redis = getRedis();
+    if (redis) {
+      const claimed = await redis.set(USER_COUNT_THROTTLE_KEY, Date.now(), {
+        condition: "NX",
+        expiration: { type: "PX", value: USER_COUNT_THROTTLE_MS },
+      });
+      if (!claimed) return;
     }
 
     const userCount = await countAllUsers();
@@ -102,10 +103,9 @@ export async function updateUserCountChannel() {
     );
 
     if (!response.ok) {
+      await redis?.del(USER_COUNT_THROTTLE_KEY);
       throw new Error(`Failed to update channel: ${await response.text()}`);
     }
-
-    await redis.set(USER_COUNT_THROTTLE_KEY, now);
   } catch (error) {
     console.error("Failed to update user count:", error);
   }

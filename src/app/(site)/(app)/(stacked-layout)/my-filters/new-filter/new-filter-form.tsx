@@ -220,7 +220,7 @@ export default function NewFilterForm({
           )}
         </AnimatePresence>
         {remixSource && (
-          <div className='rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground'>
+          <div className='rounded-md border border-border bg-muted/40 px-4 py-3 text-sm wrap-anywhere text-muted-foreground'>
             Remixing{" "}
             <span className='font-medium text-foreground'>
               {remixSource.name}

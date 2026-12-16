@@ -1,13 +1,21 @@
 import { z } from "zod";
 
-import { MAX_FILTER_ITEMS } from "@/config/constants";
+import { MAX_FILTER_ITEMS, MAX_ITEM_AMOUNT } from "@/config/constants";
 import { OUTPUT_CONTAINER_SHORTNAMES } from "@/lib/output-containers/container-table";
 import { FILTER_SORT_TYPES } from "@/lib/utils/filter-sorting";
+
+// Not .int(): inside the items union its error loses the field it belongs to.
+const itemAmountSchema = z
+  .number()
+  .min(0, { error: "Must be 0 or more" })
+  .max(MAX_ITEM_AMOUNT, { error: "Too large" })
+  .refine(Number.isInteger, { error: "Must be a whole number" });
 
 // Base schema without superRefine - used for partial updates
 const baseFilterSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(2, { error: "Name must be at least 2 characters long" })
     .max(50),
   description: z
@@ -34,16 +42,16 @@ const baseFilterSchema = z.object({
           name: z.string(),
           imagePath: z.string(),
           iconVersion: z.string().nullable().optional(),
-          max: z.number().min(0),
-          buffer: z.number().min(0),
-          min: z.number().min(0),
+          max: itemAmountSchema,
+          buffer: itemAmountSchema,
+          min: itemAmountSchema,
         }),
         z.object({
           name: z.string(),
           categoryId: z.number(),
-          max: z.number().min(0),
-          buffer: z.number().min(0),
-          min: z.number().min(0),
+          max: itemAmountSchema,
+          buffer: itemAmountSchema,
+          min: itemAmountSchema,
         }),
       ]),
     )
@@ -194,16 +202,16 @@ export const updateFilterInputSchema = z.object({
           itemId: z.number(),
           name: z.string(),
           imagePath: z.string(),
-          max: z.number(),
-          buffer: z.number(),
-          min: z.number(),
+          max: itemAmountSchema,
+          buffer: itemAmountSchema,
+          min: itemAmountSchema,
         }),
         z.object({
           categoryId: z.number(),
           name: z.string(),
-          max: z.number(),
-          buffer: z.number(),
-          min: z.number(),
+          max: itemAmountSchema,
+          buffer: itemAmountSchema,
+          min: itemAmountSchema,
         }),
       ]),
     )

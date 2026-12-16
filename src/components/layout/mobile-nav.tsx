@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link, { LinkProps } from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   BoxIcon,
   Filter,
@@ -23,6 +23,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { SignInButton } from "@/components/auth/auth-buttons";
+import { SignedOut } from "@/components/auth/session";
 import { EngagementPill } from "@/components/features/donation/engagement-pill";
 import { MobileFiltersSidebar } from "@/components/features/filters/sidebar/mobile-filters-sidebar";
 import { SITE_NAV_ITEMS, type Navigation } from "@/components/layout/header";
@@ -59,7 +61,7 @@ export function MobileNav() {
         render={
           <Button
             variant='ghost'
-            className='ml-2 w-9 px-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 md:hidden'
+            className='ml-2 w-9 px-0 hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 lg:hidden'
           />
         }
       >
@@ -68,7 +70,7 @@ export function MobileNav() {
       </SheetTrigger>
       <SheetContent
         side='right'
-        className='z-99999 grow gap-y-5 overflow-y-auto px-6 pb-4'
+        className='z-99999 grow gap-y-5 overflow-y-auto overscroll-contain pr-[max(1.5rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-6'
       >
         <div className='sr-only'>
           <SheetTitle>Navigation Menu</SheetTitle>
@@ -109,14 +111,25 @@ export function MobileNav() {
             </li>
             {pathname === "/filters" && (
               <>
-                <Separator className='my-4 w-full' />
-                <li>
+                <Separator className='my-4 w-full md:hidden' />
+                <li className='md:hidden'>
                   <MobileFiltersSidebar />
                 </li>
               </>
             )}
           </ul>
-          <div className='mt-auto pt-4'>
+          <div className='mt-auto flex flex-col gap-3 pt-4'>
+            <SignedOut>
+              <div
+                className='min-[800px]:hidden'
+                onClick={() => setOpen(false)}
+              >
+                <Button
+                  className='w-full'
+                  render={<SignInButton redirectUrl='/my-filters' />}
+                />
+              </div>
+            </SignedOut>
             <EngagementPill className='w-full justify-center' />
           </div>
         </nav>
@@ -138,17 +151,10 @@ function MobileLink({
   children,
   ...props
 }: MobileLinkProps) {
-  const router = useRouter();
-
-  const handleClick = () => {
-    router.push(href.toString());
-    onOpenChange?.(false);
-  };
-
   return (
     <Link
       href={href}
-      onClick={handleClick}
+      onClick={() => onOpenChange?.(false)}
       {...props}
       className={cn(
         buttonVariants({ variant: "ghost" }),

@@ -3,13 +3,19 @@ set -euo pipefail
 
 : "${DOKPLOY_URL:?}" "${DOKPLOY_TOKEN:?}"
 
+api_curl() {
+  curl --fail-with-body -sS "$@" \
+    -H "x-api-key: $DOKPLOY_TOKEN" \
+    -H "CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID:-}" \
+    -H "CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET:-}"
+}
+
 api_get() {
-  curl --fail-with-body -sS "$DOKPLOY_URL/api/$1" -H "x-api-key: $DOKPLOY_TOKEN"
+  api_curl "$DOKPLOY_URL/api/$1"
 }
 
 api_post() {
-  curl --fail-with-body -sS -X POST "$DOKPLOY_URL/api/$1" \
-    -H "x-api-key: $DOKPLOY_TOKEN" \
+  api_curl -X POST "$DOKPLOY_URL/api/$1" \
     -H "Content-Type: application/json" \
     -d "$2"
 }

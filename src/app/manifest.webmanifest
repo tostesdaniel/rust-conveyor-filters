@@ -4,8 +4,8 @@
   "description": "Generate Rust conveyor filters with ease. Create, edit, and share your filters with others.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#020618",
+  "theme_color": "#020618",
   "icons": [
     {
       "src": "/icons/android-chrome-192x192.png",

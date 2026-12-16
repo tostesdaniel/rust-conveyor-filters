@@ -14,7 +14,7 @@ type AuthLayoutProps = {
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <>
-      <div className='flex flex-1 items-center justify-center px-4'>
+      <div className='flex min-h-129 flex-1 items-center justify-center px-4'>
         {children}
       </div>
     </>

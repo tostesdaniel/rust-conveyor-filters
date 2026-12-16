@@ -5,6 +5,15 @@ updates:
     target-branch: "dev"
     schedule:
       interval: "weekly"
+    ignore:
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@next/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       react:
         patterns:
@@ -22,9 +31,6 @@ updates:
       embla-carousel:
         patterns:
           - "embla-carousel-*"
-      upstash:
-        patterns:
-          - "@upstash/*"
       react-hook-form:
         patterns:
           - "react-hook-form"
@@ -37,8 +43,34 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
-          - "prettier-plugin-tailwindcss"
+      prettier:
+        patterns:
+          - "prettier"
+          - "prettier-plugin-*"
+          - "@ianvs/prettier-plugin-sort-imports"
+      eslint:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "eslint-config-prettier"
       mdx:
         patterns:
           - "@mdx-js/*"
           - "@types/mdx"
+      trpc:
+        patterns:
+          - "@trpc/*"
+      ai-sdk:
+        patterns:
+          - "ai"
+          - "@ai-sdk/*"
+      sentry:
+        patterns:
+          - "@sentry/*"
+      testing:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@vitejs/*"
+          - "@testing-library/*"
+          - "jsdom"

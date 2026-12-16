@@ -1,57 +1,37 @@
-// import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { Redis } from "@upstash/redis";
+import "server-only";
 
-type RedisValue = string | number | boolean | null | undefined | object;
+import { createClient } from "redis";
 
-interface RedisClient {
-  get<T extends RedisValue>(key: string): Promise<T | null>;
-  set(key: string, value: RedisValue): Promise<"OK">;
-  del(key: string): Promise<number>;
-}
+export type RedisClient = ReturnType<typeof createClient>;
 
-const MOCK_DATA: Record<string, RedisValue> = {
-  "repo-stars": 30,
-  gameHours: 6190,
-};
+let client: RedisClient | null = null;
+let warnedMissingUrl = false;
 
-class MockRedis implements RedisClient {
-  private store: Map<string, RedisValue>;
+/** Returns null when REDIS_URL is unset; callers must work without Redis. */
+export function getRedis(): RedisClient | null {
+  if (client) return client;
 
-  constructor(initialData: Record<string, RedisValue> = {}) {
-    this.store = new Map(Object.entries(initialData));
+  const url = process.env.REDIS_URL;
+  if (!url) {
+    if (process.env.NODE_ENV === "production" && !warnedMissingUrl) {
+      console.warn("[redis] REDIS_URL is not set, running without Redis");
+      warnedMissingUrl = true;
+    }
+    return null;
   }
 
-  async get<T extends RedisValue>(key: string): Promise<T | null> {
-    return (this.store.get(key) as T) || null;
-  }
+  client = createClient({
+    url,
+    // Reject commands while disconnected so callers fail fast instead of queueing.
+    disableOfflineQueue: true,
+    commandOptions: { timeout: 500 },
+    socket: {
+      connectTimeout: 2000,
+      reconnectStrategy: (retries) => Math.min(retries * 200, 5000),
+    },
+  });
+  client.on("error", (error) => console.error("[redis]", error));
+  client.connect().catch((error) => console.error("[redis] connect", error));
 
-  async set(key: string, value: RedisValue): Promise<"OK"> {
-    this.store.set(key, value);
-    return "OK";
-  }
-
-  async del(key: string): Promise<number> {
-    return this.store.delete(key) ? 1 : 0;
-  }
-}
-
-export async function getRedisClient(): Promise<RedisClient> {
-  const IS_DEVELOPMENT = process.env.NODE_ENV === "development";
-  const HAS_REDIS_CREDENTIALS =
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (IS_DEVELOPMENT && !HAS_REDIS_CREDENTIALS) {
-    return new MockRedis(MOCK_DATA);
-  }
-
-  if (!HAS_REDIS_CREDENTIALS) {
-    throw new Error(
-      "Redis credentials are required in production. Please set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN environment variables.",
-    );
-  }
-
-  return new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN,
-  }) as RedisClient;
+  return client;
 }

@@ -109,17 +109,28 @@ export function FilterItemsCarousel({
   );
 
   const getItemRangeText = React.useMemo(() => {
+    if (filterItems.length === 0) return "No items";
+
     const currentEndIndex = Math.min(
       currentPage * itemsPerPage,
       filterItems.length,
     );
     const currentStartIndex = Math.max(currentEndIndex - itemsPerPage + 1, 1);
+    const totalDigits = String(filterItems.length).length;
     return (
       <>
-        Showing <strong>{currentStartIndex}-</strong>
-        <strong>{currentEndIndex}</strong>
+        Showing{" "}
+        <strong
+          className='inline-block text-right tabular-nums'
+          style={{ minWidth: `${totalDigits * 2 + 1}ch` }}
+        >
+          {currentStartIndex === currentEndIndex
+            ? currentEndIndex
+            : `${currentStartIndex}-${currentEndIndex}`}
+        </strong>
         {" of "}
-        <strong>{filterItems.length}</strong> items
+        <strong className='tabular-nums'>{filterItems.length}</strong>{" "}
+        {filterItems.length === 1 ? "item" : "items"}
       </>
     );
   }, [currentPage, filterItems.length, itemsPerPage]);
@@ -156,7 +167,10 @@ export function FilterItemsCarousel({
                         <div className='flex flex-1 items-center justify-center'>
                           <CategoryIcon className='size-8' />
                         </div>
-                        <p className='mt-1 w-full overflow-hidden px-0.5 text-center text-xs font-bold whitespace-nowrap'>
+                        <p
+                          title={category?.name}
+                          className='-mx-0.5 mt-1 w-[calc(100%+4px)] truncate text-center text-[10px] font-bold tracking-tighter lg:max-xl:text-[9px]'
+                        >
                           {category?.name}
                         </p>
                       </div>

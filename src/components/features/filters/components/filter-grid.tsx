@@ -3,16 +3,17 @@
 import * as React from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useDebounceValue } from "usehooks-ts";
 
 import { pineConfig } from "@/config/pine";
 import { planWovenGrid } from "@/config/pine-weave";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { useFilters } from "@/hooks/use-filters";
-import { useSearchParams } from "@/hooks/useSearchParams";
 import { FilterCard } from "@/components/features/filters/filter-card/filter-card";
 import { FilterCardSkeleton } from "@/components/features/filters/filter-card/filter-card-skeleton";
 import { PineBand } from "@/components/pine/pine-band";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Typography } from "@/components/shared/typography";
+import { LoadError } from "@/components/shared/load-error";
 import FiltersLoading from "@/app/(site)/(app)/(sidebar-layout)/filters/loading";
 
 export function FilterGrid() {
@@ -22,18 +23,21 @@ export function FilterGrid() {
     threshold: 0.5,
   });
   const [{ sort, search, categories, items, tags, container }] =
-    useSearchParams();
+    useFilterSearchParams();
+  const [debouncedSearch] = useDebounceValue(search, 400);
+  const querySearch = search === "" ? "" : debouncedSearch;
 
   const {
     data,
-    error,
     fetchNextPage,
     hasNextPage,
     isError,
+    isFetchNextPageError,
+    refetch,
     isFetchingNextPage,
     isLoading,
     isPlaceholderData,
-  } = useFilters(sort, search, categories, items, tags, container);
+  } = useFilters(sort, querySearch, categories, items, tags, container);
 
   const lastSort = React.useRef(sort);
   React.useEffect(() => {
@@ -43,7 +47,13 @@ export function FilterGrid() {
   }, [sort]);
 
   React.useEffect(() => {
-    if (inView && hasNextPage && !isFetchingNextPage && !isPlaceholderData) {
+    if (
+      inView &&
+      hasNextPage &&
+      !isFetchingNextPage &&
+      !isFetchNextPageError &&
+      !isPlaceholderData
+    ) {
       fetchNextPage().catch((err) => {
         console.error("Failed to fetch next page:", err);
       });
@@ -52,28 +62,13 @@ export function FilterGrid() {
     fetchNextPage,
     hasNextPage,
     inView,
+    isFetchNextPageError,
     isFetchingNextPage,
     isPlaceholderData,
   ]);
 
-  if (isError) {
-    return (
-      <div className='p-4 text-center'>
-        <Typography variant='h4' className='text-red-500'>
-          Error loading filters
-        </Typography>
-        <Typography variant='p' className='mt-2'>
-          {error.message}
-        </Typography>
-        <button
-          type='button'
-          onClick={() => window.location.reload()}
-          className='mt-4 rounded-md bg-primary px-4 py-2 text-white hover:bg-primary/90'
-        >
-          Try Again
-        </button>
-      </div>
-    );
+  if (isError && !data) {
+    return <LoadError title="Couldn't load filters" onRetry={refetch} />;
   }
 
   const allFilters = data?.pages.flatMap((page) => page.data) || [];
@@ -117,6 +112,13 @@ export function FilterGrid() {
             [...Array(4)].map((_, i) => (
               <FilterCardSkeleton key={`skeleton-${i}`} />
             ))}
+          {isFetchNextPageError && !isFetchingNextPage && (
+            <LoadError
+              title="Couldn't load more filters"
+              onRetry={fetchNextPage}
+              className='lg:col-span-2'
+            />
+          )}
           <div ref={ref} />
         </div>
       ) : (

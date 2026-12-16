@@ -1,7 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { SignInButton } from "@/components/auth/auth-buttons";
 import { AuthLoading, SignedIn, SignedOut } from "@/components/auth/session";
@@ -9,14 +7,14 @@ import { UserMenu } from "@/components/auth/user-menu";
 
 export function HeaderAuth() {
   return (
-    <div className='ml-2 flex h-7 w-auto items-center'>
+    <div className='ml-2 flex h-9 w-auto items-center'>
       <AuthLoading>
-        <Loader2 className='size-5 animate-spin text-muted-foreground' />
+        <span aria-hidden='true' className='header-auth-placeholder bg-muted' />
       </AuthLoading>
       <SignedOut>
         <Button
           variant='default'
-          className='hidden min-[800px]:block'
+          className='hidden w-17 min-[800px]:inline-flex'
           render={<SignInButton redirectUrl='/my-filters' />}
         />
       </SignedOut>

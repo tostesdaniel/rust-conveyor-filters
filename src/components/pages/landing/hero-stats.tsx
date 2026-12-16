@@ -8,6 +8,7 @@ import {
   HeaderSectionEyebrow,
   HeaderSectionTitle,
 } from "@/components/layout/header-sections";
+import { revealItem, revealViewport } from "@/components/pages/landing/reveal";
 import { StatsGrid } from "@/components/pages/landing/stats-grid";
 
 export async function HeroStats() {
@@ -16,9 +17,10 @@ export async function HeroStats() {
   return (
     <HeaderSectionContainer center>
       <motion.div
-        initial={{ opacity: 0, filter: "blur(10px)" }}
-        whileInView={{ opacity: 1, filter: "blur(0px)" }}
-        viewport={{ once: true }}
+        initial='hidden'
+        whileInView='visible'
+        viewport={revealViewport}
+        variants={revealItem}
       >
         <HeaderSectionContent center>
           <HeaderSectionEyebrow>Work Smarter, Not Harder</HeaderSectionEyebrow>

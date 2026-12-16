@@ -10,19 +10,20 @@ export function FilterAttribution({
   forkedFrom: ForkAttributionDTO;
 }) {
   return (
-    <CardDescription className='flex min-w-0 items-center gap-1.5 truncate'>
+    <CardDescription className='flex min-w-0 items-start gap-1.5'>
       <GitForkIcon
         aria-hidden='true'
-        className='size-3.5 shrink-0 text-muted-foreground/75'
+        className='mt-[3px] size-3.5 shrink-0 text-muted-foreground/75'
       />
-      <span className='truncate'>
-        Remixed from{" "}
-        <span className='font-semibold text-foreground/90'>
-          {forkedFrom.name}
+      <div className='flex min-w-0 flex-wrap gap-x-1'>
+        <span className='max-w-full truncate' title={forkedFrom.name}>
+          Remixed from{" "}
+          <span className='font-semibold text-foreground/90'>
+            {forkedFrom.name}
+          </span>
         </span>
         {forkedFrom.author ? (
-          <>
-            {" "}
+          <span className='max-w-full truncate' title={forkedFrom.author}>
             by{" "}
             {forkedFrom.creatorUsername ? (
               <Link
@@ -34,9 +35,9 @@ export function FilterAttribution({
             ) : (
               <span className='font-semibold'>{forkedFrom.author}</span>
             )}
-          </>
+          </span>
         ) : null}
-      </span>
+      </div>
     </CardDescription>
   );
 }

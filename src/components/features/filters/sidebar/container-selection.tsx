@@ -7,7 +7,7 @@ import { XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { useCatalogue } from "@/hooks/use-catalogue";
-import { useSearchParams } from "@/hooks/useSearchParams";
+import { useFilterSearchParams } from "@/hooks/use-filter-search-params";
 import { EASE_OUT_STRONG } from "@/lib/motion";
 import type { OutputContainerShortname } from "@/lib/output-containers/container-table";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ import { ItemIcon } from "@/components/shared/item-icon";
 type ContainerIconItem = Pick<Item, "name" | "imagePath" | "iconVersion">;
 
 export function ContainerSelection() {
-  const [{ container }, setSearchParams] = useSearchParams();
+  const [{ container }, setSearchParams] = useFilterSearchParams();
   const catalogue = useCatalogue();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();

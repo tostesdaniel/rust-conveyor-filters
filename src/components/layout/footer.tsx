@@ -37,7 +37,7 @@ function rybbitProps(placement: PinePlacement | undefined) {
 
 export function Footer() {
   return (
-    <footer>
+    <footer className='pb-[env(safe-area-inset-bottom)]'>
       <div className='mx-auto max-w-(--breakpoint-xl) overflow-hidden px-6 py-12 min-[800px]:flex min-[800px]:items-center min-[800px]:justify-between min-[800px]:gap-x-6 lg:px-8'>
         <nav
           aria-label='Footer'

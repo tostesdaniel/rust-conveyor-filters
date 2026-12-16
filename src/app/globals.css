@@ -5,6 +5,44 @@
 
 @custom-variant dark (&:where(.dark *));
 
+/* next/font sizes "Inter Fallback" for the regular weight only; these match the heavier weights. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 500;
+  size-adjust: 107.35%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600;
+  size-adjust: 101.28%;
+  ascent-override: 95.65%;
+  descent-override: 23.82%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 700;
+  size-adjust: 102.22%;
+  ascent-override: 94.78%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 800 900;
+  size-adjust: 103.39%;
+  ascent-override: 93.7%;
+  descent-override: 23.33%;
+  line-gap-override: 0%;
+}
+
 :root {
   --new-feature-banner-height: 0px;
 
@@ -272,6 +310,29 @@
   margin-inline: calc(50% - 50vw);
 }
 
+/* Reserves auth slot size until the session loads. Root layout sets data-auth. */
+.header-auth-placeholder {
+  display: none;
+}
+html[data-auth="in"] .header-auth-placeholder {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+}
+@media (width >= 800px) {
+  html[data-auth="out"] .header-auth-placeholder {
+    display: block;
+    width: 4.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-md);
+  }
+}
+
+html[data-ad-free] .ad-free-hidden {
+  display: none !important;
+}
+
 @utility pine-shimmer {
   background-image: linear-gradient(
     100deg,
@@ -320,6 +381,33 @@
   html {
     @apply h-full;
   }
+  body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  a,
+  button,
+  label,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  button,
+  summary,
+  [role="button"],
+  [role="tab"] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* iOS zooms the page when an input under 16px gets focus. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /*
@@ -335,8 +423,7 @@
   }
 }
 
-/* Honor the OS "reduce motion" setting (WCAG 2.3.3). Calms every
-   non-essential animation — CSS, tailwindcss-animate, and motion. */
+/* Covers CSS only. MotionProvider handles Motion animations. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

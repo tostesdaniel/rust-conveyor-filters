@@ -8,6 +8,7 @@ import * as motion from "motion/react-client";
 
 import { cn } from "@/lib/utils";
 import { HeaderSectionContainer } from "@/components/layout/header-sections";
+import { revealItem, revealViewport } from "@/components/pages/landing/reveal";
 import { ItemIcon } from "@/components/shared/item-icon";
 
 interface Feature {
@@ -56,34 +57,10 @@ export function FeatureItem({
 }) {
   return (
     <motion.div
-      initial='initial'
+      initial='hidden'
       whileInView='visible'
-      viewport={{ once: true, amount: 0.5 }}
-      variants={{
-        initial: {
-          opacity: 0,
-          filter: "blur(10px)",
-          y: "var(--translate-y-from)",
-          x: "var(--translate-x-from)",
-        },
-        visible: {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: "var(--translate-y-to)",
-          x: "var(--translate-x-to)",
-          transition: {
-            duration: 0.5,
-            ease: "easeInOut",
-          },
-        },
-      }}
-      className={cn(
-        "[--translate-y-from:100px] [--translate-y-to:0px]",
-        "lg:[--translate-y-from:0px] lg:[--translate-y-to:0px]",
-        invert
-          ? "lg:[--translate-x-from:50%] lg:[--translate-x-to:0%]"
-          : "lg:[--translate-x-from:-50%] lg:[--translate-x-to:0%]",
-      )}
+      viewport={revealViewport}
+      variants={revealItem}
     >
       <motion.div className='flex flex-col items-start gap-12 lg:flex-row lg:items-start'>
         <div

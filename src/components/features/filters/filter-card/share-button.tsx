@@ -2,6 +2,7 @@ import { trackEvent } from "@/utils/rybbit";
 import { Share } from "lucide-react";
 import { toast } from "sonner";
 
+import { serializeShareLink } from "@/config/search-params";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -14,15 +15,10 @@ export function ShareButton({ filterId }: { filterId: number }) {
   const { user } = useCurrentUser();
 
   const handleShare = async () => {
-    const searchParams = new URLSearchParams({
-      share: filterId.toString(),
+    const url = serializeShareLink(`${window.location.origin}/filters`, {
+      share: filterId,
+      by: user?.username ?? null,
     });
-
-    if (user?.username) {
-      searchParams.set("by", user.username);
-    }
-
-    const url = `${window.location.origin}/filters?${searchParams.toString()}`;
 
     try {
       await navigator.clipboard.writeText(url);

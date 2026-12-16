@@ -5,6 +5,7 @@ export enum FilterSettingsFieldDescription {
 }
 
 export const MAX_FILTER_ITEMS = 30;
+export const MAX_ITEM_AMOUNT = 2_147_483_647;
 
 const STEAM_GUIDE_ID = "3308184949";
 export const steamConfig = {

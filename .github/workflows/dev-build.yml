@@ -52,10 +52,13 @@ jobs:
             NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT=${{ vars.NEXT_PUBLIC_LEGACY_SIGN_IN_ENDS_AT }}
             NEXT_PUBLIC_RYBBIT_HOST=${{ vars.NEXT_PUBLIC_RYBBIT_HOST }}
             RYBBIT_PROXY_TARGET=${{ vars.RYBBIT_PROXY_TARGET }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_DEPLOY_ENV=dev
             STEAM_ID=${{ vars.STEAM_ID }}
             NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}
           secrets: |
             STEAM_API_KEY=${{ secrets.STEAM_API_KEY }}
+            SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -64,4 +67,6 @@ jobs:
         env:
           DOKPLOY_URL: ${{ secrets.DEPLOY_API_URL }}
           DOKPLOY_TOKEN: ${{ secrets.DEPLOY_API_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           DEPLOY_TITLE: "Dev ${{ github.sha }}"

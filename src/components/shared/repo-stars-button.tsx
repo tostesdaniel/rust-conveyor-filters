@@ -55,13 +55,13 @@ export async function RepoStarsButton({
     >
       <Icons.GitHub aria-hidden='true' />
       <span className='sr-only'>GitHub repository with</span>
-      <Suspense fallback={<Skeleton className='h-4 w-10' />}>
+      <Suspense fallback={<Skeleton className='h-4 w-[2ch] text-xs' />}>
         <StargazersCount />
-        <StarIcon
-          className='-ml-0.5 size-3.5 text-muted-foreground group-hover:text-[#daaa3f]'
-          aria-hidden='true'
-        />
       </Suspense>
+      <StarIcon
+        className='-ml-0.5 size-3.5 text-muted-foreground group-hover:text-[#daaa3f]'
+        aria-hidden='true'
+      />
       <span className='sr-only'>stars</span>
     </a>
   );

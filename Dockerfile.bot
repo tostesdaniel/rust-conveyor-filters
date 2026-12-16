@@ -16,7 +16,11 @@ FROM node:24.15.0-slim AS runner
 
 WORKDIR /app
 
+ARG COMMIT_SHA
+
 ENV NODE_ENV=production
+ENV DEPLOY_ENV=production
+ENV COMMIT_SHA=$COMMIT_SHA
 
 COPY --from=builder --chown=node:node /app/dist/bot.mjs ./bot.mjs
 

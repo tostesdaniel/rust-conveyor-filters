@@ -102,7 +102,7 @@ export function NewFeatureBannerStrip({
               </a>
             </p>
             {!isAdFree && (
-              <p className='hidden items-center gap-x-2 border-l border-(--boost-wash) pl-6 xl:flex'>
+              <p className='ad-free-hidden hidden items-center gap-x-2 border-l border-(--boost-wash) pl-6 xl:flex'>
                 <GemIcon className='size-4 shrink-0' />
                 <span className='text-(--boost-muted)'>
                   Boost the server, lose the ads.

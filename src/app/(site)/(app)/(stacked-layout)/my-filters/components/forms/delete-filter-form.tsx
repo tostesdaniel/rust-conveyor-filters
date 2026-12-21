@@ -52,7 +52,7 @@ export function DeleteFilterForm({ cardId, setOpen }: DeleteFilterFormProps) {
         hierarchyCache.refetch(),
         utils.filter.getAll.invalidate(),
         utils.filter.getPublicListInfinite.invalidate(),
-        utils.bookmark.getAll.invalidate(),
+        utils.bookmark.invalidate(),
       ]),
   });
 

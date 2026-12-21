@@ -1,6 +1,7 @@
 import {
   bookmarkFilter,
   findExistingBookmark,
+  getBookmarkedFilterIds,
   getBookmarkedFilters,
   unbookmarkFilter,
 } from "@/data/bookmarks";
@@ -10,6 +11,10 @@ import { z } from "zod";
 export const bookmarkRouter = createTRPCRouter({
   getAll: protectedProcedure.query(async ({ ctx }) => {
     return getBookmarkedFilters(ctx.userId);
+  }),
+
+  getIds: protectedProcedure.query(async ({ ctx }) => {
+    return getBookmarkedFilterIds(ctx.userId);
   }),
 
   toggle: protectedProcedure

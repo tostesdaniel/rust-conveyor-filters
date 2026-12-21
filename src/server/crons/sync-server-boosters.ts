@@ -1,6 +1,7 @@
 import "server-only";
 
 import { syncServerBoosters } from "@/services/server-boosters";
+import { forgetAuthor } from "@/utils/enrich-filter";
 import { clerkClient } from "@clerk/nextjs/server";
 import * as Sentry from "@sentry/nextjs";
 import { Cron } from "croner";
@@ -27,6 +28,9 @@ export function startSyncServerBoostersCron(): Cron | null {
     async () => {
       try {
         const changes = await syncServerBoosters(await clerkClient(), token);
+        await Promise.all(
+          changes.map(({ clerkUserId }) => forgetAuthor(clerkUserId)),
+        );
         if (changes.length > 0) {
           console.log(`[cron:${JOB_NAME}] updated ${changes.length} user(s)`);
         }

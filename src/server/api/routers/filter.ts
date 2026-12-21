@@ -429,69 +429,56 @@ export const filterRouter = createTRPCRouter({
       }
 
       try {
-        if (Object.keys(updateData).length > 0) {
-          await db
-            .update(filters)
-            .set(updateData)
-            .where(eq(filters.id, filterId));
-        }
+        await db.transaction(async (tx) => {
+          if (Object.keys(updateData).length > 0) {
+            await tx
+              .update(filters)
+              .set(updateData)
+              .where(eq(filters.id, filterId));
+          }
 
-        if (editedItems.length > 0) {
-          await Promise.all(
-            editedItems.map((item) => {
-              const isCategory = item.categoryId !== null;
-              return db
-                .update(filterItems)
-                .set({ ...item, updatedAt: new Date() })
-                .where(
-                  and(
-                    eq(filterItems.filterId, item.filterId),
-                    isCategory
-                      ? eq(filterItems.categoryId, item.categoryId!)
-                      : eq(filterItems.itemId, item.itemId!),
-                  ),
-                );
-            }),
-          );
-        }
+          for (const item of editedItems) {
+            const isCategory = item.categoryId !== null;
+            await tx
+              .update(filterItems)
+              .set({ ...item, updatedAt: new Date() })
+              .where(
+                and(
+                  eq(filterItems.filterId, item.filterId),
+                  isCategory
+                    ? eq(filterItems.categoryId, item.categoryId!)
+                    : eq(filterItems.itemId, item.itemId!),
+                ),
+              );
+          }
 
-        if (removedItems && removedItems.length > 0) {
-          await Promise.all(
-            removedItems.map((item) =>
-              "itemId" in item
-                ? db
-                    .delete(filterItems)
-                    .where(
-                      and(
-                        eq(filterItems.filterId, filterId),
-                        eq(filterItems.itemId, item.itemId),
-                      ),
-                    )
-                : db
-                    .delete(filterItems)
-                    .where(
-                      and(
-                        eq(filterItems.filterId, filterId),
-                        eq(filterItems.categoryId, item.categoryId),
-                      ),
-                    ),
-            ),
-          );
-        }
+          for (const item of removedItems ?? []) {
+            await tx
+              .delete(filterItems)
+              .where(
+                and(
+                  eq(filterItems.filterId, filterId),
+                  "itemId" in item
+                    ? eq(filterItems.itemId, item.itemId)
+                    : eq(filterItems.categoryId, item.categoryId),
+                ),
+              );
+          }
 
-        if (addedItems && addedItems.length > 0) {
-          const addedItemsData = addedItems.map((item) => ({
-            filterId: filterId,
-            itemId: "itemId" in item ? item.itemId : null,
-            categoryId: "categoryId" in item ? item.categoryId : null,
-            max: item.max,
-            buffer: item.buffer,
-            min: item.min,
-            position: positionIn(data.items, item),
-          }));
+          if (addedItems && addedItems.length > 0) {
+            const addedItemsData = addedItems.map((item) => ({
+              filterId: filterId,
+              itemId: "itemId" in item ? item.itemId : null,
+              categoryId: "categoryId" in item ? item.categoryId : null,
+              max: item.max,
+              buffer: item.buffer,
+              min: item.min,
+              position: positionIn(data.items, item),
+            }));
 
-          await db.insert(filterItems).values(addedItemsData);
-        }
+            await tx.insert(filterItems).values(addedItemsData);
+          }
+        });
 
         try {
           await enqueueFilterIfChanged({

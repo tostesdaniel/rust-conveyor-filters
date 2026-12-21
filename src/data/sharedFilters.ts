@@ -12,14 +12,18 @@ import { and, eq } from "drizzle-orm";
 import type { DbTransaction } from "@/types/db-transaction";
 import { sharedFilters } from "@/db/schema";
 
-export async function findSharedFilter({
-  filterId,
-  shareTokenId,
-}: {
-  filterId: number;
-  shareTokenId: number;
-}) {
-  return await db.query.sharedFilters.findFirst({
+export async function findSharedFilter(
+  {
+    filterId,
+    shareTokenId,
+  }: {
+    filterId: number;
+    shareTokenId: number;
+  },
+  tx?: DbTransaction,
+) {
+  const dbInstance = tx || db;
+  return await dbInstance.query.sharedFilters.findFirst({
     where: and(
       eq(sharedFilters.filterId, filterId),
       eq(sharedFilters.shareTokenId, shareTokenId),

@@ -4,6 +4,7 @@ export const siteConfig = {
   ogImage: "https://rustconveyorfilters.com/og.jpg",
   description:
     "Generate Rust conveyor filters with ease. Create, edit, and share your filters with others.",
+  contactEmail: "rustconveyorfilters@gmail.com",
   links: {
     gitHub: "https://github.com/tostesdaniel",
     repo: "https://github.com/tostesdaniel/rust-conveyor-filters",

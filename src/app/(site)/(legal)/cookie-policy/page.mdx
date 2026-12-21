@@ -1,0 +1,102 @@
+import { LegalTable } from "@/components/features/privacy/legal-table";
+import { PrivacyChoices } from "@/components/features/privacy/privacy-choices";
+
+export const metadata = {
+  title: "Cookie Policy",
+  description:
+    "The cookies and browser storage Rust Conveyor Filters uses, and how to turn them off.",
+  alternates: { canonical: "/cookie-policy" },
+};
+
+# Cookie Policy
+
+Last updated on December 21, 2026
+
+This page lists the cookies and local storage entries this site keeps in your browser. The [Privacy Policy](/privacy-policy) explains what happens to your data.
+
+## 1. Your choices
+
+<PrivacyChoices />
+
+Turning analytics off stops Google Analytics and Rybbit in this browser and deletes the Google Analytics cookies.
+
+In the EEA, the UK and Switzerland, a consent tool asks about advertising on your first visit, and Google Analytics sets no cookies unless you agree. If your browser sends a [Global Privacy Control](https://globalprivacycontrol.org/) signal, we pass an opt-out to our ad partner.
+
+You can also block or delete cookies in your browser settings. If you block the necessary ones, you cannot sign in.
+
+## 2. Necessary
+
+<LegalTable
+  head={["Name", "What it does", "Lasts"]}
+  rows={[
+    ["__session, __client_uat, __refresh and __clerk_* (Clerk)", "Keep you signed in and complete the sign-in. __client_uat is set to 0 for signed-out visitors", "Up to 1 year"],
+    ["__clerk_environment (Clerk, local storage)", "Caches the sign-in settings", "Until cleared"],
+    ["__cf_bm, _cfuvid, cf_clearance (Cloudflare)", "Tell people from bots. Only set when a protection needs them", "Up to 1 year"],
+    ["disable-rybbit (local storage)", "Remembers that you turned analytics off", "Until cleared"],
+    ["cookie-notice-v1 (local storage)", "Remembers that you closed the cookie notice", "Until cleared"],
+    ["CCPAOPTOUT", "Tells our ad partner that you opted out", "1 year"],
+  ]}
+/>
+
+PayNow stores its own data if you open the checkout. Nothing from PayNow loads before that.
+
+## 3. Preferences
+
+We set these ourselves, and none of them contains an ID that tracks you.
+
+<LegalTable
+  head={["Name", "What it does", "Lasts"]}
+  rows={[
+    ["sidebar_state", "Remembers whether the sidebar is open", "7 days"],
+    ["ad_free", "Hides ads and prompts for ad-free accounts before the page appears", "1 year"],
+    ["new-feature-banner-dismissed_*", "Remembers that you closed an announcement", "1 year"],
+    ["theme (local storage)", "Light or dark mode", "Until cleared"],
+    ["form-drafts (local storage)", "Keeps filters you have not saved yet", "7 days"],
+    ["filter-sort-preferences (local storage)", "Your sort order", "Until cleared"],
+    ["recent-share-tokens (local storage)", "Players you recently shared a filter with", "Until cleared"],
+    ["search-tip-seen (local storage)", "Shows the search tip once", "Until cleared"],
+    ["engagement-score-v1, adblock-appeal-v1, boost-prompt-v1 (local storage)", "Limit how often we ask for support", "Until cleared"],
+  ]}
+/>
+
+## 4. Analytics
+
+<LegalTable
+  head={["Name", "What it does", "Lasts"]}
+  rows={[
+    ["_ga (Google Analytics)", "Tells one visitor from another", "2 years"],
+    ["_ga_BGERZ3ES1R (Google Analytics)", "Keeps track of the current visit", "2 years"],
+    ["rybbit-visitor-id (local storage)", "Holds the word \"none\" for everyone, which stops Rybbit from creating an ID", "Until cleared"],
+  ]}
+/>
+
+**Rybbit** runs on our own server. It counts visits with a short code derived from your IP address and browser, and it reports errors and page speed.
+
+**Google Analytics** may still receive visits without cookies or a visitor ID when you have not agreed to analytics in the consent tool. The switch at the top of this page stops that too.
+
+**Cloudflare Web Analytics** measures page speed and sets no cookies.
+
+## 5. Advertising
+
+NitroPay and its partners set these to choose ads, limit how often you see one, detect fraud and measure results. The exact set changes with the ads you see.
+
+<LegalTable
+  head={["Name", "Set by"]}
+  rows={[
+    ["ncmp, ncmp-cc, ncmp-ga, ncmp.domain", "NitroPay's consent tool, to store your choices for up to 1 year"],
+    ["_nitroID, na__session", "NitroPay"],
+    ["_pubcid, _pubcid_cst", "Prebid, a shared advertising ID"],
+    ["cto_bundle, cto_bidid", "Criteo"],
+    ["id5id and names starting with id5id", "ID5"],
+    ["Names starting with aps:", "Amazon"],
+    ["Names starting with _GESPSK, _GUSM or _GSD", "Google Ad Manager"],
+  ]}
+/>
+
+Overwolf keeps [the full list of companies](https://legal.overwolf.com/docs/overwolf/advertising-service-providers/). NitroPay also has its own [privacy policy](https://nitropay.com/privacy).
+
+If your account is ad-free, the ad script can still load on the first page you open after signing in. After that, we stop loading it in this browser.
+
+## 6. Changes and contact
+
+We update this page when the list changes. Send questions to [rustconveyorfilters@gmail.com](mailto:rustconveyorfilters@gmail.com).

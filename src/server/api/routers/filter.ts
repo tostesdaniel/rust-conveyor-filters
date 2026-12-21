@@ -751,7 +751,6 @@ export const filterRouter = createTRPCRouter({
         filterId,
         eventType,
         userId: ctx.userId,
-        ip: ctx.userId ? null : identity,
       });
 
       await db

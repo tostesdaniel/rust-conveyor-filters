@@ -2,6 +2,15 @@
 
 This project includes third-party material under the licenses below.
 
+## Game and partner assets
+
+The GPL-3.0 license in `LICENSE` covers this project's code. It does not cover
+these files, which belong to their owners:
+
+- `public/items` and other images taken from Rust belong to Facepunch Studios or
+  its licensors. They are here under Facepunch's fan content guidelines.
+- `public/pine` holds banners that belong to Pine Hosting.
+
 ## Lucide
 
 `src/services/item-badges.ts` inlines the SVG path data for the `merge` and

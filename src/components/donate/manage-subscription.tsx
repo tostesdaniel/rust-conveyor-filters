@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { api } from "@/trpc/react";
 import { toast } from "sonner";
 
@@ -84,6 +85,16 @@ export function ManageSubscription({ subscription }: ManageSubscriptionProps) {
             period.
           </p>
         ) : null}
+        <p className='text-muted-foreground'>
+          Canceling stops future payments. To ask for your money back, see{" "}
+          <Link
+            href='/terms-of-service#refunds'
+            className='underline underline-offset-4 hover:text-foreground'
+          >
+            refunds and withdrawal
+          </Link>
+          .
+        </p>
       </CardContent>
       {isCanceled ? null : (
         <CardFooter className='flex flex-col gap-2 sm:flex-row'>

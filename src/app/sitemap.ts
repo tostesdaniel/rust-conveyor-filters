@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = `${siteConfig.url}`;
   const lastModified = new Date().toISOString();
+  const legalLastModified = new Date("2026-12-21").toISOString();
 
   const staticEntries: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified },
@@ -16,11 +17,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/steam-guide`, lastModified },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date("2024-08-24").toISOString(),
+      lastModified: legalLastModified,
+    },
+    {
+      url: `${baseUrl}/cookie-policy`,
+      lastModified: legalLastModified,
     },
     {
       url: `${baseUrl}/terms-of-service`,
-      lastModified: new Date("2024-08-24").toISOString(),
+      lastModified: legalLastModified,
     },
   ];
 

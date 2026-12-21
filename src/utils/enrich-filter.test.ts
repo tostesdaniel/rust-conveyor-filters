@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BadgeType } from "@/types/badges";
 
 vi.mock("@clerk/nextjs/server", () => ({ clerkClient: vi.fn() }));
+vi.mock("@/lib/redis", () => ({ getRedis: () => null }));
 
 const userWith = (publicMetadata: UserPublicMetadata) =>
   ({ publicMetadata }) as unknown as User;

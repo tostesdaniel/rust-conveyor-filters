@@ -1,3 +1,4 @@
+import { forgetAuthor } from "@/utils/enrich-filter";
 import { clerkClient } from "@clerk/nextjs/server";
 
 import { BadgeType } from "@/types/badges";
@@ -10,6 +11,7 @@ export async function setDonatorStatus(userId: string, isDonator: boolean) {
       isDonator,
     },
   });
+  await forgetAuthor(userId);
 }
 
 export async function setSubscriberStatus(
@@ -23,6 +25,7 @@ export async function setSubscriberStatus(
       isSubscriber,
     },
   });
+  await forgetAuthor(userId);
 }
 
 export async function setContentCreatorStatus(userId: string) {
@@ -33,4 +36,5 @@ export async function setContentCreatorStatus(userId: string) {
       verifiedType: BadgeType.CONTENT_CREATOR,
     },
   });
+  await forgetAuthor(userId);
 }

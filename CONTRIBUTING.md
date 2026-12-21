@@ -250,7 +250,9 @@ accounts:
 
 The seed looks each account up in your Clerk instance by username and creates
 it only when it is missing. It never deletes Clerk users. It does **truncate
-every table** in the database before inserting.
+every table** in the database before inserting. It only runs against
+`localhost:5433` or the dev container's `db:5432`. For any other database, pass
+the flag: `bun run db:seed --allow-any-database`.
 
 Each account lives in `src/db/seed-data/accounts/<username>.json`, with items
 named by shortname. `src/db/seed-accounts.test.ts` fails when a seed file names

@@ -4,8 +4,9 @@ import { HeartIcon } from "lucide-react";
 import { pineConfig, type PinePlacement } from "@/config/pine";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Icons } from "@/components/shared/icons";
+import { Logo } from "@/components/shared/logo";
 
 type FooterLink = {
   name: string;
@@ -14,16 +15,44 @@ type FooterLink = {
   pinePlacement?: PinePlacement;
 };
 
-const navigation: FooterLink[] = [
-  { name: "Privacy Policy", href: "/privacy-policy" },
+const exploreLinks: FooterLink[] = [
+  { name: "Filters", href: "/filters" },
+  { name: "My Filters", href: "/my-filters" },
   { name: "Steam Guide", href: "/steam-guide" },
   {
     name: pineConfig.copy.footerLinkLabel,
     href: "/hosting",
     pinePlacement: "footer",
   },
+];
+
+const projectLinks: FooterLink[] = [
+  { name: "About", href: "/about" },
+  { name: "Feedback", href: "/feedback" },
   { name: "Donate", href: "/donate" },
 ];
+
+const legalLinks: FooterLink[] = [
+  { name: "Privacy Policy", href: "/privacy-policy" },
+  { name: "Cookie Policy", href: "/cookie-policy" },
+  { name: "Terms of Service", href: "/terms-of-service" },
+];
+
+const socialLinks = [
+  {
+    name: "Discord server",
+    href: siteConfig.links.discord,
+    Icon: Icons.Discord,
+  },
+  {
+    name: "GitHub repository",
+    href: siteConfig.links.repo,
+    Icon: Icons.GitHub,
+  },
+];
+
+const linkClassName =
+  "inline-block py-1.5 text-left text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
 
 /** Rybbit attributes for a Pine-tagged footer link, or nothing for plain nav. */
 function rybbitProps(placement: PinePlacement | undefined) {
@@ -37,118 +66,73 @@ function rybbitProps(placement: PinePlacement | undefined) {
 
 export function Footer() {
   return (
-    <footer className='pb-[env(safe-area-inset-bottom)]'>
-      <div className='mx-auto max-w-(--breakpoint-xl) overflow-hidden px-6 py-12 min-[800px]:flex min-[800px]:items-center min-[800px]:justify-between min-[800px]:gap-x-6 lg:px-8'>
-        <nav
-          aria-label='Footer'
-          className='columns-2 min-[800px]:order-2 sm:flex sm:justify-center sm:space-x-2 lg:space-x-12'
-        >
-          {navigation.map((item) => {
-            // Highlight the Pine "Hosting" link with a shimmering primary tint
-            // so it stands apart from its plain siblings.
-            const label =
-              item.pinePlacement === "footer" ? (
-                <span className='pine-shimmer font-medium'>{item.name}</span>
-              ) : (
-                item.name
-              );
-            return (
-              <div key={item.name} className='grid-cols-2'>
-                {item.href.startsWith("https://") ? (
-                  <a
-                    href={item.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className={buttonVariants({ variant: "link" })}
-                  >
-                    {label}
-                  </a>
-                ) : (
-                  <Link
-                    href={item.href}
-                    {...rybbitProps(item.pinePlacement)}
-                    className={cn(
-                      buttonVariants({ variant: "link" }),
-                      cn(
-                        item.href === "/contact" &&
-                          "pointer-events-none opacity-50",
-                      ),
-                    )}
-                  >
-                    {label}
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-        <div className='mt-4 flex justify-center gap-x-6 min-[800px]:order-3 min-[800px]:mt-0'>
-          <a
-            href={siteConfig.links.discord}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label={`Discord Community of ${siteConfig.name}`}
-          >
-            <div
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "w-9 px-0",
-                "transition-colors hover:bg-transparent hover:text-foreground/85",
-              )}
+    <footer className='border-t border-border/40 pb-[env(safe-area-inset-bottom)]'>
+      <div className='mx-auto max-w-(--breakpoint-xl) px-6 py-12 lg:px-8'>
+        <div className='flex flex-col gap-10 lg:flex-row lg:justify-between lg:gap-16'>
+          <div className='max-w-xs'>
+            <Link
+              href='/'
+              aria-label={siteConfig.name}
+              className='inline-block'
             >
-              <Icons.Discord className='size-5' />
-              <span className='sr-only'>Discord Server</span>
+              <Logo />
+            </Link>
+            <p className='mt-4 text-sm text-pretty text-muted-foreground'>
+              Build, share and export Industrial Conveyor filters for Rust.
+            </p>
+            <div className='mt-4 -ml-2 flex gap-1'>
+              {socialLinks.map(({ name, href, Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label={name}
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "icon" }),
+                    "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon className='size-5' />
+                </a>
+              ))}
             </div>
-          </a>
-          <a
-            href={siteConfig.links.repo}
-            target='_blank'
-            rel='noopener noreferrer'
-            aria-label='GitHub repository of rust-conveyor-filters'
+          </div>
+          <nav
+            aria-label='Footer'
+            className='grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:gap-x-20'
           >
-            <div
-              className={cn(
-                buttonVariants({ variant: "ghost" }),
-                "w-9 px-0",
-                "transition-colors hover:bg-transparent hover:text-foreground/85",
-              )}
-            >
-              <Icons.GitHub className='size-5' />
-              <span className='sr-only'>GitHub</span>
-            </div>
-          </a>
+            <FooterColumn title='Explore' links={exploreLinks} />
+            <FooterColumn title='Project' links={projectLinks} />
+            <FooterColumn title='Legal' links={legalLinks}>
+              <ConsentLinks />
+            </FooterColumn>
+          </nav>
         </div>
-        <div className='mt-8 flex flex-col items-center min-[800px]:order-1 min-[800px]:mt-0 min-[800px]:items-start'>
-          <p className='mt-2 flex items-center justify-center gap-x-1 text-center text-xs leading-5'>
+        <div className='mt-10 flex flex-col gap-3 border-t border-border/40 pt-6 text-xs leading-5 text-muted-foreground md:flex-row md:items-start md:justify-between md:gap-10'>
+          <p className='max-w-2xl text-pretty'>
+            This app is not affiliated with, endorsed, sponsored, or
+            specifically approved by Facepunch Studios. It is an unofficial
+            fan-made tool.
+          </p>
+          <p className='flex shrink-0 items-center gap-x-1'>
             Made with{" "}
             <HeartIcon
               aria-label='love'
               className='inline size-3'
               fill='red'
               strokeWidth={0}
-            />
+            />{" "}
             by
             <a
               href={siteConfig.links.steam}
               target='_blank'
               rel='noopener noreferrer'
               aria-label='Steam profile of ohTostt'
-              className='underline-offset-4 hover:underline'
+              className='font-bold text-foreground underline-offset-4 hover:underline'
             >
-              <strong>ohTostt</strong>
+              ohTostt
             </a>
-          </p>
-        </div>
-      </div>
-      <div className='border-t border-border/40'>
-        <div className='mx-auto max-w-(--breakpoint-2xl) px-6 py-4 lg:px-8'>
-          <div className='mb-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center'>
-            <ConsentButtons />
-          </div>
-          <p className='text-center text-xs leading-5 text-muted-foreground'>
-            This app is not affiliated with, endorsed, sponsored, or
-            specifically approved by Facepunch Studios. It is an unofficial
-            fan-made tool.
           </p>
         </div>
       </div>
@@ -156,24 +140,49 @@ export function Footer() {
   );
 }
 
-const consentLinkClassName =
-  "h-auto min-h-0 min-w-0 max-w-full whitespace-normal px-0 py-0 text-xs font-normal leading-snug text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";
+function FooterColumn({
+  title,
+  links,
+  children,
+}: {
+  title: string;
+  links: FooterLink[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <div>
+      <h2 className='text-sm font-semibold'>{title}</h2>
+      <ul className='mt-3'>
+        {links.map(({ name, href, pinePlacement }) => (
+          <li key={name}>
+            <Link
+              href={href}
+              {...rybbitProps(pinePlacement)}
+              className={linkClassName}
+            >
+              {pinePlacement ? (
+                <span className='pine-shimmer font-medium'>{name}</span>
+              ) : (
+                name
+              )}
+            </Link>
+          </li>
+        ))}
+        {children}
+      </ul>
+    </div>
+  );
+}
 
-function ConsentButtons() {
+/** NitroPay fills these in for visitors whose region requires them. */
+function ConsentLinks() {
+  const className =
+    "max-w-48 py-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors empty:hidden hover:text-foreground hover:underline [&_button]:cursor-pointer [&_button]:text-left";
+
   return (
     <>
-      <Button
-        id='ncmp-consent-link'
-        type='button'
-        variant='link'
-        className={consentLinkClassName}
-      />
-      <Button
-        data-ccpa-link='1'
-        type='button'
-        variant='link'
-        className={consentLinkClassName}
-      />
+      <li id='ncmp-consent-link' className={className} />
+      <li data-ccpa-link='1' className={className} />
     </>
   );
 }

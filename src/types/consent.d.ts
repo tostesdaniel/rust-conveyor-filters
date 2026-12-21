@@ -1,5 +1,6 @@
 interface TcfEventData {
   eventStatus?: "tcloaded" | "cmpuishown" | "useractioncomplete";
+  purpose?: { consents?: Record<number, boolean> };
 }
 
 interface TcfApi {

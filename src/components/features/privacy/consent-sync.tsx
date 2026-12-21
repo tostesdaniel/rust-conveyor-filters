@@ -4,8 +4,8 @@ import { useEffect } from "react";
 
 import { useConsentTool } from "@/hooks/use-consent-tool";
 
-// Matches the Internal ID of the custom consent in the NitroPay dashboard.
-const GA_CONSENT_ID = "ga";
+// Internal ID in the NitroPay dashboard. NitroPay grants the ID "ga" before the visitor chooses.
+const GA_CONSENT_ID = "analytics";
 
 // gtag only accepts an `arguments` object, not an array.
 function gtag(..._args: unknown[]) {
@@ -21,15 +21,22 @@ export function ConsentSync() {
 
     window.__tcfapi?.("addEventListener", 2, (data, success) => {
       if (!success || data.eventStatus === "cmpuishown") return;
-      window.__tcfapi?.(
-        "hasCustomConsent",
-        2,
-        (granted) =>
-          gtag("consent", "update", {
-            analytics_storage: granted === true ? "granted" : "denied",
-          }),
-        GA_CONSENT_ID,
-      );
+      // "Reject all" clears this permission but leaves the custom consent on.
+      const mayStore = data.purpose?.consents?.[1] === true;
+
+      // NitroPay saves the choice right after this event fires.
+      setTimeout(() => {
+        window.__tcfapi?.(
+          "hasCustomConsent",
+          2,
+          (granted) =>
+            gtag("consent", "update", {
+              analytics_storage:
+                mayStore && granted === true ? "granted" : "denied",
+            }),
+          GA_CONSENT_ID,
+        );
+      });
     });
   }, [hasConsentTool]);
 

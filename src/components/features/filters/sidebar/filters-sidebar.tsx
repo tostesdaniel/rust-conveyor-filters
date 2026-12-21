@@ -12,6 +12,7 @@ import { FiltersSidebarContent } from "@/components/features/filters/sidebar/fil
 import { FiltersSidebarHeader } from "@/components/features/filters/sidebar/filters-sidebar-header";
 import { SearchBar } from "@/components/features/filters/sidebar/search-bar";
 import { SidebarPromoCard } from "@/components/features/filters/sidebar/sidebar-promo-card";
+import { LegalLinks } from "@/components/layout/legal-links";
 
 export function FiltersSidebar() {
   return (
@@ -35,6 +36,7 @@ export function FiltersSidebar() {
         <SidebarGroup className='px-3 pt-2'>
           <SidebarGroupContent>
             <SidebarPromoCard />
+            <LegalLinks className='mt-3 px-1' />
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

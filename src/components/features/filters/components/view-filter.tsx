@@ -44,6 +44,7 @@ import { getCategoryIcon } from "@/components/features/conveyor/category-icons";
 import { RemixButton } from "@/components/features/filters/filter-card/remix-button";
 import { ButtonWithIcon } from "@/components/shared/button-with-icon";
 import { ItemIcon } from "@/components/shared/item-icon";
+import { ReportLink } from "@/components/shared/report-link";
 
 interface ViewFilterProps {
   filter: OwnerFilterDTO | SharedFilterDTO | PublicFilterListDTO;
@@ -134,7 +135,8 @@ export default function ViewFilter({
             </div>
           </ScrollArea>
           {remixFilterId !== undefined && (
-            <div className='flex justify-end'>
+            <div className='flex items-center justify-between'>
+              <ReportLink subject={`filter ${remixFilterId}`} />
               <RemixButton filterId={remixFilterId} />
             </div>
           )}
@@ -172,6 +174,12 @@ export default function ViewFilter({
           <DrawerClose render={<Button type='button' variant='secondary' />}>
             Close
           </DrawerClose>
+          {remixFilterId !== undefined && (
+            <ReportLink
+              subject={`filter ${remixFilterId}`}
+              className='self-center py-1'
+            />
+          )}
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

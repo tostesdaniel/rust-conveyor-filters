@@ -11,6 +11,7 @@ import {
   LANDING_GRADIENT_FRAME_DARK,
 } from "@/components/features/creator-profile/creator-profile-hero";
 import { CreatorPublicFilters } from "@/components/features/creator-profile/creator-public-filters";
+import { ReportLink } from "@/components/shared/report-link";
 import { Typography } from "@/components/shared/typography";
 
 const joinDateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -109,6 +110,7 @@ export function CreatorProfileView({ username }: { username: string }) {
         totalRemixes={data.stats.totalRemixes}
       />
       <CreatorPublicFilters hierarchy={data.hierarchy} />
+      <ReportLink subject={`profile @${data.username}`} />
     </div>
   );
 }

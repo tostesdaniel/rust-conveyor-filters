@@ -57,8 +57,10 @@ export async function findExistingFilter(
 export async function findFiltersInMainCategory(
   categoryId: number,
   authorId: string,
+  tx?: DbTransaction,
 ) {
-  return await db.query.filters.findMany({
+  const dbInstance = tx || db;
+  return await dbInstance.query.filters.findMany({
     where: and(
       eq(filters.authorId, authorId),
       eq(filters.categoryId, categoryId),
@@ -71,8 +73,10 @@ export async function findFiltersInMainCategory(
 export async function findFiltersInSubCategory(
   subCategoryId: number,
   authorId: string,
+  tx?: DbTransaction,
 ) {
-  return await db.query.filters.findMany({
+  const dbInstance = tx || db;
+  return await dbInstance.query.filters.findMany({
     where: and(
       eq(filters.authorId, authorId),
       eq(filters.subCategoryId, subCategoryId),
@@ -81,8 +85,12 @@ export async function findFiltersInSubCategory(
   });
 }
 
-export async function findUncategorizedFilters(authorId: string) {
-  return await db.query.filters.findMany({
+export async function findUncategorizedFilters(
+  authorId: string,
+  tx?: DbTransaction,
+) {
+  const dbInstance = tx || db;
+  return await dbInstance.query.filters.findMany({
     where: and(
       eq(filters.authorId, authorId),
       isNull(filters.categoryId),
@@ -95,8 +103,10 @@ export async function findUncategorizedFilters(authorId: string) {
 export async function getMaxOrderInCategory(
   categoryId: number,
   authorId: string,
+  tx?: DbTransaction,
 ) {
-  const maxOrder = await db.query.filters.findFirst({
+  const dbInstance = tx || db;
+  const maxOrder = await dbInstance.query.filters.findFirst({
     where: and(
       eq(filters.authorId, authorId),
       eq(filters.categoryId, categoryId),
@@ -112,8 +122,10 @@ export async function getMaxOrderInCategory(
 export async function getMaxOrderInSubCategory(
   subCategoryId: number,
   authorId: string,
+  tx?: DbTransaction,
 ) {
-  const maxOrder = await db.query.filters.findFirst({
+  const dbInstance = tx || db;
+  const maxOrder = await dbInstance.query.filters.findFirst({
     where: and(
       eq(filters.authorId, authorId),
       eq(filters.subCategoryId, subCategoryId),
@@ -125,8 +137,12 @@ export async function getMaxOrderInSubCategory(
   return maxOrder;
 }
 
-export async function getMaxOrderInUncategorized(authorId: string) {
-  const maxOrder = await db.query.filters.findFirst({
+export async function getMaxOrderInUncategorized(
+  authorId: string,
+  tx?: DbTransaction,
+) {
+  const dbInstance = tx || db;
+  const maxOrder = await dbInstance.query.filters.findFirst({
     where: and(
       eq(filters.authorId, authorId),
       isNull(filters.categoryId),

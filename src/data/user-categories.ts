@@ -72,8 +72,10 @@ export async function findParentCategoryById(parentId: number, userId: string) {
 export async function findSubCategoryById(
   subCategoryId: number,
   userId: string,
+  tx?: DbTransaction,
 ) {
-  return await db.query.subCategories.findFirst({
+  const dbInstance = tx || db;
+  return await dbInstance.query.subCategories.findFirst({
     where: and(
       eq(subCategories.id, subCategoryId),
       eq(subCategories.userId, userId),

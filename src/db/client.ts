@@ -15,9 +15,15 @@ function createPool() {
     connectionString: process.env.DATABASE_URL!,
     connectionTimeoutMillis: 10_000,
   });
-  pool.on("error", (error) => {
-    console.error("Idle database connection error:", error);
+  pool.on("connect", (client) => {
+    client.once("error", (error) => {
+      console.error("Database connection error:", error);
+    });
+    // A dropped connection can emit twice, and an unheard error ends the process.
+    client.on("error", () => {});
   });
+  // Already logged by the client's own listener.
+  pool.on("error", () => {});
   return pool;
 }
 

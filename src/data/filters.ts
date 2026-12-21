@@ -264,39 +264,41 @@ export async function createForkedFilter({
   source,
   sourceItems,
 }: CreateForkedFilterParams) {
-  const maxOrder = await getMaxOrderInUncategorized(userId);
+  return await db.transaction(async (tx) => {
+    const maxOrder = await getMaxOrderInUncategorized(userId, tx);
 
-  const [insertedFilter] = await db
-    .insert(filters)
-    .values({
-      name: source.name,
-      description: source.description,
-      authorId: userId,
-      imagePath: source.imagePath,
-      isPublic: false,
-      categoryId: null,
-      subCategoryId: null,
-      order: maxOrder ? maxOrder.order + 1 : 0,
-      forkedFromId: source.id,
-      forkedFromAuthorId: source.authorId,
-    })
-    .returning();
+    const [insertedFilter] = await tx
+      .insert(filters)
+      .values({
+        name: source.name,
+        description: source.description,
+        authorId: userId,
+        imagePath: source.imagePath,
+        isPublic: false,
+        categoryId: null,
+        subCategoryId: null,
+        order: maxOrder ? maxOrder.order + 1 : 0,
+        forkedFromId: source.id,
+        forkedFromAuthorId: source.authorId,
+      })
+      .returning();
 
-  if (sourceItems.length > 0) {
-    await db.insert(filterItems).values(
-      sourceItems.map((item, position) => ({
-        filterId: insertedFilter.id,
-        itemId: item.itemId,
-        categoryId: item.categoryId,
-        max: item.max,
-        buffer: item.buffer,
-        min: item.min,
-        position,
-      })),
-    );
-  }
+    if (sourceItems.length > 0) {
+      await tx.insert(filterItems).values(
+        sourceItems.map((item, position) => ({
+          filterId: insertedFilter.id,
+          itemId: item.itemId,
+          categoryId: item.categoryId,
+          max: item.max,
+          buffer: item.buffer,
+          min: item.min,
+          position,
+        })),
+      );
+    }
 
-  return insertedFilter;
+    return insertedFilter;
+  });
 }
 
 /** Attribution for a fork whose source is public. */

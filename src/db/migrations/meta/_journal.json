@@ -15,6 +15,13 @@
       "when": 1791371426361,
       "tag": "0001_filter_item_position",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791375026361,
+      "tag": "0002_read_indexes_and_search_trigger",
+      "breakpoints": true
     }
   ]
 }

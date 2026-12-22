@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getPaynowConfig } from "@/config/paynow";
+import { getClerkInstance, getPaynowConfig } from "@/config/paynow";
 
 const PAYNOW_API_BASE = "https://api.paynow.gg";
 
@@ -88,7 +88,7 @@ export async function findOrCreatePaynowCustomer(
     path: `/v1/stores/${storeId}/customers`,
     body: {
       name: clerkUserId,
-      metadata: { clerkUserId },
+      metadata: { clerkUserId, clerkInstance: getClerkInstance() },
     },
   });
 
@@ -115,7 +115,7 @@ export async function createPaynowCheckout(params: {
           subscription: true,
         },
       ],
-      metadata: params.metadata,
+      metadata: { ...params.metadata, clerkInstance: getClerkInstance() },
       return_url: params.returnUrl,
       cancel_url: params.cancelUrl,
       auto_redirect: false,

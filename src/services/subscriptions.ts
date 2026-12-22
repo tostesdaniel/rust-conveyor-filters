@@ -401,7 +401,8 @@ async function handleSubscriptionTerminated(
     .set({
       status: terminalStatus,
       canceledAt: parseDate(sub.canceled_at) ?? now,
-      benefitsRevoked: revokeNow,
+      // Account deletion may have set this already, so never reset it here.
+      ...(revokeNow && { benefitsRevoked: true }),
       updatedAt: now,
     })
     .where(eq(subscriptions.paynowSubscriptionId, sub.id));

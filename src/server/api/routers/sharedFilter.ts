@@ -170,7 +170,7 @@ export const sharedFilterRouter = createTRPCRouter({
 
       try {
         await db.transaction(async (tx) => {
-          const filter = await findExistingFilter(filterId, ctx.userId);
+          const filter = await findExistingFilter(filterId, ctx.userId, tx);
 
           if (!filter) {
             throw new TRPCError({
@@ -180,7 +180,7 @@ export const sharedFilterRouter = createTRPCRouter({
             });
           }
 
-          const ownToken = await findShareToken(ctx.userId);
+          const ownToken = await findShareToken(ctx.userId, tx);
 
           if (!ownToken) {
             throw new TRPCError({
@@ -198,7 +198,7 @@ export const sharedFilterRouter = createTRPCRouter({
             });
           }
 
-          const shareToken = await findShareTokenByToken(input.token);
+          const shareToken = await findShareTokenByToken(input.token, tx);
 
           if (!shareToken) {
             throw new TRPCError({
@@ -208,10 +208,13 @@ export const sharedFilterRouter = createTRPCRouter({
             });
           }
 
-          const existingSharedFilter = await findSharedFilter({
-            filterId,
-            shareTokenId: shareToken.id,
-          });
+          const existingSharedFilter = await findSharedFilter(
+            {
+              filterId,
+              shareTokenId: shareToken.id,
+            },
+            tx,
+          );
 
           if (existingSharedFilter) {
             throw new TRPCError({
@@ -287,7 +290,7 @@ export const sharedFilterRouter = createTRPCRouter({
 
       try {
         return await db.transaction(async (tx) => {
-          const ownToken = await findShareToken(ctx.userId);
+          const ownToken = await findShareToken(ctx.userId, tx);
 
           if (!ownToken) {
             throw new TRPCError({
@@ -324,7 +327,7 @@ export const sharedFilterRouter = createTRPCRouter({
                       ),
               ),
             }),
-            findShareTokenByToken(token),
+            findShareTokenByToken(token, tx),
           ]);
 
           if (!shareToken) {

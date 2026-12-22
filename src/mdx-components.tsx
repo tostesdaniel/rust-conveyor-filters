@@ -9,6 +9,12 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     h3: (props) => <Typography variant='h3' {...props} />,
     h4: (props) => <Typography variant='h4' {...props} />,
     p: (props) => <Typography variant='p' {...props} />,
+    a: (props) => (
+      <a
+        className='font-medium wrap-anywhere underline underline-offset-4'
+        {...props}
+      />
+    ),
     ul: (props) => <Typography variant='ul' {...props} />,
     ...components,
   };

@@ -27,6 +27,7 @@ import {
   loadSeedAccounts,
   type SeedAccount,
 } from "./seed-accounts";
+import { assertSeedableDatabase } from "./seed-guard";
 
 class SeedError extends Error {
   constructor(
@@ -49,6 +50,11 @@ type FilterIds = Map<string, Map<string, number>>;
 const seed = async () => {
   if (!process.env.DATABASE_URL) {
     throw new SeedError("DATABASE_URL is not set");
+  }
+  try {
+    assertSeedableDatabase(process.env.DATABASE_URL, process.argv.slice(2));
+  } catch (error) {
+    throw new SeedError((error as Error).message);
   }
   if (
     !process.env.CLERK_SECRET_KEY ||

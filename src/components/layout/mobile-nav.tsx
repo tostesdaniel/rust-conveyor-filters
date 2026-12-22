@@ -27,6 +27,7 @@ import {
 import { EngagementPill } from "@/components/features/donation/engagement-pill";
 import { MobileFiltersSidebar } from "@/components/features/filters/sidebar/mobile-filters-sidebar";
 import { SITE_NAV_ITEMS, type Navigation } from "@/components/layout/header";
+import { LegalLinks } from "@/components/layout/legal-links";
 import { LogoMark } from "@/components/shared/logo";
 
 type MobileNavigation = Navigation & {
@@ -41,12 +42,10 @@ const NAV_ICON_MAP = {
 } as const satisfies Record<string, LucideIcon>;
 
 const createMobileNavItems = (): readonly MobileNavigation[] =>
-  SITE_NAV_ITEMS.map(
-    (item): MobileNavigation => ({
-      ...item,
-      icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
-    }),
-  );
+  SITE_NAV_ITEMS.map((item): MobileNavigation => ({
+    ...item,
+    icon: NAV_ICON_MAP[item.href as keyof typeof NAV_ICON_MAP] ?? Filter,
+  }));
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -135,6 +134,10 @@ export function MobileNav() {
               </div>
             </Show>
             <EngagementPill className='w-full justify-center' />
+            <LegalLinks
+              className='justify-center'
+              onNavigate={() => setOpen(false)}
+            />
           </div>
         </nav>
       </SheetContent>

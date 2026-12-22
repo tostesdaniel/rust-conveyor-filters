@@ -1,8 +1,5 @@
 export type PinePlacement =
-  | "woven-band"
-  | "hosting-page"
-  | "footer"
-  | "sidebar";
+  "woven-band" | "hosting-page" | "footer" | "sidebar";
 
 export interface PineCreativeAsset {
   src: string;
@@ -41,10 +38,11 @@ export const pineConfig = {
   } satisfies PineCadence,
   copy: {
     sponsoredLabel: "Sponsored",
-    footerLinkLabel: "Hosting",
+    footerLinkLabel: "Hosting (affiliate)",
     sidebar: {
       heading: "Need a server?",
-      pitch: "Pine Hosting is our recommended partner for Rust servers.",
+      pitch:
+        "Pine Hosting is our recommended partner for Rust servers. We may earn a commission if you sign up.",
       ctaLabel: "View hosting",
     },
   },

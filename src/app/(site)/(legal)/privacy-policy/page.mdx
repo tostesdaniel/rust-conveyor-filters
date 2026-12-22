@@ -1,86 +1,129 @@
-import { Typography } from "@/components/shared/typography";
+import { LegalTable } from "@/components/features/privacy/legal-table";
+
+export const metadata = {
+  title: "Privacy Policy",
+  description:
+    "What Rust Conveyor Filters collects, why, who receives it, how long it is kept and how to get it deleted.",
+  alternates: { canonical: "/privacy-policy" },
+};
 
 # Privacy Policy
 
-Last updated on September 24, 2026
+Last updated on December 21, 2026
 
-## 1. Information We Collect
+Rust Conveyor Filters is run by Daniel Tostes, an individual based in Brazil, who decides how your personal data is used here (the "controller"). For anything about your data, write to [rustconveyorfilters@gmail.com](mailto:rustconveyorfilters@gmail.com). That address is also our contact channel for data subjects under Brazil's LGPD.
 
-We collect information that you provide to us directly, such as when you create an account, create filters, or contact us for support. This includes your name and email address.
+## 1. What we collect
 
-We also collect certain information automatically when you visit our site, including your IP address, browser type, operating system, referring URLs, and pages viewed. This information is used for analytics and to improve our service.
+**Your account.** Your username, email address, profile picture and sign-in method. If you sign in with Google or connect Discord, we also get your account ID and name there. Clerk handles sign-in, so we never see your password.
 
-## 2. Use of Information
+**What you create.** Your filters, categories, bookmarks, share tokens, preferences and feedback. Public filters show your name, picture and badges to everyone, and so does your profile page. Search engines can index both.
 
-We use the information we collect to:
+**Payments and donations.** The email address, amount, currency, date and transaction ID of donations made through Ko-fi or Buy Me a Coffee. For ad-free subscriptions, the PayNow customer and subscription IDs, the plan, its status and its dates. We never receive your card details.
 
-- Provide, operate, and maintain our service.
-- Improve, personalize, and expand our service.
-- Communicate with you when you submit feedback and to provide you with updates and other information relating to the service.
-- Serve relevant advertisements through our advertising partners.
-- Comply with applicable laws and regulations.
+**Your visit.** Your IP address, approximate location, browser, device, the pages you open, the page you came from, buttons you press such as copying a filter, page speed and JavaScript errors.
 
-## 3. Sharing of Information
+**Advertising data.** Our ad partner and the companies it works with collect cookies, advertising identifiers, device information, IP address and location, and what you do on this site and others. Section 4 covers this.
 
-We do not sell your personal information to third parties. We may share your information with trusted third-party service providers who assist us in operating our website and serving advertisements, subject to confidentiality agreements. These include:
+To create an account you need a username and either an email address or a connected account. You can browse and copy public filters without an account.
 
-- **Clerk** – authentication and identity management
-- **Cloudflare** – security and performance (CDN)
-- **NitroPay (by Overwolf)** – advertising services. NitroPay may collect and process personal data to serve targeted advertisements. For more information, see [NitroPay's Privacy Policy](https://nitropay.com/privacy).
+## 2. Why we use it and our legal basis
+
+<LegalTable
+  head={["Purpose", "Legal basis"]}
+  rows={[
+    ["Running your account, filters and subscription", "The contract with you, which is our Terms of Service"],
+    ["Counting views and exports, sorting filters by popularity, tagging public filters", "Our legitimate interest in making filters easy to find"],
+    ["Blocking abuse, limiting request rates, fixing errors", "Our legitimate interest in keeping the site working"],
+    ["Analytics", "Consent in the EEA, the UK and Switzerland for Google Analytics. Elsewhere, and for our own Rybbit statistics, our legitimate interest in knowing what gets used"],
+    ["Advertising", "Consent where the law requires it. Elsewhere, our legitimate interest in paying for the site"],
+    ["Reading and answering feedback and email", "Our legitimate interest in replying to you"],
+    ["Keeping payment records", "Legal obligations on tax and accounting"],
+  ]}
+/>
+
+You can withdraw consent at any time on the [Cookie Policy](/cookie-policy) page. Withdrawing does not affect what happened before.
+
+## 3. Who receives it
+
+<LegalTable
+  head={["Company", "What it does here"]}
+  rows={[
+    ["Clerk", "Stores accounts and handles sign-in"],
+    ["Cloudflare", "Delivers and protects the site, stores images, measures page performance"],
+    ["PayNow", "Sells and bills the ad-free subscription"],
+    ["Ko-fi and Buy Me a Coffee", "Process donations and tell us about them"],
+    ["Discord", "Receives the feedback you submit, with your display name, in a private channel. Also handles supporter and booster roles if you connect Discord"],
+    ["Google Analytics", "Measures visits"],
+    ["Google Gemini and Groq", "Suggest tags for public filters. They receive the filter's name, description and items, and nothing about its author"],
+    ["Google (Gmail)", "Receives the emails you send us"],
+    ["NitroPay (Overwolf) and its ad partners", "Show and measure ads"],
+    ["Our hosting provider", "Runs the servers that hold our database, our Rybbit statistics and our error reports"],
+  ]}
+/>
+
+We may also disclose data when a law or court order requires it.
 
 ## 4. Advertising
 
-We use **NitroPay** (by Overwolf) to display advertisements on this website. NitroPay and its advertising partners may use cookies, pixels, and similar technologies to collect information about your browsing activity in order to provide targeted advertising.
+Ads come from **NitroPay**, which is owned by Overwolf. NitroPay and its partners use cookies and similar technologies to choose ads, including ads based on your activity on other sites, and to measure them. They decide for themselves how that data is used, and act as separate controllers. Read [NitroPay's Privacy Policy](https://nitropay.com/privacy) and [Overwolf's list of advertising companies](https://legal.overwolf.com/docs/overwolf/advertising-service-providers/).
 
-### GDPR – European Union Users
+In the EEA, the UK and Switzerland, NitroPay's consent tool asks before your data is used for personalized ads. You can reopen it from the [Cookie Policy](/cookie-policy) page.
 
-If you are located in the European Union or another region where the GDPR applies, NitroPay's Consent Management Platform (CMP) will prompt you to provide consent for data processing before ads are shown. You may withdraw or update your consent at any time using the link below (visible to EU/GDPR-region users only):
+## 5. Selling and sharing in the United States
 
-<div id='ncmp-consent-link'></div>
+We do not sell your data for money. We do let advertising companies collect identifiers and browsing activity on this site for personalized ads. California and several other states call that "selling" or "sharing" personal information, so you have the right to opt out.
 
-### CCPA – California Residents
+- Turn on [Global Privacy Control](https://globalprivacycontrol.org/) in your browser. When we receive that signal, we pass an opt-out to NitroPay.
+- In California, use the opt-out link at the bottom of our pages.
 
-If you are a California resident, you have the right under the **California Consumer Privacy Act (CCPA)** (Cal. Civ. Code § 1798.100 et seq.) to:
+You can also ask to know, correct or delete your personal information, and we will not treat you differently for asking. An authorized agent can ask for you. We do not knowingly sell or share the data of anyone under 16.
 
-- Know what personal information is collected about you and how it is used.
-- Request deletion of your personal information.
-- Opt out of the sale of your personal information.
-- Not be discriminated against for exercising your privacy rights.
+## 6. How long we keep it
 
-We do not sell your personal information. However, certain advertising activities — such as sharing browsing data with ad networks — may be considered a "sale" under California law. To opt out of this, use the link below (visible to California residents only):
+<LegalTable
+  head={["Data", "Kept for"]}
+  rows={[
+    ["Account and everything you created", "Until you delete it or your account"],
+    ["Views and exports of filters", "As long as the filter exists. Your user ID is removed when you delete your account"],
+    ["Donation and subscription records", "As long as tax and accounting rules require. A deleted account is unlinked from its donations"],
+    ["IP addresses used to limit request rates", "Up to one day"],
+    ["Visit statistics and error reports", "As long as we need them to compare usage over time or fix the error"],
+    ["Emails and feedback messages", "Until the matter is settled, or until you ask us to delete them"],
+  ]}
+/>
 
-<span data-ccpa-link='1'></span>
+When you delete your account, we delete your filters, categories, bookmarks, share tokens, preferences and feedback from our database, and cancel an active subscription. Copies other players made of your public filters stay with them.
 
-To submit a CCPA request or for any questions about your California privacy rights, contact us at rustconveyorfilters@gmail.com.
+## 7. International transfers
 
-## 5. Cookies
+Our providers work in several countries, including the United States, so your data will probably leave your country. The European Commission recognizes Brazil as giving personal data adequate protection. For other countries we rely on the safeguards in our providers' data processing terms, such as standard contractual clauses. Write to us for details about a specific provider.
 
-We use cookies to enhance your experience on our site. Cookies are small data files stored on your device. We use the following types of cookies:
+## 8. Your rights
 
-- **Strictly Necessary Cookies**: Essential for the operation of our service, including authentication cookies set by [Clerk](https://clerk.com/).
-  - **First Party Cookies**: `_session`, `_client_uat`
-  - **Third Party Cookies**: `__cf_bm` and `cf_clearance` (set by Cloudflare when its bot protection checks a visit)
+Wherever you live, you can ask us to:
 
-- **Advertising Cookies**: Set by NitroPay and its advertising partners to deliver targeted ads and measure ad performance. These cookies may track your browsing behavior across websites. EU users will be prompted for consent before these cookies are set.
+- confirm whether we hold data about you and give you a copy
+- correct it
+- delete it
+- give it to you in a format you can take elsewhere
+- stop or limit using it, including any use based on legitimate interest
+- tell you who we shared it with
 
-- **Analytics**: Used to understand how visitors interact with our website.
-  - **Rybbit**: our own analytics, hosted on our server. It sets no cookies. It stores a random visitor ID (`rybbit-visitor-id`) in your browser's local storage so repeat visits can be counted. This data is not shared with anyone.
-  - **Google Analytics**: sets the `_ga` and `_ga_BGERZ3ES1R` cookies.
+You can edit and delete your filters and profile yourself. For anything else, email [rustconveyorfilters@gmail.com](mailto:rustconveyorfilters@gmail.com) from the address on your account. We answer within one month and may ask you to confirm the account is yours.
 
-You can control cookie preferences through your browser settings or, for EU users, through the NitroPay CMP consent manager linked above. Clearing your browser's site data also removes the Rybbit visitor ID.
+If our answer does not satisfy you, you can complain to your data protection authority. In Brazil that is the [ANPD](https://www.gov.br/anpd). In the EEA it is [the authority in your country](https://www.edpb.europa.eu/about-edpb/about-edpb/members_en), and in the UK it is the [ICO](https://ico.org.uk/).
 
-## 6. Security
+We do not make automated decisions that have legal or similar effects on you.
 
-We take reasonable measures to help protect information about you from unauthorized access and disclosure.
+## 9. Security
 
-## 7. Children's Privacy
+The site only works over HTTPS. Clerk stores passwords and sessions, and payment companies handle cards, so neither reaches our database. No system is perfectly secure. If a breach puts you at risk, we will tell you and the authorities as the law requires.
 
-Our service is not directed to children under the age of 13. We do not knowingly collect personal information from children. If you believe we have inadvertently collected information from a child, please contact us so we can remove it.
+## 10. Children
 
-## 8. Changes to This Privacy Policy
+This site is not directed to children. You must be at least 16 to have an account. If your country lets you agree to data use yourself at a younger age, that age applies instead, but never below 13. If you think a child has given us data, email us and we will delete it.
 
-We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page with an updated date.
+## 11. Changes
 
-## 9. Contact Us
-
-If you have any questions about this Privacy Policy or wish to exercise your privacy rights, please contact us at rustconveyorfilters@gmail.com.
+We post changes here and update the date at the top. If a change is significant, we will also announce it on the site.

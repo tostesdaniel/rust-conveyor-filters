@@ -11,7 +11,7 @@ const { links } = siteConfig;
 
 export function AboutSocialLinks() {
   return (
-    <div className='mt-10 flex items-center gap-x-6'>
+    <div className='mt-10 flex flex-wrap items-center gap-x-6 gap-y-3'>
       <a
         href={links.steam}
         target='_blank'

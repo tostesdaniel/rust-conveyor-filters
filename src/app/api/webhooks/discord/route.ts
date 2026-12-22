@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
+import { eraseDeletedAccount } from "@/services/account-deletion";
 import { updateUserCountChannel } from "@/services/discord-bot";
 import type { WebhookEvent } from "@clerk/nextjs/server";
+import * as Sentry from "@sentry/nextjs";
 import { Webhook } from "svix";
 
 export async function POST(req: Request) {
@@ -34,6 +36,17 @@ export async function POST(req: Request) {
     return new Response("Error: Verification error", {
       status: 400,
     });
+  }
+
+  if (evt.type === "user.deleted" && evt.data.id) {
+    try {
+      await eraseDeletedAccount(evt.data.id);
+    } catch (err) {
+      console.error("Error: Could not erase a deleted account:", err);
+      Sentry.captureException(err, { tags: { webhook: "user.deleted" } });
+      // Clerk only retries the webhook on an error status.
+      return new Response("Error: Erasure failed", { status: 500 });
+    }
   }
 
   if (evt.type === "user.created" || evt.type === "user.deleted") {

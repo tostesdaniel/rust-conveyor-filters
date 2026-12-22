@@ -120,10 +120,26 @@ export const filters = pgTable(
   },
   (t) => [
     uniqueIndex("filters_id_idx").on(t.id),
-    index("filters_popularity_idx").on(t.popularityScore.desc(), t.id.asc()),
-    index("filters_created_at_idx").on(t.createdAt.desc(), t.id.asc()),
-    index("filters_updated_at_idx").on(t.updatedAt.desc(), t.id.asc()),
-    index("filters_export_count_idx").on(t.exportCount.desc(), t.id.asc()),
+    index("filters_author_category_order_idx").on(
+      t.authorId,
+      t.categoryId,
+      t.order,
+    ),
+    index("filters_category_idx").on(t.categoryId),
+    index("filters_sub_category_idx").on(t.subCategoryId),
+    // nullsFirst matches a plain ORDER BY ... DESC, which can't use the index otherwise.
+    index("filters_popularity_idx")
+      .on(t.popularityScore.desc().nullsFirst(), t.id.asc())
+      .where(sql`${t.isPublic}`),
+    index("filters_created_at_idx")
+      .on(t.createdAt.desc().nullsFirst(), t.id.asc())
+      .where(sql`${t.isPublic}`),
+    index("filters_updated_at_idx")
+      .on(t.updatedAt.desc().nullsFirst(), t.id.asc())
+      .where(sql`${t.isPublic}`),
+    index("filters_export_count_idx")
+      .on(t.exportCount.desc().nullsFirst(), t.id.asc())
+      .where(sql`${t.isPublic}`),
     index("filters_search_idx").using("gin", t.searchVector),
     index("filters_ai_status_idx").on(t.aiCategorizationStatus),
     index("filters_forked_from_idx").on(t.forkedFromId),
@@ -176,6 +192,10 @@ export const filterItems = pgTable(
   },
   (t) => ({
     uniqueIndex: uniqueIndex("unique_idx").on(t.itemId, t.filterId),
+    filterPositionIndex: index("filter_items_filter_position_idx").on(
+      t.filterId,
+      t.position,
+    ),
   }),
 );
 
@@ -199,20 +219,24 @@ export const filterItemRelations = relations(filterItems, ({ one }) => ({
 
 export const filterEventEnum = pgEnum("filter_event_enum", ["view", "export"]);
 
-export const filterEvents = pgTable("filter_events", {
-  id: serial("id").primaryKey(),
-  filterId: integer("filter_id")
-    .notNull()
-    .references(() => filters.id, {
-      onDelete: "cascade",
-    }),
-  eventType: filterEventEnum("event_type").notNull(),
-  userId: varchar("user_id", { length: 255 }),
-  ip: varchar("ip", { length: 255 }),
-  timestamp: timestamp("created_at")
-    .notNull()
-    .default(sql`now()`),
-});
+export const filterEvents = pgTable(
+  "filter_events",
+  {
+    id: serial("id").primaryKey(),
+    filterId: integer("filter_id")
+      .notNull()
+      .references(() => filters.id, {
+        onDelete: "cascade",
+      }),
+    eventType: filterEventEnum("event_type").notNull(),
+    userId: varchar("user_id", { length: 255 }),
+    ip: varchar("ip", { length: 255 }),
+    timestamp: timestamp("created_at")
+      .notNull()
+      .default(sql`now()`),
+  },
+  (t) => [index("filter_events_filter_idx").on(t.filterId)],
+);
 
 export type FilterEvent = typeof filterEvents.$inferSelect;
 export type NewFilterEvent = typeof filterEvents.$inferInsert;
@@ -246,13 +270,20 @@ export const feedback = pgTable("feedback", {
 export type Feedback = typeof feedback.$inferSelect;
 export type NewFeedback = typeof feedback.$inferInsert;
 
-export const bookmarks = pgTable("bookmarks", {
-  id: serial("id").primaryKey(),
-  authorId: varchar("author_id", { length: 255 }).notNull(),
-  filterId: integer("filter_id")
-    .notNull()
-    .references(() => filters.id, { onDelete: "cascade" }),
-});
+export const bookmarks = pgTable(
+  "bookmarks",
+  {
+    id: serial("id").primaryKey(),
+    authorId: varchar("author_id", { length: 255 }).notNull(),
+    filterId: integer("filter_id")
+      .notNull()
+      .references(() => filters.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    index("bookmarks_author_filter_idx").on(t.authorId, t.filterId),
+    index("bookmarks_filter_idx").on(t.filterId),
+  ],
+);
 
 export const bookmarkRelations = relations(bookmarks, ({ one }) => ({
   filter: one(filters, {
@@ -261,22 +292,30 @@ export const bookmarkRelations = relations(bookmarks, ({ one }) => ({
   }),
 }));
 
-export const userCategories = pgTable("user_categories", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  order: integer("order").notNull().default(0),
-});
+export const userCategories = pgTable(
+  "user_categories",
+  {
+    id: serial("id").primaryKey(),
+    name: varchar("name", { length: 255 }).notNull(),
+    userId: varchar("user_id", { length: 255 }).notNull(),
+    order: integer("order").notNull().default(0),
+  },
+  (t) => [index("user_categories_user_idx").on(t.userId)],
+);
 
-export const subCategories = pgTable("user_sub_categories", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
-  userId: varchar("user_id", { length: 255 }).notNull(),
-  parentId: integer("parent_id")
-    .notNull()
-    .references(() => userCategories.id, { onDelete: "cascade" }),
-  order: integer("order").notNull().default(0),
-});
+export const subCategories = pgTable(
+  "user_sub_categories",
+  {
+    id: serial("id").primaryKey(),
+    name: varchar("name", { length: 255 }).notNull(),
+    userId: varchar("user_id", { length: 255 }).notNull(),
+    parentId: integer("parent_id")
+      .notNull()
+      .references(() => userCategories.id, { onDelete: "cascade" }),
+    order: integer("order").notNull().default(0),
+  },
+  (t) => [index("user_sub_categories_parent_idx").on(t.parentId)],
+);
 
 export const uncategorizedPositionEnum = pgEnum("uncategorized_position_enum", [
   "top",
@@ -366,16 +405,23 @@ export const shareTokenRelations = relations(shareTokens, ({ many }) => ({
 export type ShareToken = typeof shareTokens.$inferSelect;
 export type NewShareToken = typeof shareTokens.$inferInsert;
 
-export const sharedFilters = pgTable("shared_filters", {
-  id: serial("id").primaryKey(),
-  filterId: integer("filter_id").references(() => filters.id, {
-    onDelete: "cascade",
-  }),
-  shareTokenId: integer("share_token_id").references(() => shareTokens.id, {
-    onDelete: "cascade",
-  }),
-  senderId: varchar("sender_id", { length: 255 }).notNull(),
-});
+export const sharedFilters = pgTable(
+  "shared_filters",
+  {
+    id: serial("id").primaryKey(),
+    filterId: integer("filter_id").references(() => filters.id, {
+      onDelete: "cascade",
+    }),
+    shareTokenId: integer("share_token_id").references(() => shareTokens.id, {
+      onDelete: "cascade",
+    }),
+    senderId: varchar("sender_id", { length: 255 }).notNull(),
+  },
+  (t) => [
+    index("shared_filters_filter_idx").on(t.filterId),
+    index("shared_filters_share_token_idx").on(t.shareTokenId),
+  ],
+);
 
 export const sharedFiltersRelations = relations(sharedFilters, ({ one }) => ({
   filter: one(filters, {

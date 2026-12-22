@@ -13,8 +13,10 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { THEME_COLORS } from "@/config/theme-colors";
 import { Nitro } from "@/lib/nitro";
+import { GA_ID, PRIVACY_BOOTSTRAP } from "@/lib/privacy/bootstrap";
 import { Analytics } from "@/components/features/analytics/analytics";
 import { PathnamePageviews } from "@/components/features/analytics/pathname-pageviews";
+import { ConsentSync } from "@/components/features/privacy/consent-sync";
 import { SiteJsonLd } from "@/components/shared/site-json-ld";
 import { ThemeColorSync } from "@/components/shared/theme-color-sync";
 
@@ -103,6 +105,7 @@ export default function RootLayout({
             __html: `(function(d,c){d.dataset.auth=/(?:^|;\\s*)__client_uat(?:_[^=]*)?=[1-9]/.test(c)?"in":"out";d.toggleAttribute("data-ad-free",/(?:^|;\\s*)ad_free=1/.test(c))})(document.documentElement,document.cookie)`,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: PRIVACY_BOOTSTRAP }} />
         <meta
           name='theme-color'
           media='(prefers-color-scheme: light)'
@@ -115,7 +118,7 @@ export default function RootLayout({
         />
         <SiteJsonLd />
         <Analytics />
-        <GoogleAnalytics gaId='G-BGERZ3ES1R' />
+        <GoogleAnalytics gaId={GA_ID} />
         <Nitro />
       </head>
       <body
@@ -138,6 +141,7 @@ export default function RootLayout({
           </TooltipProvider>
         </ThemeProvider>
         <PathnamePageviews />
+        <ConsentSync />
       </body>
     </html>
   );

@@ -212,6 +212,7 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
           interval,
           status: "active",
           canceledAt: null,
+          benefitsRevoked: false,
           updatedAt: now,
         },
       });
@@ -334,6 +335,7 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
         currentPeriodStart: parseDate(sub.current_period_start),
         currentPeriodEnd: parseDate(sub.current_period_end),
         canceledAt: null,
+        benefitsRevoked: false,
         updatedAt: now,
       },
     });

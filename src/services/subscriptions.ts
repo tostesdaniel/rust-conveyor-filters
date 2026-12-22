@@ -1,11 +1,13 @@
 import "server-only";
 
 import { db } from "@/db";
+import { eraseDeletedAccount } from "@/services/account-deletion";
 import { setSubscriberStatus } from "@/services/badges";
 import {
   addSubscriberRole,
   removeSubscriberRole,
 } from "@/services/discord-bot";
+import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 
@@ -46,7 +48,14 @@ function parseDate(value: string | null | undefined): Date | null {
 }
 
 async function grantSupporter(clerkUserId: string) {
-  await setSubscriberStatus(clerkUserId, true);
+  try {
+    await setSubscriberStatus(clerkUserId, true);
+  } catch (error) {
+    if (!isClerkAPIResponseError(error) || error.status !== 404) throw error;
+    // Paid after deleting the account, so cancel before it renews.
+    await eraseDeletedAccount(clerkUserId);
+    return;
+  }
   const discordUserId = await getDiscordUserId(clerkUserId);
   if (discordUserId) {
     await addSubscriberRole(discordUserId);

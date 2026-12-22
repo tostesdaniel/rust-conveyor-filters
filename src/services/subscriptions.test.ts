@@ -7,6 +7,7 @@ import { handlePaynowSubscriptionEvent } from "./subscriptions";
 
 const mocks = vi.hoisted(() => ({
   set: vi.fn(),
+  upsert: vi.fn(),
   erase: vi.fn(),
   setSubscriberStatus: vi.fn(),
 }));
@@ -34,7 +35,7 @@ vi.mock("@/services/discord-bot", () => ({
 vi.mock("@/db", () => ({
   db: {
     query: { paynowCustomers: { findFirst: async () => undefined } },
-    insert: () => ({ values: () => ({ onConflictDoUpdate: async () => {} }) }),
+    insert: () => ({ values: () => ({ onConflictDoUpdate: mocks.upsert }) }),
     update: () => ({
       set: (values: unknown) => {
         mocks.set(values);
@@ -121,5 +122,16 @@ describe("handlePaynowSubscriptionEvent", () => {
       handlePaynowSubscriptionEvent("on_order_completed", purchase("pk_here")),
     ).rejects.toThrow();
     expect(mocks.erase).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["on_order_completed", purchase("pk_here")],
+    ["on_subscription_activated", envelope],
+  ] as const)("clears an earlier revocation on %s", async (type, event) => {
+    await handlePaynowSubscriptionEvent(type, event);
+    expect(mocks.upsert.mock.calls[0][0].set).toMatchObject({
+      status: "active",
+      benefitsRevoked: false,
+    });
   });
 });

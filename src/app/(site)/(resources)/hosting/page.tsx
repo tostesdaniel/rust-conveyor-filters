@@ -1,29 +1,21 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Check, Star } from "lucide-react";
 import type { FAQPage, WithContext } from "schema-dts";
 
-import { cn } from "@/lib/utils";
-import {
-  HeaderSectionContainer,
-  HeaderSectionContent,
-  HeaderSectionTitle,
-} from "@/components/layout/header-sections";
 import { JsonLd } from "@/components/shared/json-ld";
 
 import { hostingCopy } from "./content";
 import { PineCta } from "./cta";
+import { Island } from "./island";
+import { IslandBuilder } from "./island-builder";
+import { MAP_SEEDS } from "./island-terrain";
+import { formatUsd, PINE_PACKAGES } from "./server-sizing";
 
 export const metadata: Metadata = {
-  title: "Rust Server Hosting — Recommended Host for Your Wipe",
+  title: "Rust Server Hosting: Rent Your Own Island",
   description:
-    "Looking for Rust server hosting? We recommend Pine Hosting: low-ping, DDoS-protected, modded-ready and online in under 5 minutes. Built to survive raid hour. Affiliate.",
+    "Choose how many players and how big a map, and see what your own Rust server costs at Pine Hosting, our hosting partner. From $14.99 a month. Affiliate.",
   alternates: { canonical: "/hosting" },
 };
-
-const GRADIENT_CLIP =
-  "polygon(73.6% 51.7%, 91.7% 11.8%, 100% 46.4%, 97.4% 82.2%, 92.5% 84.9%, 75.7% 64%, 55.3% 47.5%, 46.5% 49.4%, 45% 62.9%, 50.3% 87.2%, 21.3% 64.1%, 0.1% 100%, 5.4% 51.1%, 21.4% 63.9%, 58.9% 0.2%, 73.6% 51.7%)";
 
 export default function HostingPage() {
   const c = hostingCopy;
@@ -39,308 +31,135 @@ export default function HostingPage() {
   };
 
   return (
-    <div className='isolate'>
+    <div className='full-bleed -mt-6 lg:-mt-8'>
       <JsonLd data={faqJsonLd} />
-      <section className='relative full-bleed -mt-6 lg:-mt-8'>
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute inset-0 -z-10 overflow-hidden mask-[linear-gradient(to_bottom,black_45%,transparent)]'
-        >
-          <div className='absolute top-0 -right-48 transform-gpu blur-3xl'>
-            <div
-              style={{ clipPath: GRADIENT_CLIP }}
-              className='aspect-1108/632 w-240 bg-linear-to-r from-[#4cc9f0] to-[#4361ee] opacity-20 lg:w-7xl'
-            />
-          </div>
-          <div className='absolute top-0 -left-48 hidden transform-gpu blur-3xl sm:block'>
-            <div
-              style={{ clipPath: GRADIENT_CLIP }}
-              className='aspect-1108/632 w-240 -scale-x-100 bg-linear-to-r from-[#4cc9f0] to-[#4361ee] opacity-20 lg:w-7xl'
-            />
-          </div>
-        </div>
 
-        <div className='mx-auto max-w-3xl px-6 pt-16 pb-16 text-center sm:pt-20'>
-          <p
-            style={{ "--i": 0 } as CSSProperties}
-            className='reveal-on-load text-base/7 font-semibold text-blue-400'
-          >
-            {c.eyebrow}
-          </p>
-          <h1
-            style={{ "--i": 1 } as CSSProperties}
-            className='reveal-on-load mt-4 text-[clamp(2.5rem,5vw+1.5rem,4.5rem)] leading-[1.05] font-extrabold tracking-tight text-balance'
-          >
-            Your players deserve a server that{" "}
-            <span className='text-blue-400'>can take a raid</span>.
+      <section className='bg-linear-to-b from-[#d5f0f7] via-[#bfe6f1] to-background dark:from-[#071a33] dark:via-[#0b2a49]'>
+        <IslandBuilder>
+          <h1 className='text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl'>
+            Rent an island for your friends
           </h1>
-          <p
-            style={{ "--i": 2 } as CSSProperties}
-            className='reveal-on-load mx-auto mt-6 max-w-180 text-lg text-pretty text-muted-foreground'
-          >
-            {c.subhead}
+          <p className='mt-5 text-lg/7 text-pretty'>
+            On your own Rust server, you pick the map, make the rules and decide
+            when it wipes. Pine Hosting keeps it running, from $14.99 a month.
           </p>
-
-          <div
-            style={{ "--i": 3 } as CSSProperties}
-            className='reveal-on-load mt-6 flex items-center justify-center gap-2'
-          >
-            <div className='flex gap-0.5'>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className='size-4 fill-emerald-400 text-emerald-400'
-                />
-              ))}
-            </div>
-            <span className='text-sm font-medium text-muted-foreground'>
-              4.9 / 5 on Trustpilot · Excellent
-            </span>
-          </div>
-        </div>
+          <p className='mt-3 mb-8 text-sm text-pretty text-foreground/75'>
+            {c.disclosure}
+          </p>
+        </IslandBuilder>
       </section>
 
-      <section className='mx-auto max-w-6xl px-6 pt-16 pb-24'>
-        <div className='grid gap-6 lg:grid-cols-3'>
-          {c.plans.map((plan, i) => (
-            <div
-              key={plan.name}
-              style={{ "--i": i } as CSSProperties}
-              className={cn(
-                "reveal-on-load relative flex flex-col rounded-2xl border bg-card p-8",
-                plan.highlight
-                  ? "border-blue-400/60 shadow-xl shadow-blue-500/10"
-                  : "border-border",
-              )}
+      <section className='mx-auto max-w-6xl px-6 pt-16 lg:pt-24'>
+        <h2 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
+          Or let Pine choose
+        </h2>
+        <p className='mt-4 max-w-2xl text-pretty text-muted-foreground'>
+          All three buttons open the same order form, set to Pine&apos;s
+          smallest plan. For Performance or Extreme, pick the slots, RAM and CPU
+          shown here.
+        </p>
+        <ul className='mt-8 divide-y border-y'>
+          {PINE_PACKAGES.map((p) => (
+            <li
+              key={p.name}
+              className='grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-3 py-6 md:grid-cols-[11rem_minmax(0,1fr)_7rem_auto]'
             >
-              {plan.highlight && (
-                <div className='absolute inset-0 -z-10 rounded-2xl bg-linear-to-br from-[#4cc9f0]/5 to-[#4361ee]/5' />
-              )}
-              {plan.highlight && (
-                <span className='absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-blue-500 px-4 py-1 text-xs font-bold text-white'>
-                  Most popular
+              <h3 className='text-2xl font-semibold tracking-tight'>
+                {p.name}
+              </h3>
+              <p className='order-1 col-span-2 text-pretty text-muted-foreground md:order-0 md:col-span-1'>
+                <span className='text-foreground'>
+                  {c.packages[p.name as keyof typeof c.packages]}
                 </span>
-              )}
-
-              <div>
-                <h3 className='text-lg font-semibold'>{plan.name}</h3>
-                <p className='mt-1 text-sm text-muted-foreground'>
-                  {plan.note}
-                </p>
-              </div>
-
-              <div className='mt-6 flex items-baseline gap-1'>
-                <span className='font-brand text-5xl leading-none tracking-wide'>
-                  {plan.price}
-                </span>
-                <span className='text-muted-foreground'>{plan.period}</span>
-              </div>
-
-              <div className='mt-6 border-t border-border pt-6'>
-                <div className='flex items-baseline gap-2'>
-                  <span className='font-brand text-4xl leading-none tracking-wide text-foreground'>
-                    {plan.slots}
-                  </span>
-                  <span className='text-sm text-muted-foreground'>
-                    player slots
-                  </span>
-                </div>
-                <dl className='mt-5 grid grid-cols-2 gap-4'>
-                  <div>
-                    <dt className='font-brand text-2xl leading-none tracking-wide text-foreground'>
-                      {plan.ram}
-                    </dt>
-                    <dd className='mt-1.5 text-xs text-muted-foreground'>
-                      RAM
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className='font-brand text-2xl leading-none tracking-wide text-foreground'>
-                      {plan.cpu}
-                    </dt>
-                    <dd className='mt-1.5 text-xs text-muted-foreground'>
-                      CPU priority
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className='flex-1' />
-
+                <br />
+                {p.slots.slots} slots, {p.ram.gb} GB of RAM, {p.cpu.percent}%
+                CPU
+              </p>
+              <p className='text-right text-2xl tabular-nums'>
+                {formatUsd(p.totalCents)}
+              </p>
               <PineCta
-                className={cn(
-                  "mt-8 w-full justify-center py-3 text-sm font-semibold",
-                  plan.highlight
-                    ? "bg-[#4361ee] text-white hover:bg-[#3a4fd6]"
-                    : "border border-border text-foreground hover:border-[#4361ee]/50 hover:text-[#4361ee]",
-                )}
+                variant='outline'
+                className='order-2 col-span-2 h-11 px-5 md:order-0 md:col-span-1 md:w-44'
               >
-                {plan.cta}
+                Rent {p.name}
               </PineCta>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
+      </section>
 
-        <div className='mt-10 text-center'>
-          <p className='text-sm font-medium text-foreground'>
-            Every plan includes
+      <section className='mx-auto grid max-w-6xl gap-x-16 gap-y-12 px-6 pt-24 lg:grid-cols-2 lg:pt-32'>
+        <div>
+          <h2 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
+            Pine does the dull part
+          </h2>
+          <p className='mt-5 text-lg/8 text-pretty text-muted-foreground'>
+            They look after the machine, filter out DDoS attacks and update Rust
+            each time the server restarts. Oxide and Carbon are in a dropdown,
+            so you don&apos;t install them by hand. If you&apos;re moving from
+            another host, they&apos;ll copy your files over for free. Support is
+            there day and night if something breaks.
           </p>
-          <ul className='mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm'>
-            {c.sharedFeatures.map((feat) => (
-              <li key={feat} className='flex items-center gap-1.5'>
-                <Check className='size-4 shrink-0 text-blue-400' />
-                <span className='text-muted-foreground'>{feat}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-
-        <div className='mt-8 flex flex-col items-center gap-1 text-center text-sm text-muted-foreground'>
-          <p>{c.planNote}</p>
-          <p>Save 10–30% on longer billing cycles.</p>
+        <div>
+          <h2 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
+            You do the rest
+          </h2>
+          <p className='mt-5 text-lg/8 text-pretty text-muted-foreground'>
+            You choose the seed and the plugins, and you decide who gets banned.
+            After every forced wipe, check that your plugins still work, because
+            Rust updates can break them. You also have to get people to turn up,
+            and no host can do that for you.
+          </p>
         </div>
       </section>
 
-      <section className='full-bleed border-y border-border bg-muted/30'>
-        <dl className='mx-auto grid max-w-5xl grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0'>
-          {c.stats.map((s) => (
-            <div key={s.label} className='px-6 py-8 text-center'>
-              <dt className='font-brand text-5xl leading-none tracking-wide text-foreground'>
-                {s.value}
-              </dt>
-              <dd className='mt-2 text-sm text-muted-foreground'>{s.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <HeaderSectionContainer center>
-        <HeaderSectionContent center>
-          <HeaderSectionTitle className='mt-0 text-[clamp(1.875rem,3vw+1rem,3rem)] text-balance'>
-            Everything you need to run a community
-          </HeaderSectionTitle>
-        </HeaderSectionContent>
-
-        <div className='mt-16 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3'>
-          {c.benefits.map((b, i) => {
-            const Icon = b.icon;
-            return (
-              <div
-                key={b.title}
-                style={{ "--i": i } as CSSProperties}
-                className='reveal-on-load group bg-card p-6 transition-colors hover:bg-muted/30'
-              >
-                <Icon
-                  className='size-7 text-muted-foreground transition-colors group-hover:text-blue-400'
-                  strokeWidth={1.5}
-                />
-                <h3 className='mt-4 text-lg font-semibold'>{b.title}</h3>
-                <p className='mt-2 text-sm leading-relaxed text-muted-foreground'>
-                  {b.body}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </HeaderSectionContainer>
-
-      <section className='full-bleed border-y border-border bg-muted/30'>
-        <div className='mx-auto max-w-6xl px-6 py-24'>
-          <HeaderSectionTitle className='mt-0 text-center text-[clamp(1.875rem,3vw+1rem,3rem)] text-balance'>
-            Live before wipe day
-          </HeaderSectionTitle>
-          <div className='mt-16 grid gap-10 md:grid-cols-3'>
-            {c.steps.map((s) => (
-              <div key={s.n} className='relative'>
-                <span className='font-brand text-7xl leading-none text-blue-400/50'>
-                  {s.n}
-                </span>
-                <h3 className='mt-2 text-xl font-semibold'>{s.title}</h3>
-                <p className='mt-2 leading-relaxed text-muted-foreground'>
-                  {s.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className='mx-auto max-w-3xl px-6 pt-24'>
-        <HeaderSectionTitle className='mt-0 text-center text-[clamp(1.875rem,3vw+1rem,3rem)] text-balance'>
-          Rust server hosting, answered
-        </HeaderSectionTitle>
-        <dl className='mt-16 divide-y divide-border'>
-          {c.faq.map((item, i) => (
+      <section className='mx-auto max-w-6xl px-6 pt-24 pb-24 lg:pt-32'>
+        <h2 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
+          Before you pay
+        </h2>
+        <dl className='mt-10 space-y-9'>
+          {c.faq.map((item) => (
             <div
               key={item.q}
-              style={{ "--i": i } as CSSProperties}
-              className='reveal-on-load py-6 first:pt-0'
+              className='grid gap-x-16 gap-y-2 lg:grid-cols-[1fr_1.4fr]'
             >
-              <dt className='text-lg font-semibold'>{item.q}</dt>
-              <dd className='mt-3 leading-relaxed text-pretty text-muted-foreground'>
-                {item.a}
-              </dd>
+              <dt className='text-lg font-medium text-balance'>{item.q}</dt>
+              <dd className='text-pretty text-muted-foreground'>{item.a}</dd>
             </div>
           ))}
         </dl>
+        <p className='mt-16 max-w-2xl text-sm text-pretty text-muted-foreground'>
+          We checked these prices on {c.pricesCheckedOn}. They&apos;re in US
+          dollars. We estimate RAM from Pine&apos;s own calculator and leave a
+          fifth of it free. Pine has 4.9 out of 5 on Trustpilot, from about 850
+          reviews.
+        </p>
       </section>
 
-      <section className='mx-auto max-w-6xl px-6 pt-24 pb-28'>
-        <div className='relative isolate overflow-hidden rounded-3xl border border-blue-400/30 bg-card px-6 py-20 text-center sm:px-12'>
-          <div
-            aria-hidden='true'
-            className='absolute inset-0 -z-20 bg-linear-to-br from-[#4cc9f0]/15 via-card to-[#4361ee]/15'
+      <section className='-mb-6 bg-linear-to-b from-background to-[#bfe6f1] lg:-mb-8 dark:to-[#0b2a49]'>
+        <div className='mx-auto grid max-w-6xl items-center gap-x-12 px-6 pb-16 md:grid-cols-[1.1fr_1fr]'>
+          <Island
+            mapSize={3000}
+            players={10}
+            seed={MAP_SEEDS[0]}
+            width={520}
+            height={400}
+            isQuiet
+            className='sm:aspect-520/400'
           />
-          <div
-            aria-hidden='true'
-            className='pointer-events-none absolute -top-32 left-1/2 -z-10 h-72 w-176 max-w-full -translate-x-1/2 rounded-full bg-[#4361ee]/25 blur-3xl'
-          />
-          <div
-            aria-hidden='true'
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-              backgroundSize: "44px 44px",
-            }}
-            className='absolute inset-0 -z-10 mask-[radial-gradient(ellipse_60%_55%_at_50%_38%,black,transparent)] opacity-40'
-          />
-
-          <div className='mx-auto flex max-w-2xl flex-col items-center'>
-            <h2 className='text-[clamp(1.875rem,3vw+1rem,3rem)] font-extrabold tracking-tight text-balance'>
-              {c.finalCta.title}
+          <div>
+            <h2 className='text-3xl font-semibold tracking-tight text-balance sm:text-4xl'>
+              Start with a small one
             </h2>
-            <p className='mt-5 text-lg leading-relaxed text-pretty text-muted-foreground'>
-              {c.finalCta.body}
+            <p className='mt-4 text-lg/7 text-pretty'>
+              For $14.99 a month you get 50 slots and 8 GB of RAM. If more
+              people turn up, you can add more of both.
             </p>
-
-            <div className='mt-10 flex flex-col items-center gap-x-6 gap-y-4 sm:flex-row'>
-              <PineCta className='bg-[#4361ee] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-blue-500/25 hover:bg-[#3a4fd6] hover:shadow-blue-500/40 active:translate-y-px'>
-                {c.ctaPrimary}
-              </PineCta>
-              <Link
-                href='/'
-                className='group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground'
-              >
-                {c.ctaSecondary}
-                <ArrowRight className='size-4 transition-transform group-hover:translate-x-0.5' />
-              </Link>
-            </div>
-
-            <ul className='mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2'>
-              {c.finalCta.reassurances.map((item) => (
-                <li
-                  key={item}
-                  className='flex items-center gap-1.5 text-sm text-muted-foreground'
-                >
-                  <Check className='size-4 shrink-0 text-blue-400' />
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <p className='mt-10 max-w-lg text-xs text-muted-foreground'>
-              {c.disclosure}
-            </p>
+            <PineCta className='mt-7 h-12 px-6 text-base'>
+              Rent a small island
+            </PineCta>
           </div>
         </div>
       </section>

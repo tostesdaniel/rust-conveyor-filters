@@ -30,6 +30,8 @@ const PINE_CREATIVE: PineCreative = {
 export const pineConfig = {
   enabled: true,
   affiliateUrl: "https://pine.host/rustconveyorfilters",
+  /** Opens the Rust order form. Slots, RAM and CPU in the link are ignored. */
+  rustOrderUrl: "https://pinehosting.com/clientarea/aff.php?aff=1249&pid=25",
   sidebarPineShare: 0.5,
   creatives: [PINE_CREATIVE] as PineCreative[],
   cadence: {

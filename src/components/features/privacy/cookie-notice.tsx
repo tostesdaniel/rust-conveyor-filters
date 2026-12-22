@@ -17,7 +17,7 @@ function wasSeen(): boolean {
   try {
     return localStorage.getItem(STORAGE_KEY) !== null;
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -67,6 +67,7 @@ export function CookieNotice() {
   const hasConsentTool = useConsentTool();
 
   useEffect(() => {
+    if (hasConsentTool) toast.dismiss(TOAST_ID);
     if (hasConsentTool !== false || wasSeen()) return;
 
     toast("This site uses cookies", {

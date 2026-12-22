@@ -61,6 +61,14 @@ export async function getBookmarkedFilters(
   }));
 }
 
+export async function getBookmarkedFilterIds(authorId: string) {
+  const rows = await db
+    .select({ filterId: bookmarks.filterId })
+    .from(bookmarks)
+    .where(eq(bookmarks.authorId, authorId));
+  return rows.map((row) => row.filterId);
+}
+
 export async function unbookmarkFilter(filterId: number, authorId: string) {
   await db
     .delete(bookmarks)

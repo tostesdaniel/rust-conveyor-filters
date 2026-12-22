@@ -156,8 +156,8 @@ export const categoryRouter = createTRPCRouter({
       try {
         await db.transaction(async (tx) => {
           const sourceCategoryFilters = isSubCategory
-            ? await findFiltersInSubCategory(categoryId, ctx.userId)
-            : await findFiltersInMainCategory(categoryId, ctx.userId);
+            ? await findFiltersInSubCategory(categoryId, ctx.userId, tx)
+            : await findFiltersInMainCategory(categoryId, ctx.userId, tx);
 
           // Relocate filters if any exist
           if (sourceCategoryFilters.length > 0) {
@@ -174,6 +174,7 @@ export const categoryRouter = createTRPCRouter({
               const maxOrderInParent = await getMaxOrderInCategory(
                 parentCategoryId,
                 userId,
+                tx,
               );
               const startingOrder = maxOrderInParent
                 ? maxOrderInParent.order + 1
@@ -194,8 +195,10 @@ export const categoryRouter = createTRPCRouter({
               await Promise.all(movePromises);
             } else {
               // Move filters from main category to uncategorized
-              const maxOrderInUncategorized =
-                await getMaxOrderInUncategorized(userId);
+              const maxOrderInUncategorized = await getMaxOrderInUncategorized(
+                userId,
+                tx,
+              );
               const startingOrder = maxOrderInUncategorized
                 ? maxOrderInUncategorized.order + 1
                 : 0;
@@ -346,13 +349,15 @@ export const categoryRouter = createTRPCRouter({
             ? await findFiltersInSubCategory(
                 existingFilter.subCategoryId,
                 ctx.userId,
+                tx,
               )
             : existingFilter.categoryId
               ? await findFiltersInMainCategory(
                   existingFilter.categoryId,
                   ctx.userId,
+                  tx,
                 )
-              : await findUncategorizedFilters(ctx.userId);
+              : await findUncategorizedFilters(ctx.userId, tx);
 
           // Exclude the filter being moved from the source category
           const sourceUpdatePromises = sourceCategoryFilters
@@ -368,6 +373,7 @@ export const categoryRouter = createTRPCRouter({
             const subCategory = await findSubCategoryById(
               categoryId,
               ctx.userId,
+              tx,
             );
 
             if (!subCategory) {
@@ -381,6 +387,7 @@ export const categoryRouter = createTRPCRouter({
             const maxOrder = await getMaxOrderInSubCategory(
               subCategory.id,
               ctx.userId,
+              tx,
             );
             const newOrder = maxOrder ? maxOrder.order + 1 : 0;
 
@@ -400,6 +407,7 @@ export const categoryRouter = createTRPCRouter({
             const maxOrder = await getMaxOrderInCategory(
               categoryId,
               ctx.userId,
+              tx,
             );
 
             const newOrder = maxOrder ? maxOrder.order + 1 : 0;
@@ -457,11 +465,13 @@ export const categoryRouter = createTRPCRouter({
             ? await findFiltersInSubCategory(
                 currentFilter.subCategoryId,
                 ctx.userId,
+                tx,
               )
             : currentFilter.categoryId
               ? await findFiltersInMainCategory(
                   currentFilter.categoryId,
                   ctx.userId,
+                  tx,
                 )
               : [];
 
@@ -481,6 +491,7 @@ export const categoryRouter = createTRPCRouter({
             const parentFilters = await findFiltersInMainCategory(
               currentFilter.categoryId!,
               ctx.userId,
+              tx,
             );
 
             // Always set order to next available in parent category
@@ -512,6 +523,7 @@ export const categoryRouter = createTRPCRouter({
             // For main category clearing
             const uncategorizedFilters = await findUncategorizedFilters(
               ctx.userId,
+              tx,
             );
 
             const newOrder = uncategorizedFilters.length;

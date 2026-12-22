@@ -16,6 +16,18 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,5 +53,10 @@ jobs:
             git status --porcelain src/db/migrations
             exit 1
           fi
+
+      - name: Apply migrations to an empty database
+        run: bun -e 'import { runMigrations } from "./src/db/migrate"; await runMigrations();'
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
 
       - run: bun run test

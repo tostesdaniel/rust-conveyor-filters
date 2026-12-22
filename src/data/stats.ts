@@ -1,7 +1,8 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { db } from "@/db";
-import { clerkClient } from "@clerk/nextjs/server";
+import { createClerkClient } from "@clerk/backend";
 
 import { filterItems, filters } from "@/db/schema";
 
@@ -11,8 +12,11 @@ export interface HeroStat {
   icon: "users" | "box" | "boxes";
 }
 
-export async function getHeroStats(): Promise<HeroStat[]> {
-  const client = await clerkClient();
+async function loadHeroStats(): Promise<HeroStat[]> {
+  // clerkClient() reads request headers, which unstable_cache doesn't allow.
+  const client = createClerkClient({
+    secretKey: process.env.CLERK_SECRET_KEY,
+  });
   const [userCount, filterCount, filterItemsCount] = await Promise.all([
     client.users.getCount(),
     db.$count(filters),
@@ -37,3 +41,7 @@ export async function getHeroStats(): Promise<HeroStat[]> {
     },
   ];
 }
+
+export const getHeroStats = unstable_cache(loadHeroStats, ["hero-stats"], {
+  revalidate: 60 * 60,
+});

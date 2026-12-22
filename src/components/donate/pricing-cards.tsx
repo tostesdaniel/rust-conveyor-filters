@@ -139,9 +139,9 @@ export function PricingCards() {
       </div>
 
       <p className='text-center text-xs text-muted-foreground'>
-        Renews automatically at the price shown until you cancel, which you can
-        do on this page. PayNow handles the payment. By subscribing you agree to
-        the{" "}
+        Renews automatically until you cancel, which you can do on this page. If
+        the price goes up, we will tell you before it applies to you. PayNow
+        handles the payment. By subscribing you agree to the{" "}
         <Link
           href='/terms-of-service'
           className='underline underline-offset-4 hover:text-foreground'

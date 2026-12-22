@@ -29,14 +29,16 @@ export async function findShareTokenId(userId: string) {
   });
 }
 
-export async function findShareToken(userId: string) {
-  return await db.query.shareTokens.findFirst({
+export async function findShareToken(userId: string, tx?: DbTransaction) {
+  const dbInstance = tx || db;
+  return await dbInstance.query.shareTokens.findFirst({
     where: and(eq(shareTokens.userId, userId), eq(shareTokens.revoked, false)),
   });
 }
 
-export async function findShareTokenByToken(token: string) {
-  return await db.query.shareTokens.findFirst({
+export async function findShareTokenByToken(token: string, tx?: DbTransaction) {
+  const dbInstance = tx || db;
+  return await dbInstance.query.shareTokens.findFirst({
     where: and(eq(shareTokens.token, token), eq(shareTokens.revoked, false)),
   });
 }

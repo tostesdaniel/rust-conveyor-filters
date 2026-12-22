@@ -1,15 +1,17 @@
 import "server-only";
 
 import { db } from "@/db";
+import { eraseDeletedAccount } from "@/services/account-deletion";
 import { setSubscriberStatus } from "@/services/badges";
 import {
   addSubscriberRole,
   removeSubscriberRole,
 } from "@/services/discord-bot";
+import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 
-import { getIntervalForProductId } from "@/config/paynow";
+import { getClerkInstance, getIntervalForProductId } from "@/config/paynow";
 import { cancelPaynowSubscription } from "@/lib/paynow/client";
 import {
   normalizeEventType,
@@ -45,8 +47,17 @@ function parseDate(value: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function grantSupporter(clerkUserId: string) {
-  await setSubscriberStatus(clerkUserId, true);
+async function grantSupporter(clerkUserId: string, clerkInstance?: string) {
+  try {
+    await setSubscriberStatus(clerkUserId, true);
+  } catch (error) {
+    const isMissing = isClerkAPIResponseError(error) && error.status === 404;
+    // A user from the other environment is missing here without being deleted.
+    if (!isMissing || clerkInstance !== getClerkInstance()) throw error;
+    // Paid after deleting the account, so cancel before it renews.
+    await eraseDeletedAccount(clerkUserId);
+    return;
+  }
   const discordUserId = await getDiscordUserId(clerkUserId);
   if (discordUserId) {
     await addSubscriberRole(discordUserId);
@@ -201,11 +212,16 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
           interval,
           status: "active",
           canceledAt: null,
+          benefitsRevoked: false,
           updatedAt: now,
         },
       });
 
-    await grantSupporter(clerkUserId);
+    await grantSupporter(
+      clerkUserId,
+      order.checkout?.metadata?.clerkInstance ??
+        order.customer?.metadata?.clerkInstance,
+    );
     return;
   }
 
@@ -319,11 +335,12 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
         currentPeriodStart: parseDate(sub.current_period_start),
         currentPeriodEnd: parseDate(sub.current_period_end),
         canceledAt: null,
+        benefitsRevoked: false,
         updatedAt: now,
       },
     });
 
-  await grantSupporter(clerkUserId);
+  await grantSupporter(clerkUserId, sub.customer?.metadata?.clerkInstance);
 }
 
 async function handleSubscriptionRenewed(rawBody: unknown): Promise<void> {
@@ -401,7 +418,8 @@ async function handleSubscriptionTerminated(
     .set({
       status: terminalStatus,
       canceledAt: parseDate(sub.canceled_at) ?? now,
-      benefitsRevoked: revokeNow,
+      // Account deletion may have set this already, so never reset it here.
+      ...(revokeNow && { benefitsRevoked: true }),
       updatedAt: now,
     })
     .where(eq(subscriptions.paynowSubscriptionId, sub.id));

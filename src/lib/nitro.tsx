@@ -7,7 +7,17 @@ export function Nitro() {
   const [loadAds, setLoadAds] = useState(false);
 
   useEffect(() => {
-    setLoadAds(!document.documentElement.hasAttribute("data-ad-free"));
+    const root = document.documentElement;
+    const check = () => {
+      if (root.hasAttribute("data-ad-free")) return;
+      observer.disconnect();
+      setLoadAds(true);
+    };
+    // AdFreeHint removes the attribute once Clerk says the account isn't ad-free.
+    const observer = new MutationObserver(check);
+    observer.observe(root, { attributeFilter: ["data-ad-free"] });
+    check();
+    return () => observer.disconnect();
   }, []);
 
   if (process.env.NODE_ENV === "development") {

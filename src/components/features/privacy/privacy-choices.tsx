@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { useConsentTool } from "@/hooks/use-consent-tool";
 import {
@@ -15,6 +16,7 @@ export function PrivacyChoices() {
   const hasConsentTool = useConsentTool();
   const [analyticsOn, setAnalyticsOn] = useState(true);
   const [gpc, setGpc] = useState(false);
+  const consentToolChecked = hasConsentTool !== null;
 
   useEffect(() => {
     setAnalyticsOn(!isAnalyticsOptedOut());
@@ -22,8 +24,8 @@ export function PrivacyChoices() {
   }, []);
 
   useEffect(() => {
-    if (hasConsentTool !== null) window.__uspapi?.("addLink", 1);
-  }, [hasConsentTool]);
+    if (consentToolChecked) window.__uspapi?.("addLink", 1);
+  }, [consentToolChecked]);
 
   return (
     <div className='mt-6 space-y-4 rounded-lg border p-4'>
@@ -33,8 +35,13 @@ export function PrivacyChoices() {
           id='analytics-choice'
           checked={analyticsOn}
           onCheckedChange={(checked) => {
+            if (!setAnalyticsOptOut(!checked)) {
+              toast.error(
+                "Your browser blocks site storage, so this choice can't be saved.",
+              );
+              return;
+            }
             setAnalyticsOn(checked);
-            setAnalyticsOptOut(!checked);
             window.location.reload();
           }}
         />

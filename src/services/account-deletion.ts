@@ -4,7 +4,10 @@ import { deleteOwnedRows } from "@/data/account-deletion";
 import { db } from "@/db";
 import { and, eq } from "drizzle-orm";
 
-import { cancelPaynowSubscription } from "@/lib/paynow/client";
+import {
+  cancelPaynowSubscription,
+  getPaynowSubscription,
+} from "@/lib/paynow/client";
 import { subscriptions } from "@/db/schema";
 
 /** Safe to run again if it fails partway. */
@@ -20,7 +23,13 @@ export async function eraseDeletedAccount(userId: string) {
     );
 
   for (const { paynowSubscriptionId } of active) {
-    await cancelPaynowSubscription(paynowSubscriptionId);
+    try {
+      await cancelPaynowSubscription(paynowSubscriptionId);
+    } catch (error) {
+      // An earlier attempt may have canceled it without updating our row.
+      const { status } = await getPaynowSubscription(paynowSubscriptionId);
+      if (status !== "canceled") throw error;
+    }
     await db
       .update(subscriptions)
       .set({ status: "canceled", canceledAt: new Date() })

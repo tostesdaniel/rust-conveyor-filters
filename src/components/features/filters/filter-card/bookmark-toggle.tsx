@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { api } from "@/trpc/react";
 import { trackEvent } from "@/utils/rybbit";
 import { useUser } from "@clerk/nextjs";
@@ -27,25 +26,14 @@ export function BookmarkToggle({
 }: BookmarkToggleProps) {
   const { isLoaded, isSignedIn } = useUser();
 
-  const { data: bookmarkedFilters, isLoading } = api.bookmark.getAll.useQuery(
-    undefined,
-    {
+  const { data: isInBookmarks = false, isLoading } =
+    api.bookmark.getIds.useQuery(undefined, {
       enabled: isLoaded && isSignedIn && !initialBookmarked,
-    },
-  );
+      select: (filterIds) => filterIds.includes(filterId),
+    });
 
-  // Create a Set of bookmarked filter IDs for efficient lookup
-  const bookmarkedFilterIds = useMemo(() => {
-    if (!bookmarkedFilters) return new Set<number>();
-    return new Set(bookmarkedFilters.map((bookmark) => bookmark.filterId));
-  }, [bookmarkedFilters]);
-
-  // Determine bookmark status: use initialBookmarked if provided, otherwise check the fetched list
-  const isBookmarked = useMemo(() => {
-    if (initialBookmarked) return true;
-    if (!isLoaded || !isSignedIn) return false;
-    return bookmarkedFilterIds.has(filterId);
-  }, [initialBookmarked, isLoaded, isSignedIn, bookmarkedFilterIds, filterId]);
+  const isBookmarked =
+    initialBookmarked || (isLoaded && isSignedIn && isInBookmarks);
 
   const utils = api.useUtils();
   const { trackAction } = useEngagementScore();
@@ -70,7 +58,7 @@ export function BookmarkToggle({
       }
     },
     onSettled: () => {
-      return utils.bookmark.getAll.invalidate();
+      return utils.bookmark.invalidate();
     },
   });
 

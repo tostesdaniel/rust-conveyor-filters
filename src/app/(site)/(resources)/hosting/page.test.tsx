@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildPineUrl } from "@/config/pine";
+import { pineConfig } from "@/config/pine";
 
 import { hostingCopy } from "./content";
 import HostingPage, { metadata } from "./page";
@@ -21,13 +21,16 @@ describe("/hosting page", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   });
 
-  it("offers the affiliate CTA to Pine", () => {
+  it("sends every rent button to Pine's order form with our affiliate ID", () => {
     render(<HostingPage />);
-    const pineLinks = screen
-      .getAllByRole("link")
-      .filter((a) => a.getAttribute("href") === buildPineUrl());
-    expect(pineLinks.length).toBeGreaterThan(0);
-    expect(pineLinks[0]).toHaveAttribute("rel", "sponsored noopener");
+    const buttons = screen.getAllByRole("link", { name: /^rent/i });
+    expect(buttons).toHaveLength(5);
+    for (const button of buttons) {
+      const url = new URL(button.getAttribute("href")!);
+      expect(url.href).toBe(pineConfig.rustOrderUrl);
+      expect(url.searchParams.get("aff")).toBe("1249");
+      expect(button).toHaveAttribute("rel", "sponsored noopener");
+    }
   });
 
   it("carries a plain affiliate disclosure", () => {

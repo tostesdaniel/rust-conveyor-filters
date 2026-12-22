@@ -114,13 +114,14 @@ export function IslandBuilder({ children }: { children: React.ReactNode }) {
           <PineCta className='h-12 px-6 text-base'>Rent this island</PineCta>
         </div>
         <p className='mt-5 text-sm text-pretty text-foreground/75'>
-          This opens Pine&apos;s home page. From there, go to Game Hosting,
-          Rust, Custom Plan and pick{" "}
+          This opens Pine&apos;s Rust order form, set to their smallest plan.
+          Change it to{" "}
           <strong className='font-semibold text-foreground'>
             {server.slots.slots} slots, {server.ram.gb} GB of RAM and{" "}
             {server.cpu.percent}% CPU
           </strong>
-          . You&apos;ll have room for {PLUGINS} plugins.
+          . You&apos;ll have room for {PLUGINS} plugins. Pine may show prices in
+          your own currency.
         </p>
       </div>
     </div>

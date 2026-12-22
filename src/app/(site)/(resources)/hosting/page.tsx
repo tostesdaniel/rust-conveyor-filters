@@ -53,6 +53,11 @@ export default function HostingPage() {
         <h2 className='text-3xl font-semibold tracking-tight sm:text-4xl'>
           Or let Pine choose
         </h2>
+        <p className='mt-4 max-w-2xl text-pretty text-muted-foreground'>
+          All three buttons open the same order form, set to Pine&apos;s
+          smallest plan. For Performance or Extreme, pick the slots, RAM and CPU
+          shown here.
+        </p>
         <ul className='mt-8 divide-y border-y'>
           {PINE_PACKAGES.map((p) => (
             <li

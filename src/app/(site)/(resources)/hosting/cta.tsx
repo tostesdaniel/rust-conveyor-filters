@@ -1,6 +1,6 @@
 import type { VariantProps } from "class-variance-authority";
 
-import { buildPineUrl, type PinePlacement } from "@/config/pine";
+import { pineConfig, type PinePlacement } from "@/config/pine";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -17,7 +17,7 @@ export function PineCta({
 }) {
   return (
     <a
-      href={buildPineUrl()}
+      href={pineConfig.rustOrderUrl}
       target='_blank'
       rel='sponsored noopener'
       data-rybbit-event='pine_outbound_clicked'

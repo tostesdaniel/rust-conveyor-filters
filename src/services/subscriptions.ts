@@ -11,7 +11,7 @@ import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { clerkClient } from "@clerk/nextjs/server";
 import { and, eq, isNotNull, lte } from "drizzle-orm";
 
-import { getIntervalForProductId } from "@/config/paynow";
+import { getClerkInstance, getIntervalForProductId } from "@/config/paynow";
 import { cancelPaynowSubscription } from "@/lib/paynow/client";
 import {
   normalizeEventType,
@@ -47,11 +47,13 @@ function parseDate(value: string | null | undefined): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function grantSupporter(clerkUserId: string) {
+async function grantSupporter(clerkUserId: string, clerkInstance?: string) {
   try {
     await setSubscriberStatus(clerkUserId, true);
   } catch (error) {
-    if (!isClerkAPIResponseError(error) || error.status !== 404) throw error;
+    const isMissing = isClerkAPIResponseError(error) && error.status === 404;
+    // A user from the other environment is missing here without being deleted.
+    if (!isMissing || clerkInstance !== getClerkInstance()) throw error;
     // Paid after deleting the account, so cancel before it renews.
     await eraseDeletedAccount(clerkUserId);
     return;
@@ -214,7 +216,11 @@ async function handleOrderCompleted(rawBody: unknown): Promise<void> {
         },
       });
 
-    await grantSupporter(clerkUserId);
+    await grantSupporter(
+      clerkUserId,
+      order.checkout?.metadata?.clerkInstance ??
+        order.customer?.metadata?.clerkInstance,
+    );
     return;
   }
 
@@ -332,7 +338,7 @@ async function handleSubscriptionActivated(rawBody: unknown): Promise<void> {
       },
     });
 
-  await grantSupporter(clerkUserId);
+  await grantSupporter(clerkUserId, sub.customer?.metadata?.clerkInstance);
 }
 
 async function handleSubscriptionRenewed(rawBody: unknown): Promise<void> {

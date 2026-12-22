@@ -22,6 +22,11 @@ export function getPaynowConfig() {
   };
 }
 
+/** Staging and production share a PayNow store, so checkouts carry this. */
+export function getClerkInstance(): string {
+  return requireEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY");
+}
+
 export function getProductIdForInterval(interval: SupporterInterval): string {
   return getPaynowConfig().products[interval];
 }

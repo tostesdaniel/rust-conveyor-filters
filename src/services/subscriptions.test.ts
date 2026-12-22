@@ -18,6 +18,7 @@ vi.mock("@clerk/nextjs/server", () => ({
   }),
 }));
 vi.mock("@/config/paynow", () => ({
+  getClerkInstance: () => "pk_here",
   getIntervalForProductId: () => "monthly",
 }));
 vi.mock("@/services/account-deletion", () => ({
@@ -51,6 +52,24 @@ const envelope = {
   },
 } as unknown as PaynowWebhookEnvelope;
 
+function purchase(clerkInstance?: string) {
+  return {
+    body: {
+      id: "order_1",
+      type: "subscription_initial",
+      subscription_id: "sub_1",
+      customer: { id: "cus_1" },
+      checkout: {
+        metadata: {
+          clerkUserId: "user_1",
+          ...(clerkInstance && { clerkInstance }),
+        },
+      },
+      lines: [{ product_id: "prod_1" }],
+    },
+  } as unknown as PaynowWebhookEnvelope;
+}
+
 describe("handlePaynowSubscriptionEvent", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -71,16 +90,35 @@ describe("handlePaynowSubscriptionEvent", () => {
     mocks.setSubscriberStatus.mockRejectedValue(
       new ClerkAPIResponseError("Not found", { data: [], status: 404 }),
     );
-    await handlePaynowSubscriptionEvent("on_subscription_activated", envelope);
+    await handlePaynowSubscriptionEvent(
+      "on_order_completed",
+      purchase("pk_here"),
+    );
     expect(mocks.erase).toHaveBeenCalledWith("user_1");
   });
+
+  it.each(["pk_other", undefined])(
+    "cancels nothing when the checkout's Clerk instance is %s",
+    async (clerkInstance) => {
+      mocks.setSubscriberStatus.mockRejectedValue(
+        new ClerkAPIResponseError("Not found", { data: [], status: 404 }),
+      );
+      await expect(
+        handlePaynowSubscriptionEvent(
+          "on_order_completed",
+          purchase(clerkInstance),
+        ),
+      ).rejects.toThrow("Not found");
+      expect(mocks.erase).not.toHaveBeenCalled();
+    },
+  );
 
   it("cancels nothing when Clerk is down", async () => {
     mocks.setSubscriberStatus.mockRejectedValue(
       new ClerkAPIResponseError("Unavailable", { data: [], status: 503 }),
     );
     await expect(
-      handlePaynowSubscriptionEvent("on_subscription_activated", envelope),
+      handlePaynowSubscriptionEvent("on_order_completed", purchase("pk_here")),
     ).rejects.toThrow();
     expect(mocks.erase).not.toHaveBeenCalled();
   });

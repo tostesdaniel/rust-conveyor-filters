@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   toast: Object.assign(vi.fn(), { dismiss: vi.fn() }),
 }));
 
-vi.mock("sonner", () => ({ toast: mocks.toast }));
+vi.mock("sonner", () => ({ toast: mocks.toast, Toaster: () => null }));
 vi.mock("@/hooks/use-consent-tool", () => ({
   useConsentTool: () => mocks.hasConsentTool,
 }));

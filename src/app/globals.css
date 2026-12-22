@@ -559,6 +559,12 @@ html[data-ad-free] .ad-free-hidden {
   --boost-new: var(--boost-mint);
 }
 
+[data-sonner-toaster][data-y-position="bottom"] {
+  transition:
+    transform 400ms ease,
+    bottom 200ms ease-out;
+}
+
 /* Sonner owns the <li> transform (stacking and swipe drag both write --y), so
    motion goes through --y and its own data attributes. The extra attribute
    selectors outrank Sonner's styles, which it injects after ours. The exit is

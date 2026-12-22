@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildPineUrl } from "@/config/pine";
 
@@ -10,7 +10,17 @@ import HostingPage, { metadata } from "./page";
 // These tests cover the two things the /hosting affiliate page must always
 // hold: the affiliate contract (a sponsored link to Pine) and the page staying
 // indexable with on-topic metadata.
+vi.stubGlobal("matchMedia", () => ({
+  matches: false,
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+}));
+
 describe("/hosting page", () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  });
+
   it("offers the affiliate CTA to Pine", () => {
     render(<HostingPage />);
     const pineLinks = screen
